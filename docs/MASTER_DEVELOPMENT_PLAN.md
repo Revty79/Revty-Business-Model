@@ -21,6 +21,25 @@ Revty Business Model is an independent, mobile-first proof of concept for testin
 
 Passes 1–3 are implemented. See [Pass 3](PASS_3_REPORT.md) and the [partner guide](PARTNER_MANAGEMENT.md). See the [Pass 2 report](PASS_2_REPORT.md) and [owner guide](SIMULATOR_GUIDE.md). Passes 4–14 are plans and each requires separate authorization. No public release, financial transfers, payroll, subscriptions or bank integrations are authorized by this plan. Review [open questions](OPEN_QUESTIONS.md), [decisions](DECISION_LOG.md) and [verification](TESTING.md) before starting another pass.
 
+## Additional features approved for planning · 2026-12-22
+
+Keep Pass 4 focused on timekeeping. The milestones below are proposed delivery points for the ten additions. Review each with the owner before implementation. Lettered milestones can be tested separately without renumbering the core passes.
+
+| Milestone | Feature | What to demonstrate in the fictional workspace |
+| --- | --- | --- |
+| 5A | Team messaging | Coordinate a shift in a team conversation without sharing phone numbers. Verify membership access and mute controls. |
+| 6A | Business knowledge base | Publish a procedure or training guide, link it to a task and retrieve an earlier version. Partners can search current guidance. |
+| 6B | Partner suggestion box | Submit a named improvement idea and follow its status through a management response. |
+| 6B | Business proposals | Turn a suggestion or new opportunity into a proposal with estimated cost, effort, benefit and risks. Record the owner's decision and rationale. |
+| 6B | Advisory voting | Invite partners to vote once per proposal, close the poll and show the tally alongside the owner's final decision. Votes cannot authorize spending or alter ownership. |
+| 7A | Equipment inventory | Track purchases, condition, assignments, returns and maintenance. Link to an existing expense without counting the purchase twice. |
+| 8A | Participation forecasting | Preview a proposed shift using explicit assumptions for team hours and revenue. Show changes to personal and team shares separately from accepted time and live estimates. |
+| 11A | Business opportunity simulator | Compare candidate businesses using startup costs, monthly expenses, expected sales and staffing. Show break-even sales and projected partner earnings under the same 10/20/70 rules. |
+| 11A | Financial sustainability forecast | Project operating cash and reserves separately across multiple months. Show the first unfunded month under baseline and stress scenarios, including the effect of owner funding. Never assume automatic reserve access. |
+| 11B | Anonymous feedback | Collect voluntary feedback separately from named suggestions. Test for identifying metadata, timing and small-group disclosure. Explain anonymity limits before submission and withhold unsafe results. |
+
+Test the whole workflow with fictional data. A partner should be able to propose an opportunity, gather advisory votes and compare financial scenarios without changing any operational balances. Label forecasts and observed results separately in reports. Include the additions in mobile checks in Pass 12 and access, privacy, backup and recovery tests in Pass 13 before controlled use.
+
 ## Database testing through future passes
 
 Keep development in `revty_development` and automation in disposable `revty_test`. Reserve `revty_production` for future documentation and separately authorized provisioning only. Keep the optional [pgAdmin profile](PGADMIN.md) local and disconnected from production. Require explicit confirmation for a development reset.
