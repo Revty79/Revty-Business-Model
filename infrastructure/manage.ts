@@ -142,6 +142,39 @@ CREATE OR REPLACE VIEW inspection."MonthlyParticipation" AS
  ), minutes AS (
  SELECT *,round(seconds/60) AS "acceptedMinutes" FROM shares)
  SELECT *,100*"acceptedMinutes"/nullif(sum("acceptedMinutes") OVER (PARTITION BY month),0) AS "confirmedPercent" FROM minutes;
+CREATE OR REPLACE VIEW inspection."ShiftSchedule" AS
+ SELECT s.id,s.title,s.start,s."end",s.state,u.name AS creator,s.details->>'location' AS location,
+ s.details->>'mode' AS mode,s.details->'labels' AS categories,s.minimum,s.capacity,s.opens,s.deadline,s."seriesId",s.ordinal,s."publishedAt",
+ (s.capacity-(SELECT count(*) FROM "ShiftAssignment" a WHERE a."shiftId"=s.id AND a.state='Claimed')) AS vacant
+ FROM "Shift" s JOIN "Membership" m ON s."creatorId"=m.id JOIN "User" u ON m."userId"=u.id;
+CREATE OR REPLACE VIEW inspection."PublishedShifts" AS SELECT * FROM inspection."ShiftSchedule" WHERE state='Published';
+CREATE OR REPLACE VIEW inspection."AvailablePositions" AS
+ SELECT id,title,start,"end",vacant,vacant*extract(epoch FROM "end"-greatest(now(),start))/3600 AS "remainingHours"
+ FROM inspection."PublishedShifts" WHERE vacant>0 AND "end">now() AND (opens IS NULL OR opens<=now()) AND (deadline IS NULL OR deadline>now());
+CREATE OR REPLACE VIEW inspection."RecurringShifts" AS SELECT id,anchor->>'title' AS title,zone,rule,cursor FROM "ShiftSeries";
+CREATE OR REPLACE VIEW inspection."Assignments" AS
+ SELECT a.id,s.title,a."shiftId",a.slot,u.name,a.state,a."claimedAt",a."closedAt",a.start,a."end",a.late,a.remaining,a.resolution
+ FROM "ShiftAssignment" a JOIN "Shift" s ON a."shiftId"=s.id JOIN "Membership" m ON m.id=a."memberId" JOIN "User" u ON u.id=m."userId";
+CREATE OR REPLACE VIEW inspection."ExchangeHistory" AS
+ SELECT e.id,a.title,a.name AS sender,u.name AS recipient,b.title AS swap,e.state,e."createdAt",e."decidedAt"
+ FROM "ShiftExchange" e JOIN inspection."Assignments" a ON a.id=e."offeredId" LEFT JOIN inspection."Assignments" b ON b.id=e."swapId"
+ LEFT JOIN "Membership" m ON m.id=e."receiverId" LEFT JOIN "User" u ON u.id=m."userId";
+CREATE OR REPLACE VIEW inspection."AdditionalShifts" AS
+ SELECT r.id,u.name,r.state,r."shiftId",r."createdAt",to_timestamp((r.data->>'start')::bigint/1000.0) AS start,
+ to_timestamp((r.data->>'end')::bigint/1000.0) AS "end" FROM "ShiftProposal" r JOIN "Membership" m ON m.id=r."memberId" JOIN "User" u ON u.id=m."userId";
+CREATE OR REPLACE VIEW inspection."ShiftTime" AS
+ SELECT w."assignmentId",s.id,s.name,s.state,s.start,s."end",w.variance,w.marker,w."continuedAt",w."reportedEnd",s."acceptedSeconds",
+ extract(epoch FROM coalesce(s."end",now())-s.start)-coalesce((SELECT sum(extract(epoch FROM coalesce(p."pauseEnd",now())-p."pauseStart")) FROM inspection."PauseHistory" p WHERE p."sessionId"=s.id),0) AS "recordedSeconds"
+ FROM "ShiftWork" w JOIN inspection."WorkingSessions" s ON s.id=w."sessionId";
+CREATE OR REPLACE VIEW inspection."Attendance" AS
+ SELECT a.id,a.title,a.name,a.state,a.resolution,extract(epoch FROM a."end"-a.start) AS "scheduledSeconds",
+ coalesce(sum(t."recordedSeconds"),0) AS "rawSeconds",coalesce(sum(t."acceptedSeconds"),0) AS "acceptedSeconds",
+ min(t.start)-a.start AS arrival,max(t."end")-a."end" AS departure
+ FROM inspection."Assignments" a LEFT JOIN inspection."ShiftTime" t ON t."assignmentId"=a.id AND t.state NOT IN ('Voided','Rejected')
+ GROUP BY a.id,a.title,a.name,a.state,a.resolution,a.start,a."end";
+CREATE OR REPLACE VIEW inspection."ScheduleHistory" AS
+ SELECT e.id,e.at,e.action,u.name,e."targetId" FROM "ScheduleEvent" e JOIN "Membership" m ON m.id=e."actorId" JOIN "User" u ON u.id=m."userId";
+GRANT SELECT ON inspection."ShiftSchedule",inspection."PublishedShifts",inspection."AvailablePositions",inspection."RecurringShifts",inspection."Assignments",inspection."ExchangeHistory",inspection."AdditionalShifts",inspection."ShiftTime",inspection."Attendance",inspection."ScheduleHistory" TO ${viewers};
 GRANT SELECT ON inspection."WorkingSessions",inspection."PauseHistory",inspection."WorkCategories",inspection."CompletedActivities",inspection."TimeCorrections",inspection."ApprovalHistory",inspection."TimeConcerns",inspection."TimeReviewers",inspection."OwnerOverrides",inspection."MonthlyParticipation",inspection."ClockHistory" TO ${viewers};
  GRANT USAGE ON SCHEMA public,inspection TO ${viewers};
  CREATE OR REPLACE VIEW inspection."SimulatedParticipants" AS

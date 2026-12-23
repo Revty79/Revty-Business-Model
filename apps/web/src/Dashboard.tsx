@@ -29,7 +29,7 @@ export const modules = [
     color: 'purple',
     description: 'View and claim available shifts.',
     detail:
-      'You’ll be able to choose available shifts, see who you’re working with, and exchange shifts with other partners.',
+      'Choose available shifts, see who you’re working with, and exchange shifts with other partners.',
   },
   {
     path: '/time',
@@ -160,7 +160,9 @@ export function Dashboard({ viewer, people }: { viewer: Viewer; people: Person[]
                 <h3>{label}</h3>
                 <p>{description}</p>
               </div>
-              <span className="pending">{path === '/time' ? 'Open time' : 'Coming soon'}</span>
+              <span className="pending">
+                {path === '/time' ? 'Open time' : path === '/schedule' ? 'Open schedule' : 'Coming soon'}
+              </span>
             </Link>
           ))}
         </div>

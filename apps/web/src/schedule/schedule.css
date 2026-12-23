@@ -1,0 +1,155 @@
+.shift-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.shift-card {
+  min-width: 0;
+  gap: 14px;
+}
+.shift-card.booked {
+  box-shadow:
+    inset 4px 0 var(--brand),
+    var(--shadow);
+}
+.shift-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.shift-heading h3 {
+  font-size: 1.2rem;
+  line-height: 1.25;
+  margin: 3px 0;
+}
+.shift-heading small {
+  font-weight: 700;
+  color: var(--brand);
+}
+.date-square {
+  display: grid;
+  justify-items: center;
+  min-width: 56px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  border-radius: 14px;
+  padding: 10px;
+}
+.date-square small {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.date-square strong {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.shift-meta {
+  display: flex;
+  gap: 7px 15px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.shift-meta span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.shift-meta svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--brand);
+}
+.schedule summary {
+  cursor: pointer;
+  color: var(--brand);
+  font-weight: 650;
+  padding: 10px 0;
+}
+.schedule details[open] {
+  width: 100%;
+}
+.schedule .primary,
+.schedule .secondary {
+  white-space: normal;
+  line-height: 1.3;
+  text-align: center;
+  height: auto;
+  min-height: 44px;
+  max-width: 100%;
+}
+.schedule progress {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--brand);
+}
+.schedule input:not([type='checkbox']),
+.schedule select {
+  min-width: 0;
+  width: 100%;
+}
+.schedule .clock-row > input[type='date'] {
+  width: auto;
+  flex: 1;
+  max-width: 235px;
+}
+.schedule fieldset {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.schedule .time-tip p {
+  white-space: pre-wrap;
+}
+.occurrences {
+  max-height: 260px;
+  overflow: auto;
+}
+.shift-calendar {
+  display: grid;
+  text-align: center;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.shift-calendar button {
+  display: grid;
+  justify-items: center;
+  min-height: 54px;
+  background: var(--soft);
+  border-radius: 9px;
+  color: var(--muted);
+  padding: 5px 0;
+}
+.shift-calendar button.filled {
+  color: var(--brand);
+  background: var(--brand-tint);
+}
+.shift-calendar button:hover {
+  outline: 2px solid var(--brand);
+}
+.shift-calendar small {
+  background: var(--brand);
+  color: white;
+  border-radius: 20px;
+  min-width: 21px;
+  font-size: 0.8rem;
+}
+@media (max-width: 480px) {
+  .shift-heading {
+    gap: 10px;
+  }
+  .date-square {
+    min-width: 46px;
+    padding: 7px;
+  }
+  .schedule .clock-row > input[type='date'] {
+    flex-basis: 140px;
+  }
+  .shift-calendar {
+    gap: 2px;
+  }
+}

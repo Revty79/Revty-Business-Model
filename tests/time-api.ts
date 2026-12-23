@@ -81,6 +81,31 @@ export function timeTests(current: () => FastifyInstance) {
     const pauseNote = 'confidential pause'
     it('serializes competing devices and rejects browser time and retries', async () => {
       expect((await send('')).statusCode).toBe(401)
+      const start = Date.now() + 300000
+      const data = {
+        title: 'Inventory',
+        start,
+        end: start + hour,
+        categories: [(await get(owner)).categories[0].id],
+        description: '',
+        mode: 'On-site',
+        location: '',
+        responsibilities: 'Inventory',
+        instructions: '',
+        notes: '',
+        equipment: '',
+        minimum: 1,
+        capacity: 1,
+        opens: null,
+        deadline: null,
+        flexible: false,
+      }
+      await run(manager, { action: 'schedule', command: { op: 'create', publish: true, data } })
+      const shift = (await get(worker)).schedule.shifts[0]
+      await run(worker, {
+        action: 'schedule',
+        command: { op: 'claim', id: shift.id, version: shift.version },
+      })
       await run(worker, { action: 'in', start: 1 }, 400)
       const attempts = await Promise.all([
         send(worker, { action: 'in' }),
@@ -344,6 +369,7 @@ export function timeTests(current: () => FastifyInstance) {
         action: 'summary',
         ...ref(await row(manager, live.id)),
         summary: 'Long shift',
+        reason: 'Overnight inventory',
       })
       expect((await row(owner, live.id)).state).toBe('Needs review')
       await run(owner, { action: 'hours', hours: [8, 12, 16, 24] })
@@ -357,6 +383,7 @@ export function timeTests(current: () => FastifyInstance) {
       const stopped = await row(owner, active.id)
       expect(stopped.end).not.toBeNull()
       expect(stopped.flag).toBe('Access ended')
+      expect((await get(owner)).schedule.shifts[0].assignments[0].state).toBe('Released')
       expect(await total()).toBe(before)
       await run(manager, { action: 'void', ...ref(stopped), reason: 'Started in error' })
       await run(owner, decide(await row(owner, active.id)))

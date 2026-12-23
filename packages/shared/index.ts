@@ -1,4 +1,4 @@
-export const version = '0.4.0'
+export const version = '0.5.0'
 export type Role = 'OWNER' | 'MANAGER' | 'PARTNER'
 export type Status = 'ACTIVE' | 'INACTIVE' | 'FORMER'
 export const roleLabel = { OWNER: 'Owner', MANAGER: 'Manager', PARTNER: 'Partner' } as const

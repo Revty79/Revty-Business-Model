@@ -105,3 +105,24 @@ ORDER BY month DESC, name;
 ```
 
 The monthly view lists contributors with accepted intervals, including former members. It excludes forecasts and proposed changes. None of these views permits edits through either inspection login. Close grids and refresh the database after recreating the test demo.
+
+## Inspect scheduling
+
+1. Connect to **revty_test** with the local inspection account for Summit Studio. Verify the database name with `SELECT current_database();` before inspecting. Development can legitimately have no positions. Use the [scheduling demo](SCHEDULING.md#try-the-fictional-team) for examples.
+2. Expand **Schemas → inspection → Views**. After migrating, right-click **Views → Refresh**. After a disposable reset, reconnect, refresh the tree and open a new grid.
+3. Right-click **ShiftSchedule → View/Edit Data → All Rows**. Sort by start. Compare **PublishedShifts**, **AvailablePositions** and **RecurringShifts**. AvailablePositions shows open windows with unfilled slots. Personal eligibility still depends on the app.
+4. Inspect **Assignments** by shift ID. Compare **ExchangeHistory** and **AdditionalShifts**. Look up a shift or assignment ID under **ScheduleHistory** for recorded actions. The event list omits private snapshots.
+5. Open **Attendance** and **ShiftTime** for differences between planned hours and linked sessions. Raw seconds can include open or overlapping submissions. Use **MonthlyParticipation** for confirmed minutes. Unlinked Pass 4 sessions remain in **WorkingSessions**.
+
+In **Query Tool**, run the following read-only comparison.
+
+```sql
+SELECT name, title, state, resolution,
+       round("scheduledSeconds" / 3600, 2) AS scheduled_hours,
+       round("rawSeconds" / 3600, 2) AS recorded_hours,
+       round("acceptedSeconds" / 3600, 2) AS accepted_hours
+FROM inspection."Attendance"
+ORDER BY name, title;
+```
+
+These views are read-only even for the development editor. Use the app to manage positions or correct time so consent, concurrency checks, audit history and review remain intact.

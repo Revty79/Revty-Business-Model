@@ -1,3 +1,4 @@
+import { seedSchedule } from './schedule/fixtures.js'
 import { seedTime } from './time/fixtures.js'
 import { db, settings } from './config.js'
 import { Problem, write } from './security.js'
@@ -17,7 +18,10 @@ try {
     if (!Number.isFinite(+reference) || +reference > Date.now() || +reference < Date.UTC(2025, 5, 1))
       throw new Problem(400, 'Use a valid past demo reference from June 2025 onward.')
     const accounts = await seedFoundation(tx, profile.target === 'test' ? reference : undefined)
-    if (accounts.length && profile.target === 'test') await seedTime(tx, reference)
+    if (accounts.length && profile.target === 'test') {
+      await seedTime(tx, reference)
+      await seedSchedule(tx, reference)
+    }
     return accounts
   })
   if (!accounts.length) console.log('Fixture already present. Existing data and passwords preserved.')

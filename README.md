@@ -1,6 +1,6 @@
-# Revty Business Model · 0.4.0
+# Revty Business Model · 0.5.0
 
-Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. Pass 2 adds an owner-only simulator with live financial results, eight fictional months, comparisons and saved revisions. Pass 3 adds partner profiles, directory filters, membership history, recommendations, invitation links, onboarding and advisory monthly hour checks. Pass 4 adds a home clock, activities, summaries, manual time, independent reviews, concerns, team participation and notifications. All amounts are hypothetical USD. No payroll or payments occur.
+Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. Pass 2 adds an owner-only simulator with live financial results, eight fictional months, comparisons and saved revisions. Pass 3 adds partner profiles, directory filters, membership history, recommendations, invitation links, onboarding and advisory monthly hour checks. Pass 4 adds a home clock, activities, summaries, manual time, independent reviews, concerns, team participation and notifications. Pass 5 adds voluntary scheduling, recurring opportunities, exchanges, requests and attendance review. All amounts are hypothetical USD. No payroll or payments occur.
 
 Start with the [master plan](docs/MASTER_DEVELOPMENT_PLAN.md), [business specification](docs/BUSINESS_MODEL_SPECIFICATION.md) and [open questions](docs/OPEN_QUESTIONS.md). See [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [security](docs/SECURITY.md), [testing](docs/TESTING.md), [pgAdmin guide](docs/PGADMIN.md), [decisions](docs/DECISION_LOG.md), [changes](docs/CHANGELOG.md) and [Pass 1 report](docs/PASS_1_REPORT.md). See the [Pass 2 report](docs/PASS_2_REPORT.md), [owner’s simulator guide](docs/SIMULATOR_GUIDE.md) and [calculation rules](docs/FINANCIAL_ENGINE.md).
 
@@ -12,6 +12,20 @@ npm.cmd run local:start
 ```
 
 This starts the native private database and compiled app. Leave that terminal open. Visit [Revty](http://127.0.0.1:4317) with your existing owner login. Use **Clock In** on Home to begin actual session recording in this local workspace. Choose **Time** for history, team activity, participation and reviews. Choose **Partners** to manage people. For an isolated demonstration open a second PowerShell terminal here, run `npm.cmd run demo`, and follow the [demo instructions](docs/PARTNER_MANAGEMENT.md#start-a-fictional-demonstration-on-windows). The demo replaces only disposable test data after explicit confirmation.
+
+## Try scheduling
+
+Read [Choosing shifts](docs/SCHEDULING.md), [Managing shifts and provisional defaults](docs/SHIFT_MANAGEMENT.md), [Connecting shifts to the clock](docs/SHIFT_TIMEKEEPING_INTEGRATION.md) and the [Pass 5 report](docs/PASS_5_REPORT.md). The existing local development workspace keeps its data. To upgrade from 0.4.0, stop the app and demo and run these commands from the project directory in PowerShell.
+
+```powershell
+npm.cmd run db:start
+npm.cmd run db:migrate
+npm.cmd run test:db:migrate
+npm.cmd run build
+npm.cmd run local:start
+```
+
+Sign in on [port 4317](http://127.0.0.1:4317). Choose **Schedule → Schedule Management → Create Shift**. For a populated practice team, open a second terminal here and run `npm.cmd run demo`. Confirm only if ready to replace disposable **revty_test**. Open [Summit Studio on port 4397](http://127.0.0.1:4397) and use the temporary sign-in details in that terminal. No development seed or reset is needed.
 
 Read [timekeeping and the fictional demo](docs/TIMEKEEPING.md), [reviews, corrections and overrides](docs/TIME_REVIEW_AND_CORRECTIONS.md), [participation calculations](docs/PARTICIPATION_CALCULATIONS.md) and the [Pass 4 report](docs/PASS_4_REPORT.md).
 

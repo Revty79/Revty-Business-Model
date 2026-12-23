@@ -44,3 +44,7 @@ Every active member receives a notification. Open **Time → Team activity → V
 From **Team activity** expand an accepted record, or open your own time record. Select **Flag time or dispute a decision**, choose a concern, explain it and submit. Identify the decision or correction in the explanation when applicable. Only the reporter, affected member and authorized reviewers see the discussion. Leave unrelated personal details out.
 
 An independent reviewer can choose **Start review**. Participants can add **Additional information**. If a change is needed, submit a separate correction or void, have it independently reviewed, then refer to its outcome in the resolution. Select **Resolve concern** with an explanation. Closing a concern alone changes no hours. The session keeps the dated discussion and any reviewed adjustment together.
+
+## Scheduling exceptions
+
+Filter **Review center** for unscheduled work, early or late arrival, extended shifts, extension requests, earlier departure or reconciliation. Check linked shift details, provisional markers, the original clock events and any proposed correction. A clock conflict blocks the entire proposed acceptance, even if the overlap occupies only a few minutes. Resolve it without discarding the valid portion. See [overlap calculations](PARTICIPATION_CALCULATIONS.md) and [shift-end responses](SHIFT_TIMEKEEPING_INTEGRATION.md). Resolve attendance separately after deciding time.

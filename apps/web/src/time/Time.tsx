@@ -111,6 +111,7 @@ function Overview({ team = false }: { team?: boolean }) {
                 ['Working days', days],
                 ['Average per day', days ? lengthOf(self.accepted / days) : '—'],
                 ['Pending', lengthOf(self.pending)],
+                ['Conflicting (already counted)', lengthOf(self.conflicting)],
                 ['Active in month', lengthOf(self.active)],
               ]}
             />
@@ -247,6 +248,7 @@ function History({ review = false }: { review?: boolean }) {
     const types = [
       ...r.requests.map((p) => p.kind),
       r.flag,
+      ...(r.link?.variance.split(' · ') ?? []),
       ...(r.state === 'Summary required' ? ['Missing summary'] : []),
       ...(r.disputes.length ? ['Dispute'] : []),
       ...(overlap ? ['Overlap'] : []),
@@ -360,6 +362,7 @@ function History({ review = false }: { review?: boolean }) {
               items={[
                 ['Accepted', lengthOf(t.accepted)],
                 ['Pending', lengthOf(t.pending)],
+                ['Conflicting (already counted)', lengthOf(t.conflicting)],
                 ['Active', lengthOf(t.active)],
                 ['Excluded pauses', lengthOf(t.excluded)],
                 ['Of which disputed', lengthOf(t.disputed)],
@@ -367,9 +370,9 @@ function History({ review = false }: { review?: boolean }) {
             />
             <p>
               Range totals include only the portion inside these dates. Rows show whole sessions. Status
-              filters change the list. Conflicting pending sessions stay out of totals until resolved.
-              Disputed time remains in its original total. Only accepted work contributes to confirmed
-              participation.
+              filters change the list. Pending counts only unique work. Conflicts are shown separately
+              and never added twice. Disputed time remains in its original total. Only accepted work
+              contributes to confirmed participation.
             </p>
           </>
         )}
@@ -411,8 +414,8 @@ function Notices() {
                 Open session
               </Link>
             ) : (
-              <Link className="text-btn" to="/time">
-                My time
+              <Link className="text-btn" to={n.schedule ? '/schedule' : '/time'}>
+                {n.schedule ? 'Open schedule' : 'My time'}
               </Link>
             )}
             {!n.read && (

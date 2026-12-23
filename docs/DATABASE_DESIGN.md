@@ -51,6 +51,21 @@ The migration adds a subject index, invitation checks and append-only triggers. 
 
 Time transactions set PostgreSQL’s transaction-local time zone to UTC after checking login state. This preserves the exact instants sent by the adapter even when the native cluster runs in a local zone. Application and SQL participation calculations convert to the business zone at calendar boundaries. Immutable timestamps, pause snapshots, actors and decision history allow recomputation. [Inspection](PGADMIN.md#inspect-timekeeping) grants no edits to these records.
 
+## Pass 5 additive upgrade
+
+[20261222040000_scheduling](../apps/api/prisma/migrations/20261222040000_scheduling/migration.sql) creates ten tables. All existing columns, identifiers, category records and history remain intact. Run the [Windows upgrade](../README.md#try-scheduling) after stopping the older application. Correct forward on failure. Preserve the scheduling schema and data. An older client cannot enforce scheduling review, access-loss releases or shift-end checks.
+
+| Tables | Purpose |
+| --- | --- |
+| Shift, ShiftSeries, ShiftTemplate | A concrete occurrence stores an instant range, staffing bounds, claim window, creator, optional priority member, category IDs and captured labels. A series stores zone, rule, anchor and cursor. Its unique ordinal survives exceptions. A template is a standalone immutable definition. |
+| ShiftAssignment | Membership, numbered position, claimed time, interval, state, release time, notice, remaining availability and resolution. The partial unique slot index prevents overbooking. Deferred triggers enforce shift state, matching times and capacity. A GiST exclusion rejects simultaneous active assignments. |
+| ShiftExchange, ShiftProposal | Direct or public exchange, optional swap, consenting receiver, state and outcome. Proposed shifts retain requester, revisions, decisions and optional publication link. |
+| SchedulePolicy, PartnerAvailability | Versioned business settings, optional member preferences, dates and in-app opt-outs. Missing settings use [defaults](SHIFT_MANAGEMENT.md#provisional-operational-defaults). |
+| ShiftWork | Session primary key and nullable assignment. Many work sessions may use one assignment. A null assignment records new unscheduled work. A missing link preserves earlier history. Stores variance, provisional end, continuation, extension request and reported departure. |
+| ScheduleEvent | Immutable actor, target, action, timestamp and protected snapshots. Public audit metadata omits private text. Existing clock requests and decisions preserve the time review trail. |
+
+All scheduling tables block deletion and truncation. Additional [inspection views](PGADMIN.md#inspect-scheduling) have explicit read grants. The permission helper refreshes them on migration.
+
 ## Environment separation
 
 | Database | Local schema owner | Purpose |
@@ -59,14 +74,13 @@ Time transactions set PostgreSQL’s transaction-local time zone to UTC after ch
 | revty_test | revty_tester | Disposable data for automation and test inspection. |
 | revty_production | None configured | Name reserved for later. No live connection or automatic setup. |
 
-The generated bootstrap login owns the local databases and marks each with an installation identifier. The checked CLI provisions local roles, revokes public database access, deploys versioned application migrations and installs the local-only inspection views and grants. The development editor trigger is also part of this local provisioning. The application schema has twenty-six tables plus Prisma's migration ledger. The separate inspection schema has no credential-bearing tables.
+The generated bootstrap login owns the local databases and marks each with an installation identifier. The checked CLI provisions local roles, revokes public database access, deploys versioned application migrations and installs the local-only inspection views and grants. The development editor trigger is also part of this local provisioning. The application schema has thirty-six tables plus Prisma's migration ledger. The separate inspection schema has no credential-bearing tables.
 
 Resets operate only on the verified target's public and inspection schemas. They remove **all** records in those schemas including audit data, rebuild the schema and restore grants. These are operator-only local development tools. Never reset valued or historical data. An explicit development phrase is required. Tests use a different login, cannot connect to development and do not run the development reset.
 
 ## Proposed relationships only
 
-- A business has shifts. Shift assignments join shifts to memberships. Shift tasks belong to shifts and may reference assignments for accountability.
-- Future assignment links can reference stable work session and activity IDs.
+- Future shift tasks can reference shifts, assignments and stable activity IDs.
 - Financial periods belong to the business. Revenue, expenses and reserve transactions reference the business and applicable periods. Compensation distributions link immutable period calculations to participation and memberships. Keep ownership allocations distinguishable from labor.
 - Traceable adjustments reference affected historical records and their own approval trail. Resolve effective dates before implementation. Never rewrite locked periods.
 - Reports derive from versioned period inputs, distributions, time records and adjustments. Research measurements identify business, observation period, method, assumptions, units and provenance. Preserve counterevidence.

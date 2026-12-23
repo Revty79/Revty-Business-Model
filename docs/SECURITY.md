@@ -60,3 +60,9 @@ Future financial records must remain available for **at least seven years**. Pre
 - [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) informed password hashing.
 - [OWASP session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) informed opaque cookies and server-side expiry.
 - [OWASP cross-site request forgery prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) informed custom headers and origin checks.
+
+## Schedule boundaries
+
+Only authenticated active partners can use the schedule. Commands derive the actor from the server session under a write lock. Versions, server time, capacity, claim windows, membership and existing assignments are checked again before acceptance. Offers and invitations cannot assign someone. A manager reviewing an exception cannot bypass overlap or receiver consent. A reviewer designation grants no scheduling authority.
+
+Shift descriptions, instructions, equipment and shift notes are team-visible. Keep personal details out. Release explanations, availability, proposal text and attendance decisions are restricted to the subject and management. Direct offers are limited to participants and management. Shared audit metadata and inspection views omit private explanations. Raw schedule records, internal snapshots and credentials have no inspection grant. Keep database owner credentials private. Reconcile the currently open clock and release future positions when access ends. Existing approval rules continue to protect accepted hours.

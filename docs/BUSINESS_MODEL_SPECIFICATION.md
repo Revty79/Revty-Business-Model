@@ -1,13 +1,13 @@
 # Revty Business Model · Version 1.0 financial specification
 
-This is the authoritative specification for the simulation. Application 0.4.0 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
+This is the authoritative specification for the simulation. Application 0.5.0 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
 
 ## Permanent principles
 
 - Every person's working time carries equal value.
 - Responsibilities and authority do not increase the value of an individual working hour.
 - Working partners participate voluntarily.
-- Working partners choose available shifts.
+- Working partners choose available shifts. There is no required minimum. All roles claim voluntarily under the same working-time principles. Scheduling alone grants no confirmed participation. [Provisional operating rules](SHIFT_MANAGEMENT.md#provisional-operational-defaults) are adjustable and carry no automatic financial consequences.
 - Financial transparency is fundamental.
 - Ownership and labor compensation are independent.
 - The business owner retains complete ownership.

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import {
   concerns,
+  totals,
   duration,
   openRequest,
   type Concern,
@@ -31,6 +32,18 @@ function Review({ row, q }: { row: Entry; q: Proposal }) {
   const { data, run, busy, me } = useTime()
   const [text, set] = useState('')
   const pending = openRequest(q)
+  const blocked = q.overlap
+    ? totals(
+        [
+          ...data.entries.filter(
+            (r) => r.id !== row.id && r.userId === row.userId && (r.state === 'Accepted' || !r.end),
+          ),
+          { ...row, ...q.proposed, state: 'Needs review' },
+        ],
+        { from: q.proposed.start, until: q.proposed.end! },
+        data.now,
+      )
+    : null
   const answer = q.state === 'Clarification' && q.actorId === me.id
   const submit = (decision: string, override = false) => {
     if (
@@ -82,6 +95,20 @@ function Review({ row, q }: { row: Entry; q: Proposal }) {
       {q.overlap && (
         <p className="error">
           Overlapping time. Correct this entry or reject the request. Acceptance is blocked.
+          {blocked && (
+            <>
+              <br />
+              Proposed work outside conflict · {lengthOf(blocked.pending)}. Conflicting work ·{' '}
+              {lengthOf(blocked.conflicting)}.
+              {blocked.conflicts.get(row.id)?.map((w) => (
+                <span key={w.from}>
+                  <br />
+                  {stamp(w.from, data.zone)} – {stamp(w.until, data.zone)}
+                </span>
+              ))}
+              {!blocked.conflicting && ' The sessions still share clock time during a pause.'}
+            </>
+          )}
         </p>
       )}
       {q.decisions.map((d, i) => (
@@ -245,6 +272,33 @@ function Discussion({ row, d }: { row: Entry; d?: Concern }) {
     </div>
   )
 }
+function Overlaps({ row, now }: { row: Entry; now: number }) {
+  const { data } = useTime()
+  if (!row.end || !['Summary required', 'Needs review'].includes(row.state)) return null
+  const intervals = totals(
+    data.entries.filter((r) => r.userId === row.userId),
+    { from: row.start, until: row.end },
+    now,
+  ).conflicts.get(row.id)
+  if (!intervals) return null
+  const conflict = intervals.reduce((v, r) => v + r.until - r.from, 0)
+  return (
+    <div className="time-block">
+      <b>
+        {lengthOf(duration(row, now).net - conflict)} pending · {lengthOf(conflict)} already counted
+      </b>
+      {intervals.map((i) => (
+        <p key={i.from}>
+          Conflict · {stamp(i.from, data.zone)} – {stamp(i.until, data.zone)}
+        </p>
+      ))}
+      <p>
+        The complete submission is saved. Review the overlapping records and correct the times. No part
+        is approved here.
+      </p>
+    </div>
+  )
+}
 export function RecordCard({ row, now, opened = false }: { row: Entry; now: number; opened?: boolean }) {
   const { me, person, data } = useTime()
   const own = row.userId === me.id
@@ -277,7 +331,22 @@ export function RecordCard({ row, now, opened = false }: { row: Entry; now: numb
       </button>
       {expanded && (
         <div className="time-stack">
+          {row.link && (
+            <div className="time-tip">
+              <b>
+                {row.link.assignmentId
+                  ? (data.schedule.shifts.find((s) =>
+                      s.assignments.some((a) => a.id === row.link!.assignmentId),
+                    )?.title ?? 'Scheduled work')
+                  : 'Unscheduled work'}
+              </b>
+              {row.link.variance}
+              {row.link.marker && <p>Provisional ending · {stamp(row.link.marker, data.zone)}</p>}
+              {row.link.extension && <p>Extension · {row.link.extension}</p>}
+            </div>
+          )}
           <Stats row={row} now={now} />
+          <Overlaps row={row} now={now} />
           <Dates span={row} zone={data.zone} />
           <p>
             Recorded by {row.author} · Version {row.version}

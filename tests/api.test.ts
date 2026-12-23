@@ -1,3 +1,5 @@
+import { scheduleTests } from './schedule-api.js'
+import { seedSchedule } from '../apps/api/src/schedule/fixtures.js'
 import { seedTime } from '../apps/api/src/time/fixtures.js'
 import { readTime } from '../apps/api/src/time/routes.js'
 import { team } from '../apps/api/src/time/core.js'
@@ -158,9 +160,13 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
           expect(await tx.user.findMany({ orderBy: { id: 'asc' } })).toEqual(first)
           const now = new Date('2026-03-01T08:00:00Z')
           await seedTime(tx, now)
+          await seedSchedule(tx, now)
           const businessId = (await tx.business.findFirstOrThrow()).id
           const people = await team(tx, businessId)
           const data = await readTime({ tx, businessId, people, me: people[0], hours: defaults, now })
+          expect(data.schedule.shifts.length).toBeGreaterThan(40)
+          expect(data.schedule.exchanges).toHaveLength(4)
+          expect(data.schedule.shifts.some((s) => s.start > +now + 28 * 86400000)).toBe(true)
           expect(data.entries.filter((r) => r.end === null)).toHaveLength(4)
           expect(
             data.entries.some((r) => r.requests.some((q) => q.decisions.some((d) => d.override))),
@@ -527,7 +533,7 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
     const views = await db.$queryRaw<
       { table_name: string; column_name: string }[]
     >`SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='inspection'`
-    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 20 }))
+    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 30 }))
     expect(views.map((r) => r.column_name).join(' ')).not.toMatch(
       /email|contact|digest|notes|password|reason|token/i,
     )
@@ -771,3 +777,4 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
   })
 })
 timeTests(() => app)
+scheduleTests(() => app)

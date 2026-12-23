@@ -2,13 +2,13 @@
 
 ## Start and stop work
 
-1. Sign in. On **Home** or **Time**, look for **Clocked out** and the business clock. Press **Clock In** once. Wait for **Working**. No category or assignment is required.
+1. Sign in. On **Home** or **Time**, look for **Clocked out** and the business clock. Check the [shift clock](SHIFT_TIMEKEEPING_INTEGRATION.md). Choose **Clock In for Shift** for scheduled work or **Clock In** to record unscheduled work. Wait for **Working**. No category or assignment is required.
 2. Keep one timer for all activities. Open **Activity checklist**, choose a category and enter an accomplishment. Leave **Completed** checked for finished work, or clear it for an item you will check off later. Use **Edit** or **Remove** to correct the list before submission. Add unplanned work the same way. Supporting notes are private.
 3. Training, meetings, business travel, administration and ordinary reasonable breaks count. To exclude a personal interruption, optionally add a short private note, then choose **Pause Work**. No personal details are required. Wait for **Paused**. Choose **Resume Work** when you return. You can pause several times.
 4. Choose **Clock Out**, or **End Session** while paused. Wait for the stopped time. Your timer has stopped before the summary opens. Completed activities form an editable starting summary. Check the wording, add anything missed and choose **Submit summary**. **Accepted summaries and completed activities are team-visible.**
 5. If you need more time, select **Save draft**. Open Home or **Time → History**, expand a **Summary required** record and finish it later. Unsubmitted typing can be lost on navigation. The recorded start, pauses and stop persist. You can clock in again for a separate session.
 
-A normal completed session is accepted automatically. Conditions such as an overlap, an unresolved concern, unusual duration or forced stop require review. Never record the same period again to replace a pending submission.
+An ordinary scheduled session can be accepted automatically after summary. For new unscheduled work, supply an explanation at submission and wait for review. Historical sessions retain the original rules. Conditions such as an overlap, an unresolved concern, unusual duration or forced stop require review. Never record the same period again to replace a pending submission.
 
 ## Check the timer
 
@@ -51,6 +51,6 @@ This replaces **only the disposable revty_test data**. Enter `DEMO revty_test` i
 | partner4@example.test · Kai | Stop a forgotten timer, then request the correct end time and explain the change. |
 | partner5@example.test · June | Complete a missing summary. Start a second session and try the checklist. |
 
-The former and inactive example accounts cannot sign in. Use **Team activity** in a previous month to inspect the former partner’s time. Use **All dates** in History if the example is in the preceding month. To test the conditional override in this disposable workspace, sign in as owner and submit a manual entry for a free period. Remove the designation and temporarily deactivate both managers. This also stops any affected running clocks. Reopen the pending owner request and review the override confirmation. Restore the managers or recreate the demo when finished.
+Try [voluntary shifts and attendance](SCHEDULING.md#try-the-fictional-team) in the same demonstration. The former and inactive example accounts cannot sign in. Use **Team activity** in a previous month to inspect the former partner’s time. Use **All dates** in History if the example is in the preceding month. To test the conditional override in this disposable workspace, sign in as owner and submit a manual entry for a free period. Remove the designation and temporarily deactivate both managers. This also stops any affected running clocks. Reopen the pending owner request and review the override confirmation. Restore the managers or recreate the demo when finished.
 
 Use Ctrl+C to stop the demo before running automated tests. Each new demonstration re-creates the fictional records and replaces temporary credentials. See [setup](../README.md), [testing](TESTING.md) and [pgAdmin](PGADMIN.md#inspect-timekeeping).

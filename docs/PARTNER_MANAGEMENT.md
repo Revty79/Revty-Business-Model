@@ -55,3 +55,7 @@ Departure preserves all history. In future monthly closing, people who depart du
 4. The recommendation becomes **Invited** only when a new invitation succeeds. This records that a link was issued. Follow subsequent acceptance, expiry or revocation in **Invitations**. A recommendation creates no account.
 
 See [inviting and joining](PARTNER_ONBOARDING.md) and [pgAdmin inspection](PGADMIN.md#inspect-partner-management).
+
+## Scheduled commitments
+
+Suspension or departure releases outstanding positions, closes affected exchange offers and alerts management. Time already recorded and the original assignment remain traceable. Reinstatement restores access. The person may choose new commitments. Management may [invite a partner](SHIFT_MANAGEMENT.md) after consulting optional availability.

@@ -19,3 +19,9 @@ Pass 2 uses whole minutes, exact cents and largest remainder with stable identif
 - Which outcomes, comparison baselines, measurement intervals, privacy protections and research consent processes will be used?
 - What recovery process verifies a locked-out owner? Pass 3 revokes outstanding links if the issuer loses authority. Before broader deployment, what verified delivery channel, contact retention policy and access review should apply? How should former partners receive their statements without reopening a login?
 - What recovery objectives, backup custody, retention start dates and longer retention requirements apply? Obtain a separate employment, tax and payroll review before any real-world use.
+
+## Scheduling review after Pass 5
+
+- Review the [provisional defaults](SHIFT_MANAGEMENT.md#provisional-operational-defaults), two-hour early selection window, release threshold and first-offer expiry after testing. Are more precise rules needed for flexible windows, missed arrivals or change notices?
+- Should long-running series eventually extend automatically? The current bounded batches require management review.
+- How should historical schedules behave after a future reporting-zone change? The series retains its generation zone. The calendar displays instants in the current business zone.

@@ -28,6 +28,7 @@ model SetupGrant {
 }
 
 model Business {
+  schedulePolicy  SchedulePolicy?
   timePolicy      TimePolicy?
   id              String            @id @default(uuid()) @db.Uuid
   singleton       Boolean           @unique @default(true)
@@ -76,18 +77,26 @@ model User {
 }
 
 model Membership {
-  work        WorkSession[]
-  reviewer    TimeReviewer?
-  id          String        @id @default(uuid()) @db.Uuid
-  businessId  String        @db.Uuid
-  userId      String        @unique @db.Uuid
-  business    Business      @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
-  role        Role          @default(PARTNER)
-  title       String        @default("")
-  departedAt  DateTime?     @db.Timestamptz(3)
-  onboardedAt DateTime?     @db.Timestamptz(3)
-  joinedAt    DateTime      @default(now()) @db.Timestamptz(3)
+  shifts          Shift[]              @relation("creator")
+  priority        Shift[]              @relation("priority")
+  assignments     ShiftAssignment[]
+  proposals       ShiftProposal[]
+  exchanges       ShiftExchange[]
+  templates       ShiftTemplate[]
+  availability    PartnerAvailability?
+  scheduleHistory ScheduleEvent[]
+  work            WorkSession[]
+  reviewer        TimeReviewer?
+  id              String               @id @default(uuid()) @db.Uuid
+  businessId      String               @db.Uuid
+  userId          String               @unique @db.Uuid
+  business        Business             @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role            Role                 @default(PARTNER)
+  title           String               @default("")
+  departedAt      DateTime?            @db.Timestamptz(3)
+  onboardedAt     DateTime?            @db.Timestamptz(3)
+  joinedAt        DateTime             @default(now()) @db.Timestamptz(3)
 
   @@index([businessId, role])
 }
@@ -234,6 +243,7 @@ model Recommendation {
 
 // Timekeeping. Membership is the stable subject. Actors reference their login IDs.
 model WorkSession {
+  schedule    ShiftWork?
   id          String         @id @default(uuid()) @db.Uuid
   memberId    String         @db.Uuid
   member      Membership     @relation(fields: [memberId], references: [id], onDelete: Restrict)
@@ -393,4 +403,143 @@ model TimeCommand {
   actorId String   @db.Uuid
   actor   User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
   at      DateTime @default(now()) @db.Timestamptz(3)
+}
+
+// Each shift is a concrete occurrence. Its ordinal never changes when edited.
+model Shift {
+  id          String            @id @default(uuid()) @db.Uuid
+  creatorId   String            @db.Uuid
+  creator     Membership        @relation("creator", fields: [creatorId], references: [id], onDelete: Restrict)
+  priorityId  String?           @db.Uuid
+  priority    Membership?       @relation("priority", fields: [priorityId], references: [id], onDelete: Restrict)
+  seriesId    String?           @db.Uuid
+  series      ShiftSeries?      @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+  ordinal     Int?
+  version     Int               @default(1)
+  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
+  publishedAt DateTime?         @db.Timestamptz(3)
+  state       String
+  title       String
+  details     Json
+  start       DateTime          @db.Timestamptz(3)
+  end         DateTime          @db.Timestamptz(3)
+  opens       DateTime?         @db.Timestamptz(3)
+  deadline    DateTime?         @db.Timestamptz(3)
+  minimum     Int
+  capacity    Int
+  assignments ShiftAssignment[]
+  proposal    ShiftProposal?
+
+  @@unique([seriesId, ordinal])
+  @@index([state, start])
+}
+
+model ShiftSeries {
+  id     String  @id @default(uuid()) @db.Uuid
+  rule   Json
+  anchor Json
+  zone   String
+  cursor Int
+  shifts Shift[]
+}
+
+model ShiftTemplate {
+  id        String     @id @default(uuid()) @db.Uuid
+  creatorId String     @db.Uuid
+  creator   Membership @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+  data      Json
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+}
+
+model ShiftAssignment {
+  id          String          @id @default(uuid()) @db.Uuid
+  shiftId     String          @db.Uuid
+  shift       Shift           @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  memberId    String          @db.Uuid
+  member      Membership      @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  slot        Int
+  start       DateTime        @db.Timestamptz(3)
+  end         DateTime        @db.Timestamptz(3)
+  claimedAt   DateTime        @default(now()) @db.Timestamptz(3)
+  state       String          @default("Claimed")
+  closedAt    DateTime?       @db.Timestamptz(3)
+  noticeMs    BigInt?
+  late        Boolean         @default(false)
+  explanation String          @default("")
+  remaining   Int?
+  resolution  String          @default("")
+  decision    String          @default("")
+  version     Int             @default(1)
+  work        ShiftWork[]
+  offered     ShiftExchange[] @relation("offered")
+  swap        ShiftExchange[] @relation("swap")
+
+  @@index([memberId, start])
+}
+
+model ShiftExchange {
+  id         String           @id @default(uuid()) @db.Uuid
+  offeredId  String           @db.Uuid
+  offered    ShiftAssignment  @relation("offered", fields: [offeredId], references: [id], onDelete: Restrict)
+  swapId     String?          @db.Uuid
+  swap       ShiftAssignment? @relation("swap", fields: [swapId], references: [id], onDelete: Restrict)
+  receiverId String?          @db.Uuid
+  receiver   Membership?      @relation(fields: [receiverId], references: [id], onDelete: Restrict)
+  state      String           @default("Offered")
+  issue      String           @default("")
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+  decidedAt  DateTime?        @db.Timestamptz(3)
+}
+
+model ShiftProposal {
+  id        String     @id @default(uuid()) @db.Uuid
+  memberId  String     @db.Uuid
+  member    Membership @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  shiftId   String?    @unique @db.Uuid
+  shift     Shift?     @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  data      Json
+  benefit   String
+  state     String     @default("Pending")
+  response  String     @default("")
+  version   Int        @default(1)
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+}
+
+model SchedulePolicy {
+  businessId String   @id @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  settings   Json
+  version    Int      @default(1)
+}
+
+model PartnerAvailability {
+  memberId String     @id @db.Uuid
+  member   Membership @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  data     Json
+}
+
+model ShiftWork {
+  sessionId    String           @id @db.Uuid
+  session      WorkSession      @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  assignmentId String?          @db.Uuid
+  assignment   ShiftAssignment? @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  variance     String           @default("")
+  marker       DateTime?        @db.Timestamptz(3)
+  continuedAt  DateTime?        @db.Timestamptz(3)
+  extension    String           @default("")
+  reportedEnd  DateTime?        @db.Timestamptz(3)
+
+  @@index([assignmentId])
+}
+
+model ScheduleEvent {
+  id       String     @id @default(uuid()) @db.Uuid
+  actorId  String     @db.Uuid
+  actor    Membership @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  at       DateTime   @default(now()) @db.Timestamptz(3)
+  action   String
+  targetId String     @db.Uuid
+  snapshot Json
+
+  @@index([targetId, at])
 }

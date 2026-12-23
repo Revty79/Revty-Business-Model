@@ -1,3 +1,5 @@
+import { scheduleAction, scheduleInput } from '../schedule/actions.js'
+import { associate, respondToEnd } from '../schedule/clock.js'
 import { z } from 'zod'
 import type { WorkSession } from '../../generated/client.js'
 import {
@@ -45,7 +47,16 @@ const instant = z.int().min(0).max(8640000000000000)
 const interval = z.strictObject({ start: instant, end: instant })
 const timing = interval.extend({ pauses: z.array(interval).max(200), summary })
 const command = z.discriminatedUnion('action', [
-  z.strictObject({ action: z.literal('in') }),
+  z.strictObject({ action: z.literal('schedule'), command: scheduleInput }),
+  z.strictObject({
+    action: z.literal('shiftEnd'),
+    ...entry,
+    answer: z.enum(['Continue', 'Extension', 'Earlier']),
+    text: note,
+    end: instant.optional(),
+    summary: summary.optional(),
+  }),
+  z.strictObject({ action: z.literal('in'), assignment: id.nullable().optional() }),
   z.strictObject({ action: z.enum(['out', 'resume', 'confirm']), ...entry }),
   z.strictObject({ action: z.literal('pause'), ...entry, note: note.default('') }),
   z.strictObject({ action: z.literal('activity'), ...entry, activity, activityId: id.optional() }),
@@ -129,6 +140,8 @@ function checked(t: z.infer<typeof timing>, c: Context): Snapshot {
 async function administrative(c: Context, x: Exclude<Input, { id: string }>) {
   const { tx, me, people, businessId, now } = c
   switch (x.action) {
+    case 'schedule':
+      return scheduleAction(c, x.command)
     case 'read':
       await tx.timeNotice.updateMany({
         where: { userId: me.id, id: x.noticeId, read: false },
@@ -182,6 +195,7 @@ async function administrative(c: Context, x: Exclude<Input, { id: string }>) {
       const row = await tx.workSession.create({
         data: { memberId: me.memberId, authorId: me.id, start: now },
       })
+      await associate(c, row, x.assignment)
       await tx.clockEvent.create({
         data: { actorId: me.id, sessionId: row.id, action: 'Clock in', at: now },
       })
@@ -206,6 +220,7 @@ async function administrative(c: Context, x: Exclude<Input, { id: string }>) {
           flag: overlap ? 'Overlap' : '',
         },
       })
+      await associate(c, row)
       for (const a of x.activities) await addActivity(c, row, a)
       await openReview(c, row, 'Manual entry', x.reason)
       return
@@ -223,6 +238,8 @@ async function live(c: Context, s: WorkSession, x: Input) {
     fail('Server clock changed. Refresh the timer.')
   const key = { sessionId: s.id, actorId: me.id, at: now }
   switch (x.action) {
+    case 'shiftEnd':
+      return respondToEnd(c, s, x.answer, x.text, x.end, x.summary)
     case 'out':
       return stop(c, s)
     case 'pause':
@@ -407,6 +424,11 @@ export async function execute(c: Context, body: unknown) {
       }
       const value = snapshot(s)
       if (value.net <= 0) fail('No positive time recorded. Request a correction or void this entry.')
+      if (
+        !x.reason &&
+        (await tx.shiftWork.findFirst({ where: { sessionId: s.id, assignmentId: null } }))
+      )
+        fail('Explain why the unscheduled work was needed.')
       if (s.flag === 'Reconcile' && !x.reason)
         fail('Explain the recorded end time or request a correction to reconcile this session.')
       const overlap = await conflict(tx, s.memberId, s.id, value)

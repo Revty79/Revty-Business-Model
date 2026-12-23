@@ -20,6 +20,14 @@ A dash indicates a zero team denominator. Display percentages round to two decim
 
 - The initial business zone is America/Denver. Local midnight boundaries use that zone’s actual offsets. A December 31 session from 10 PM to January 1 at 2 AM normally gives two hours to each month. A pause from 11:30 PM to 1 AM reduces those amounts to 90 and 60 minutes.
 - A spring clock jump skips an hour. Autumn repeats an hour. The form rejects nonexistent business times and asks which occurrence you mean if a time repeats. Changing a device zone does not move the work. The clock uses elapsed instants, including across zone offsets.
-- Range totals show elapsed work before monthly rounding. Active, accepted and pending sessions are distinct. A conflicting pending interval is held outside totals. Disputed duration identifies part of existing time and is never added again. Excluded pauses are displayed separately. A working day has positive accepted work in that business-local date. Average time divides the month’s unrounded accepted work by its number of working days.
+- Range totals show elapsed work before monthly rounding. Active, accepted and pending sessions are distinct. Each pending record contributes its unique work only. Conflicting intervals are reported separately. Disputed duration identifies part of existing time and is never added again. Excluded pauses are displayed separately. A working day has positive accepted work in that business-local date. Average time divides the month’s unrounded accepted work by its number of working days.
 - Departed and inactive members remain in the months they worked. Authority, category and number of activities have no effect on a minute’s weight. The current business zone governs these open reports. There are no locked financial months in this pass.
 - The [hypothetical simulator](SIMULATOR_GUIDE.md) uses its own fictional inputs and nominal 24-hour days for stress-test warnings. It never receives these sessions.
+
+## Pending overlap example
+
+For each person, clip to the report window and split at every start, stop and pause edge. Effective work takes precedence. Pending work follows in start and stable ID order. Count each working slice once and report the union of conflicts separately. A paused slice has no work for that entry. It counts as excluded when nobody is working in that person’s records. The approval constraint still protects entire clock intervals, including pauses.
+
+With 8–9 accepted and 8:30–10 pending, 8:30–9 conflicts. The full 90-minute submission stays on file. Only 9–10 adds pending work. Nothing is automatically accepted. A proposed change to accepted time remains separate from the effective record until decided.
+
+[Scheduled hours](SCHEDULING.md) do not enter either participation denominator. Live projection follows recorded sessions. Unanswered provisional shift-end markers exclude those running timers from projection until reconciled.

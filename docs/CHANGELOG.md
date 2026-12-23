@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 · 2026-12-22
+
+- Replaced Schedule with personal and shared calendars, claim confirmation, coverage, management, templates, bounded recurrence, availability, proposals, invitations and exchanges.
+- Connected commitments to the clock, shift-end reminders, unscheduled review and attendance. Preserved exact timestamps and prior work. Corrected partial pending overlaps.
+- Added the scheduling migration, ten inspection views, populated Summit Studio examples, detailed guides and [verification report](PASS_5_REPORT.md). Engine 1.0.0 stays unchanged.
+
 ## Unreleased · Planning
 
 - Added ten planned features and demonstration criteria to the [master plan](MASTER_DEVELOPMENT_PLAN.md). No application or database changes.

@@ -113,3 +113,44 @@ describe('Calendar and participation', () => {
     expect(totals([...rows, entry(1, 'a', { state: 'Needs review' })], month, now).pending).toBe(hour)
   })
 })
+describe('Pending work, exact interval reconciliation', () => {
+  const span = (a: number, b: number, waiting = false, pauses: number[][] = []) =>
+    entry(b, 'a', {
+      id: String(a) + (waiting ? 'p' : 'a'),
+      start: start + a * hour,
+      state: waiting ? 'Needs review' : 'Accepted',
+      pauses: pauses.map(([a, b]) => ({ start: start + a * hour, end: start + b * hour })),
+    })
+  it.each([
+    ['full', 8, 9, 0, 1],
+    ['partial', 8.5, 10, 1, 0.5],
+    ['nested', 7, 10, 2, 1],
+    ['adjacent', 9, 10, 1, 0],
+  ] as const)('%s', (_, a, b, p, c) => {
+    const original = span(a, b, true),
+      copy = structuredClone(original)
+    const t = totals([original, span(8, 9)], month, now)
+    expect([t.accepted, t.pending, t.conflicting]).toEqual([hour, p * hour, c * hour])
+    expect(original).toEqual(copy)
+    if (c)
+      expect(t.conflicts.get(original.id)).toEqual([
+        { from: start + Math.max(8, a) * hour, until: start + 9 * hour },
+      ])
+  })
+  it('splits several conflicts around pauses on either side', () => {
+    const t = totals(
+      [span(8, 11, false, [[9, 10]]), span(12, 13), span(7, 14, true, [[10.5, 11.5]])],
+      month,
+      now,
+    )
+    expect([t.accepted, t.pending, t.conflicting]).toEqual([3 * hour, 3.5 * hour, 2.5 * hour])
+    expect(t.conflicts.get('7p')).toHaveLength(3)
+  })
+  it('unions triple conflicts once and clips at midnight', () => {
+    const rows = [span(23, 25), span(22, 26, true), span(23.5, 24.5, true)]
+    for (const date of [23, 25]) {
+      const t = totals(rows, periods(start + date * hour, zone).day, now)
+      expect([t.accepted, t.pending, t.conflicting]).toEqual([hour, hour, hour])
+    }
+  })
+})

@@ -8,6 +8,18 @@ export default defineConfig(() => {
   return {
     root: resolve('apps/web'),
     plugins: [react(), tailwindcss()],
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'calendar', test: /[\\/](@js-temporal|jsbi)[\\/]/ },
+              { name: 'validation', test: /[\\/]zod[\\/]/ },
+            ],
+          },
+        },
+      },
+    },
     server: {
       host: '127.0.0.1',
       port: Number(process.env.APP_PORT || env.APP_PORT || 4317),

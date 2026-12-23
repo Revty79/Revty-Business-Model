@@ -1,3 +1,4 @@
+import { readSchedule, millis } from '../schedule/store.js'
 import type { FastifyInstance } from 'fastify'
 import type { Guard } from '../partners.js'
 import { digest, write } from '../security.js'
@@ -28,6 +29,7 @@ export async function readTime(c: Context): Promise<TimeData> {
   const base = await tx.workSession.findMany({
     where: { member: { businessId: c.businessId } },
     orderBy: { start: 'desc' },
+    include: { schedule: true },
   })
   const sessionId = { in: base.map((r) => r.id) }
   const activities = await tx.workActivity.findMany({
@@ -77,6 +79,16 @@ export async function readTime(c: Context): Promise<TimeData> {
     const eventRows = r.events
     entries.push({
       ...span(r),
+      link: r.schedule
+        ? {
+            assignmentId: r.schedule.assignmentId,
+            variance: r.schedule.variance,
+            continuedAt: millis(r.schedule.continuedAt),
+            marker: millis(r.schedule.marker),
+            extension: privateAccess ? r.schedule.extension : '',
+            reportedEnd: privateAccess ? millis(r.schedule.reportedEnd) : null,
+          }
+        : undefined,
       id: r.id,
       userId: target.id,
       author: name(r.authorId),
@@ -189,9 +201,17 @@ export async function readTime(c: Context): Promise<TimeData> {
     }))
   const notices = (
     await tx.timeNotice.findMany({ where: { userId: me.id }, orderBy: { at: 'desc' } })
-  ).map((n) => ({ id: n.id, sessionId: n.sessionId, message: n.message, at: +n.at, read: n.read }))
+  ).map((n) => ({
+    id: n.id,
+    sessionId: n.sessionId,
+    schedule: n.event.startsWith('schedule/'),
+    message: n.message,
+    at: +n.at,
+    read: n.read,
+  }))
   const categories = await tx.workCategory.findMany({ orderBy: [{ builtIn: 'desc' }, { id: 'asc' }] })
   return {
+    schedule: await readSchedule(c),
     now: +now,
     me: me.id,
     zone: (await tx.businessSettings.findUniqueOrThrow({ where: { businessId: c.businessId } }))

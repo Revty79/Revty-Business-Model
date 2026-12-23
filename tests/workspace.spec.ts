@@ -1,3 +1,4 @@
+import { zoned, hour } from '../packages/shared/time.js'
 import { model } from '../packages/shared/partners.js'
 import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
@@ -128,7 +129,7 @@ for (const [width, height] of [
       await page.keyboard.press('Escape')
       await expect(button(page, 'More')).toBeFocused()
     }
-    await expect(page.getByText('Coming soon')).toHaveCount(2)
+    await expect(page.getByText('Coming soon')).toHaveCount(1)
     await check(page)
     await shot(page, 'home-' + width)
     if ([390, 1440].includes(width)) await accessible(page)
@@ -143,6 +144,7 @@ for (const [width, height] of [
       await expect(page.getByRole('heading', { name, level: 1, exact: true })).toBeVisible()
       await check(page)
       if (name === 'Time') await expect(button(page, 'Clock In')).toBeVisible()
+      else if (name === 'Schedule') await expect(link(page, 'Available Shifts')).toBeVisible()
       else if (!['Partners', 'Administration'].includes(name))
         await expect(page.getByText('Coming soon')).toBeVisible()
     }
@@ -616,7 +618,24 @@ for (const width of [360, 390, 430, 768, 1024, 1440]) {
 for (const width of [360, 390, 430, 768, 1024, 1440]) {
   test('clock, pause, checklist, summary and team transparency at ' + width + 'px', async ({ page }) => {
     await asMember(page, ownerSession, width, '/')
-    await button(page, 'Clock In').click()
+    if (width === 360) {
+      await page.goto('/schedule/create')
+      const businessZone = (await (await page.request.get('/api/time')).json()).zone
+      const local = (t: number) =>
+        zoned(t, businessZone).toPlainDateTime().toString({ smallestUnit: 'minute' })
+      await field(page, 'Shift title').fill('Studio coverage')
+      await field(page, 'Responsibilities').fill('Deliver samples')
+      await field(page, 'Shift start').fill(local(Date.now() + 5 * 60000))
+      await field(page, 'Shift end').fill(local(Date.now() + hour))
+      await button(page, 'Publish shift').click()
+      await expect(page.getByRole('status')).toContainText('Published')
+      await link(page, 'Available Shifts').click()
+      await button(page, 'Claim Shift').click()
+      await button(page, 'Confirm claim').click()
+      await expect(page.getByRole('status')).toContainText('Shift claimed')
+      await page.goto('/')
+    }
+    await button(page, 'Clock In for Shift').click()
     await expect(button(page, 'Pause Work')).toBeVisible()
     await page.reload()
     await expect(button(page, 'Pause Work')).toBeVisible()
@@ -696,9 +715,18 @@ test('failed network clock action, logout persistence and cross-device reconcili
   await expect(page.getByRole('textbox', { name: 'Work summary', exact: true })).toHaveValue(
     'Catalogued fixtures',
   )
+  await page.getByLabel(/Why was this unscheduled/).fill('Recovered an order')
   await button(page, 'Submit summary').click()
   await expect(page.getByRole('textbox', { name: 'Work summary', exact: true })).toHaveCount(0)
   await second.close()
+  const owner = await browser.newPage({ baseURL: process.env.APP_ORIGIN })
+  await asMember(owner, ownerSession, 1024, '/time/review')
+  await owner.locator('.time-open').filter({ hasText: 'Unscheduled' }).first().click()
+  await expect(owner.getByText('Recovered an order')).toBeVisible()
+  owner.once('dialog', (d) => d.accept())
+  await button(owner, 'Accept').click()
+  await expect(owner.getByText(/No matching sessions/)).toBeVisible()
+  await owner.close()
 })
 test('manual time, manager approval, partner correction and designated reviewer access', async ({
   page,
@@ -756,4 +784,67 @@ test('manual time, manager approval, partner correction and designated reviewer 
   await button(page, 'Mark all as read').click()
   await expect(page.getByRole('link', { name: 'Notifications, 0 unread' })).toBeVisible()
   await owner.close()
+})
+test('manager previews recurring dates and publishes open work', async ({ page }) => {
+  await asMember(page, managerSession, 390, '/schedule/recurring')
+  await field(page, 'Shift title').fill('Client welcome')
+  await field(page, 'Responsibilities').fill('Meet the new customers')
+  await field(page, 'Occurrences').fill('3')
+  await expect(page.getByText('Preview · 3 shifts')).toBeVisible()
+  await check(page)
+  await page.getByText('Preview · 3 shifts').scrollIntoViewIfNeeded()
+  await shot(page, 'schedule-preview')
+  await button(page, 'Publish series').click()
+  await expect(page.getByRole('status')).toContainText('Published')
+  await check(page)
+  await shot(page, 'schedule-management')
+})
+for (const width of [360, 390, 430, 768, 1024, 1440]) {
+  test('voluntary claim, calendar and release at ' + width + 'px', async ({ page }) => {
+    await asMember(page, partnerSession, width, '/schedule/available')
+    await expect(link(page, 'Schedule Management')).toHaveCount(0)
+    const first = page.getByRole('article', { name: 'Client welcome' }).first()
+    await first.getByRole('button', { name: 'Claim Shift' }).click()
+    await expect(first).toContainText('After claim')
+    await check(page)
+    if (width === 390 || width === 1440) {
+      await shot(page, 'schedule-claim-' + width)
+      await accessible(page)
+    }
+    await button(page, 'Confirm claim').click()
+    await expect(page.getByRole('status')).toContainText('Shift claimed')
+    await link(page, 'My Schedule').click()
+    await button(page, 'Monthly').click()
+    await check(page)
+    await button(page, 'Next period').click()
+    await button(page, 'Today').click()
+    await button(page, 'Weekly').click()
+    await check(page)
+    await button(page, 'Agenda').click()
+    await page.getByText('Release shift', { exact: true }).click()
+    await button(page, 'Confirm release').click()
+    await expect(page.getByRole('status')).toContainText('Shift released')
+    await link(page, 'Team Schedule').click()
+    await check(page)
+  })
+}
+test('propose work and accept a voluntary first offer', async ({ page, browser }) => {
+  await asMember(page, partnerSession, 360, '/schedule/requests')
+  await link(page, 'Propose a shift').click()
+  await page.getByLabel(/Suggested title/).fill('Partner workshop')
+  await field(page, 'Responsibilities').fill('Teach painting')
+  await page.getByLabel(/How will this/).fill('Share skills')
+  await button(page, 'Send request').click()
+  await expect(page.getByRole('status')).toContainText('requested')
+  const manager = await browser.newPage({ baseURL: process.env.APP_ORIGIN })
+  await asMember(manager, managerSession, 1024, '/schedule/requests')
+  await button(manager, 'Approve').click()
+  await button(manager, 'Offer to requester first').click()
+  await expect(manager.getByText('View published shift')).toBeVisible()
+  await page.reload()
+  await link(page, 'View published shift').click()
+  await button(page, 'Claim Shift').click()
+  await button(page, 'Confirm claim').click()
+  await expect(page.getByRole('status')).toContainText('Shift claimed')
+  await manager.close()
 })

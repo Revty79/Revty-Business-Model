@@ -1,3 +1,4 @@
+import type { Association, ScheduleData } from './schedule.js'
 import { Temporal } from '@js-temporal/polyfill'
 import type { Role, Status } from './index.js'
 
@@ -60,6 +61,7 @@ export type Concern = {
   messages: { actor: string; text: string; action: string; at: number }[]
 }
 export type Entry = Span & {
+  link?: Association
   id: string
   userId: string
   version: number
@@ -77,8 +79,16 @@ export type Entry = Span & {
   confirmed: boolean
   events: { action: string; at: number; note: string }[]
 }
-export type Notice = { id: string; sessionId: string | null; at: number; message: string; read: boolean }
+export type Notice = {
+  schedule?: boolean
+  id: string
+  sessionId: string | null
+  at: number
+  message: string
+  read: boolean
+}
 export type TimeData = {
+  schedule: ScheduleData
   now: number
   me: string
   zone: string
@@ -139,36 +149,74 @@ export function validSpan(row: Span, now: number) {
 export const minutes = (ms: number) => Math.floor((ms + 30000) / 60000)
 export const ratio = (n: number, total: number) => (total > 0 ? (n * 100) / total : null)
 export const percent = (x: number | null) => (x === null ? '—' : x.toFixed(2) + '%')
+// Divide a member's timeline at every start, stop and pause edge. Each
+// half-open slice has at most one contributor, even for three-way conflicts.
 export function totals(rows: Entry[], w: Window, now: number) {
   let accepted = 0,
     pending = 0,
     active = 0,
     eligible = 0,
     excluded = 0,
-    disputed = 0
-  // Reserve effective intervals first. Pending overlaps are visible for resolution
-  // but cannot inflate pending, excluded or disputed totals.
-  const fixed = rows.filter((r) => r.state === 'Accepted' || r.end === null)
-  const waiting = rows.filter((r) => r.state === 'Needs review' || r.state === 'Summary required')
-  const reserved = [...fixed]
-  for (const r of [...fixed, ...waiting]) {
-    if (r.end !== null && r.state !== 'Accepted') {
-      if (reserved.some((s) => s.userId === r.userId && s.start < r.end! && r.start < (s.end ?? now)))
-        continue
-      reserved.push(r)
-    }
-    const { net, pause } = duration(r, now, w)
-    excluded += pause
-    if (r.state === 'Accepted') accepted += net
-    else if (r.end === null) {
-      active += net
-      if (r.flag !== 'Reconcile') eligible += net
-    } else pending += net
-    // Disputed is a label within the above buckets, never an additional duration.
-    if (r.disputes.some((d) => d.state !== 'Resolved')) disputed += net
+    disputed = 0,
+    conflicting = 0
+  const conflicts = new Map<string, Window[]>()
+  const members = new Map<string, Entry[]>()
+  for (const r of rows) {
+    if (!['Accepted', 'Needs review', 'Summary required'].includes(r.state) && r.end !== null) continue
+    if (!members.has(r.userId)) members.set(r.userId, [])
+    members.get(r.userId)!.push(r)
   }
-  return { accepted, pending, active, eligible, excluded, disputed }
+  for (const group of members.values()) {
+    const edges = new Map<number, { row: Entry; op: 'add' | 'delete' }[]>()
+    const edge = (at: number, row: Entry, op: 'add' | 'delete') => {
+      if (!edges.has(at)) edges.set(at, [])
+      edges.get(at)!.push({ row, op })
+    }
+    for (const r of group) {
+      const a = Math.max(w.from, r.start),
+        b = Math.min(w.until, r.end ?? now)
+      if (a >= b) continue
+      edge(a, r, 'add')
+      edge(b, r, 'delete')
+      for (const p of r.pauses)
+        for (const t of [p.start, p.end ?? now]) if (t > a && t < b && !edges.has(t)) edges.set(t, [])
+    }
+    const times = [...edges.keys()].sort((a, b) => a - b)
+    const current = new Set<Entry>()
+    for (const [i, from] of times.slice(0, -1).entries()) {
+      for (const { op, row } of edges.get(from)!) current[op](row)
+      const until = times[i + 1],
+        ms = until - from
+      const working = [...current]
+        .filter((r) => !r.pauses.some((p) => p.start <= from && (p.end ?? now) > from))
+        .sort(
+          (a, b) =>
+            priority(a) - priority(b) || a.start - b.start || String(a.id).localeCompare(String(b.id)),
+        )
+      const [r, ...others] = working
+      if (!r) {
+        if (current.size) excluded += ms
+        continue
+      }
+      if (r.state === 'Accepted') accepted += ms
+      else if (r.end === null) {
+        active += ms
+        if (r.flag !== 'Reconcile') eligible += ms
+      } else pending += ms
+      if (r.disputes.some((d) => d.state !== 'Resolved')) disputed += ms
+      if (others.length) conflicting += ms
+      for (const other of others) {
+        const intervals = conflicts.get(other.id) ?? [],
+          last = intervals.at(-1)
+        if (last?.until === from) last.until = until
+        else intervals.push({ from, until })
+        conflicts.set(other.id, intervals)
+      }
+    }
+  }
+  return { accepted, pending, active, eligible, excluded, disputed, conflicting, conflicts }
 }
+const priority = (r: Entry) => (r.state === 'Accepted' ? 0 : r.end === null ? 1 : 2)
 export function participation(data: TimeData, month: Window, now: number) {
   const people = data.members.map((m) => {
     const t = totals(

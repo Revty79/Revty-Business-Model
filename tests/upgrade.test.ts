@@ -63,6 +63,13 @@ it('upgrades a populated Pass 2 schema with no change to accounts, original invi
     await c.query(
       `INSERT INTO "WorkSession"(id,"memberId","authorId",start) SELECT gen_random_uuid(),id,"userId",now() FROM "Membership"`,
     )
+    const sessions = async () => (await c.query('SELECT to_jsonb(s) FROM "WorkSession" s')).rows
+    const existing = await sessions()
+    await migrate('20261222040000_scheduling')
+    expect(await sessions()).toEqual(existing)
+    expect(await profiles()).toEqual(previous)
+    expect(await original()).toEqual(before)
+    expect((await c.query('SELECT * FROM "ShiftWork"')).rows).toHaveLength(0)
     await expect(
       c.query(
         `INSERT INTO "WorkSession"(id,"memberId","authorId",start) SELECT gen_random_uuid(),id,"userId",now() FROM "Membership"`,

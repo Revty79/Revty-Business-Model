@@ -1,6 +1,7 @@
+import { ShiftClock } from '../schedule/ShiftClock'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Clock3, Play, Pause as PauseIcon, Square, CheckCheck, ArrowRight } from 'lucide-react'
+import { Play, Clock3, Pause as PauseIcon, Square, CheckCheck, ArrowRight } from 'lucide-react'
 import {
   duration,
   periods,
@@ -144,6 +145,7 @@ export function Activities({ row }: { row: Entry }) {
 export function Summary({ row }: { row: Entry }) {
   const { busy, run, data } = useTime()
   const [text, setText] = useState(row.summary)
+  const explainWork = row.link?.assignmentId === null
   const [reason, explain] = useState('')
   const [saved, show] = useState(false)
   const [version, setVersion] = useState(row.version)
@@ -190,15 +192,20 @@ export function Summary({ row }: { row: Entry }) {
           Use completed activities
         </button>
       )}
-      {row.flag === 'Reconcile' && (
+      {(row.flag === 'Reconcile' || explainWork) && (
         <label>
-          Explain the recorded end time. If it is wrong, request a correction instead.
+          {explainWork ? 'Why was this unscheduled work needed? ' : ''}
+          {row.flag === 'Reconcile'
+            ? 'Explain the recorded end time. If it is wrong, request a correction instead.'
+            : ''}
           <textarea value={reason} onChange={(e) => explain(e.target.value)} maxLength={1000} />
         </label>
       )}
       <div className="clock-row">
         <button
-          disabled={busy || !text.trim() || (row.flag === 'Reconcile' && !reason.trim())}
+          disabled={
+            busy || !text.trim() || ((row.flag === 'Reconcile' || explainWork) && !reason.trim())
+          }
           className="primary"
           onClick={() => submit(false)}
         >
@@ -284,7 +291,7 @@ export function Clock() {
           )}
           <div className="clock-row">
             {!row ? (
-              control('in', 'Clock In', <Play size={20} />)
+              <ShiftClock now={now} />
             ) : (
               <>
                 {pause
@@ -295,6 +302,7 @@ export function Clock() {
             )}
           </div>
         </div>
+        {row && <ShiftClock row={row} now={now} />}
         {row && row.reminders.length > 0 && (
           <div className="time-tip">
             {row.flag === 'Reconcile'

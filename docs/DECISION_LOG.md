@@ -1,5 +1,13 @@
 # Decision log
 
+## 2026-12-22 · Voluntary scheduling 0.5.0
+
+- A claim occupies a numbered position. Capacity, consent, non-overlap and active membership are mandatory. The first eligible committed transaction wins. The shared lock, expected versions and PostgreSQL constraints protect concurrent changes.
+- Keep [operational defaults](SHIFT_MANAGEMENT.md#provisional-operational-defaults) adjustable. Timings, limits, staffing and fairness statistics have no effect on minute weight. Treat a flexible opening as a reservation of the whole window.
+- Generate explicit local-calendar occurrences in manager-controlled batches. Lock historical instances. Keep accepted work and association history after cancellation, release and departure.
+- Link new sessions separately. Require an explanation at unscheduled submission and review through the existing independent decision process. Mark unanswered scheduled ends provisionally without stopping the clock. Split pending work at conflicts for display only.
+- Keep team messaging, task management and financial operations in their separate passes.
+
 ## 2026-12-22 · Roadmap expansion
 
 The owner requested all ten additional features in the [master plan](MASTER_DEVELOPMENT_PLAN.md). Group them by dependency after scheduling, tasks, finances, earnings and research. Timing is provisional. Preserve the current timekeeping scope, advisory voting, equal hours and the locked financial split.

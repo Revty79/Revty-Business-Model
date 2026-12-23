@@ -1,3 +1,5 @@
+import { depart } from '../schedule/store.js'
+import { scheduleReminders, stopFlag } from '../schedule/clock.js'
 import type { WorkSession, TimeRequest } from '../../generated/client.js'
 import { audit, Problem, type Tx, type Identity } from '../security.js'
 import {
@@ -128,6 +130,12 @@ export async function openReview(
 }
 export const pending = { state: { in: ['Pending', 'Clarification'] } }
 export async function apply(c: Context, s: WorkSession, r: TimeRequest, accepted: boolean) {
+  const link = await c.tx.shiftWork.findUnique({ where: { sessionId: s.id } })
+  if (accepted && link?.assignmentId)
+    await c.tx.shiftAssignment.updateMany({
+      where: { id: link.assignmentId, resolution: { not: '' } },
+      data: { resolution: 'Needs review', version: { increment: 1 } },
+    })
   const p = r.proposed as Snapshot
   const update = accepted
     ? {
@@ -194,9 +202,10 @@ export async function checkThresholds(
 export async function sweep(tx: Tx) {
   await timeZone(tx)
   const sessions = await tx.workSession.findMany({ where: { end: null } })
-  if (!sessions.length) return
-  const business = await tx.business.findFirstOrThrow()
+  const business = await tx.business.findFirst()
+  if (!business) return
   const members = await team(tx, business.id)
+  await scheduleReminders(tx, business.id, members, new Date())
   const hours = await policy(tx, business.id)
   for (const s of sessions) await checkThresholds(tx, s, members, hours, new Date())
 }
@@ -222,7 +231,7 @@ export async function stop(c: Context, s: WorkSession, suspended = false) {
       pauses: t.pauses,
       summary,
       state: 'Summary required',
-      flag: suspended ? 'Access ended' : s.flag,
+      flag: suspended ? 'Access ended' : await stopFlag(c, s),
       version: { increment: 1 },
     },
   })
@@ -255,6 +264,7 @@ export async function memberChanged(tx: Tx, user: Identity, id: string, accessEn
   })
   if (off.count) await changeReviewer(c, m, false)
   if (accessEnded) {
+    await depart(c, m)
     const s = await tx.workSession.findFirst({ where: { memberId: m.memberId, end: null } })
     if (s) await stop(c, await checkThresholds(tx, s, c.people, c.hours, c.now), true)
   }

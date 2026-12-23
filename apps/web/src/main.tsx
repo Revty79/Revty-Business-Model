@@ -1,3 +1,4 @@
+import { Schedule } from './schedule/Schedule'
 import { TimeProvider, TimeGate, BellLink } from './time/state'
 import { Time } from './time/Time'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
@@ -180,8 +181,16 @@ function Workspace({
                 </TimeGate>
               }
             />
+            <Route
+              path="/schedule/:tab?/:id?"
+              element={
+                <TimeGate>
+                  <Schedule />
+                </TimeGate>
+              }
+            />
             {modules
-              .filter((item) => item.path !== '/time')
+              .filter((item) => item.path !== '/time' && item.path !== '/schedule')
               .map((item) => (
                 <Route key={item.path} path={item.path} element={<Pending item={item} />} />
               ))}
