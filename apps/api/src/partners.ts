@@ -1,3 +1,4 @@
+import { memberChanged } from './time/core.js'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import type { Role } from '../../../packages/shared/index.js'
@@ -29,7 +30,8 @@ const change = z.union([
     reason: z.string().trim().max(500).optional(),
   }),
 ])
-async function editMember(tx: Tx, { businessId, viewer }: Identity, id: string, body: unknown) {
+async function editMember(tx: Tx, user: Identity, id: string, body: unknown) {
+  const { businessId, viewer } = user
   const input = change.parse(body)
   const target = await tx.membership.findFirst({
     where: { businessId, userId: id },
@@ -98,6 +100,12 @@ async function editMember(tx: Tx, { businessId, viewer }: Identity, id: string, 
       await tx.invitation.update({ where: { id: invite.id }, data: { revokedAt: new Date() } })
       await audit(tx, businessId, viewer.id, 'INVITATION_REVOKED', 'Invitation', invite.id)
     }
+  }
+  if (revoke || 'role' in input) {
+    await tx.$executeRawUnsafe("SET LOCAL TIME ZONE 'UTC'")
+    if (revoke && target.role === 'MANAGER' && current === 'ACTIVE')
+      await audit(tx, businessId, viewer.id, 'TIME_MANAGER_UNAVAILABLE', 'Membership', target.id)
+    await memberChanged(tx, user, id, 'status' in input && revoke)
   }
 }
 const roster = {

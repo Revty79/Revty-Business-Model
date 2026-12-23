@@ -1,3 +1,5 @@
+import { TimeProvider, TimeGate, BellLink } from './time/state'
+import { Time } from './time/Time'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -43,7 +45,7 @@ function Workspace({
     <NavLink
       key={path}
       to={path}
-      end={path !== '/partners'}
+      end={!['/partners', '/time'].includes(path)}
       className="nav-item"
       onClick={() => menu.current?.close()}
     >
@@ -116,6 +118,7 @@ function Workspace({
           </div>
           <div className="top-actions">
             <Simulation />
+            <BellLink />
             <Theme />
           </div>
         </header>
@@ -169,9 +172,19 @@ function Workspace({
                 }
               />
             )}
-            {modules.map((item) => (
-              <Route key={item.path} path={item.path} element={<Pending item={item} />} />
-            ))}
+            <Route
+              path="/time/:tab?/:id?"
+              element={
+                <TimeGate>
+                  <Time />
+                </TimeGate>
+              }
+            />
+            {modules
+              .filter((item) => item.path !== '/time')
+              .map((item) => (
+                <Route key={item.path} path={item.path} element={<Pending item={item} />} />
+              ))}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
@@ -272,7 +285,9 @@ function App() {
         </div>
       )}
       {state.user ? (
-        <Workspace key={state.user.id} viewer={state.user} people={people} refresh={refresh} />
+        <TimeProvider key={state.user.id + state.user.role} user={state.user.id}>
+          <Workspace viewer={state.user} people={people} refresh={refresh} />
+        </TimeProvider>
       ) : (
         <Access initialized={state.initialized} refresh={refresh} />
       )}

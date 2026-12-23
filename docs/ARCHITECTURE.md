@@ -41,6 +41,13 @@ React routes under `/partners` cover the directory, profile by user ID, invitati
 - [Shared contracts](../packages/shared/partners.ts) specify model and explanation versions and authority helpers. The [calendar helper](../packages/shared/month.ts) provides UI warnings only.
 - The local demo uses the test database, its own cookie name and port, a visible label, and the management lock. This prevents concurrent resets by the normal test runner. Use separate browser profiles when testing multiple people. Loopback ports are not independent cookie domains.
 
+## Timekeeping
+
+- [Clock and review commands](../apps/api/src/time/actions.ts) use strict, action-specific payloads at POST `/api/time`. The server reloads membership inside the existing transaction lock. Command IDs, expected versions and decision step counts protect against duplicate and stale writes. [Clock logic](../apps/api/src/time/core.ts) uses server instants and stops lost-access sessions inside the membership transaction.
+- [The read endpoint](../apps/api/src/time/routes.ts) rechecks access and returns the person’s history, authorized reviews, team-visible records and personal notifications. Visible clients check every 15 seconds, on focus and reconnect. A session-specific revision signal avoids resending unchanged records. A server sweep checks thresholds every minute. Opening the application and clock actions catch up after downtime. Persistent unique event keys prevent duplicate alerts.
+- [React views](../apps/web/src/time/Time.tsx) show server time advanced locally with a monotonic timer. The [shared calendar](../packages/shared/time.ts) uses Temporal for explicit business-local boundaries. Work dates and the review queue are separate from simulated months. The authenticated snapshot is sized for one small local team. Pagination and incremental history loading should precede high-volume use.
+- Future shifts can reference a session ID through a separate link. Later assigned tasks can reference activity IDs. A future period lock must gate proposed changes at submission and again at acceptance across every affected month, preserving the immutable request and decision trail.
+
 ## Next boundaries
 
-Future operational periods and corrections require separate records and authorization. Follow the [specification](BUSINESS_MODEL_SPECIFICATION.md) and [open questions](OPEN_QUESTIONS.md). Future Ubuntu/Caddy integration, proxy trust, TLS and backup testing require separate work and authorization.
+Future financial periods and closing corrections require separate records and authorization. Follow the [specification](BUSINESS_MODEL_SPECIFICATION.md) and [open questions](OPEN_QUESTIONS.md). Future Ubuntu/Caddy integration, proxy trust, TLS and backup testing require separate work and authorization.

@@ -44,6 +44,30 @@ it('upgrades a populated Pass 2 schema with no change to accounts, original invi
       { action: 'ACCOUNT_CREATED' },
     ])
     expect((await c.query('SELECT * FROM "ModelAcknowledgment"')).rows).toEqual([])
+    await c.query(`INSERT INTO "PartnerProfile"("userId","firstName","lastName") SELECT id,'Morgan','Studio' FROM "User";
+      INSERT INTO "ModelAcknowledgment"(id,"userId","modelVersion","explanationVersion") SELECT gen_random_uuid(),id,'1.0','1.0' FROM "User";
+      SET LOCAL search_path TO upgrade_fixture,public`)
+    const profiles = async () =>
+      (
+        await c.query(
+          `SELECT to_jsonb(p) profile,to_jsonb(h) history,to_jsonb(a) review FROM "PartnerProfile" p,"MembershipHistory" h,"ModelAcknowledgment" a`,
+        )
+      ).rows
+    const previous = await profiles()
+    expect(previous).toHaveLength(1)
+    await migrate('20261222030000_timekeeping')
+    expect(await original()).toEqual(before)
+    expect(await profiles()).toEqual(previous)
+    expect((await c.query('SELECT * FROM "WorkSession"')).rows).toHaveLength(0)
+    expect((await c.query('SELECT * FROM "WorkCategory"')).rows).toHaveLength(8)
+    await c.query(
+      `INSERT INTO "WorkSession"(id,"memberId","authorId",start) SELECT gen_random_uuid(),id,"userId",now() FROM "Membership"`,
+    )
+    await expect(
+      c.query(
+        `INSERT INTO "WorkSession"(id,"memberId","authorId",start) SELECT gen_random_uuid(),id,"userId",now() FROM "Membership"`,
+      ),
+    ).rejects.toMatchObject({ code: expect.stringMatching(/23505|23P01/) })
   } finally {
     await c.query('ROLLBACK')
     await c.end()

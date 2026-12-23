@@ -4,6 +4,13 @@
 
 - Added ten planned features and demonstration criteria to the [master plan](MASTER_DEVELOPMENT_PLAN.md). No application or database changes.
 
+## 0.4.0 · 2026-12-22 · Pass 4
+
+- Added the Home clock, private pauses, checklists, summaries and manual time with stable membership history.
+- Added independent review, corrections, voids, designated reviewers, conditional owner overrides, concerns, reminders and notifications.
+- Added team activity, monthly participation and time inspection views. Extended Summit Studio with test-only working history and real review workflows.
+- Preserved the independent hypothetical engine and examples. See [the report](PASS_4_REPORT.md) and [time guide](TIMEKEEPING.md).
+
 ## 0.3.0 · 2026-12-22 · Pass 3
 
 - Extended existing accounts with partner profiles, a searchable directory, responsibilities, lifecycle controls, confidential status reasons and readable membership history.

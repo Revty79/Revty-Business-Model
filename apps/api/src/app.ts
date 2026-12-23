@@ -1,3 +1,4 @@
+import { timeRoutes } from './time/routes.js'
 import { resolve } from 'node:path'
 import Fastify, { type FastifyRequest, type FastifyReply } from 'fastify'
 import cookie from '@fastify/cookie'
@@ -212,6 +213,7 @@ export async function buildApp(staticWeb = false) {
       })
     }),
   )
+  timeRoutes(app, requireIdentity)
   partnerRoutes(app, requireIdentity)
   invitationRoutes(app, requireIdentity, signIn, setCookie)
   simulationRoutes(app, (tx, req) => requireIdentity(tx, req, owners))

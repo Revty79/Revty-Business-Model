@@ -1,8 +1,13 @@
-export async function api<T = void>(path: string, data?: unknown, method = 'POST'): Promise<T> {
+export async function api<T = void>(
+  path: string,
+  data?: unknown,
+  method = 'POST',
+  headers?: Record<string, string>,
+): Promise<T> {
   const response = await fetch(
     '/api/' + path,
     data === undefined
-      ? {}
+      ? { headers }
       : {
           method,
           body: JSON.stringify(data),

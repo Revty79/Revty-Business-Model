@@ -1,9 +1,10 @@
 {
   "name": "@revty/shared",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "dependencies": {
+    "@js-temporal/polyfill": "^0.5.1",
     "zod": "4.6.7"
   }
 }

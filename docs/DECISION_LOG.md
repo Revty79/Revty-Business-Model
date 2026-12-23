@@ -4,6 +4,15 @@
 
 The owner requested all ten additional features in the [master plan](MASTER_DEVELOPMENT_PLAN.md). Group them by dependency after scheduling, tasks, finances, earnings and research. Timing is provisional. Preserve the current timekeeping scope, advisory voting, equal hours and the locked financial split.
 
+## 2026-12-22 · Timekeeping 0.4.0
+
+- Use one server timer per membership, a transaction lock, command IDs and database-enforced nonoverlap. A pause excludes work but reserves the session interval. Handle conflicts visibly through review. Stop first and submit the summary separately.
+- Store exact UTC instants, with transaction-local UTC for time operations. Use the business zone and Monday weeks. Round per person after the monthly sum. Project with the rounded accepted base plus precise eligible live work. Exclude unreconciled abandoned timers from projection.
+- Separate effective time from pending snapshots and confidential disputes. Corrections and voids require an independent decision. No allegation or pending change deducts accepted work.
+- Limit designated reviewers to owner time. Record a justified public exception only when all eligible independent reviewers are absent for the owner’s own submission. Retain reviewer changes in the audit trail.
+- Use in-app reminders with periodic server checks and catch-up on reopening. Preserve a stopped session needing reconciliation when membership access ends.
+- Keep the extended demo restricted to verified disposable test data. No operational financial integration or scheduling.
+
 ## 2026-12-22 · Partner management 0.3.0
 
 - One business and one membership per account allow the existing account status to represent access and membership. Add FORMER, retain the original join date and use the append-only history for past departures. Owner restoration restores the retained role. No deletion or automatic inactivity.

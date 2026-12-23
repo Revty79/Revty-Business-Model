@@ -360,11 +360,15 @@ export function PartnerProfile({ viewer, refresh }: Props) {
           <section className="panel team-stack">
             <h2>
               <Clock3 size={19} />
-              Future records
+              Participation
             </h2>
             <p>
-              Working hours, shift history, participation percentage, compensation history, task
-              completion and reliability history are unavailable until later passes.
+              <Link className="text-btn" to="/time/team">
+                View team hours and participation
+              </Link>
+              <br />
+              Shift history, compensation history, task completion and reliability history are
+              unavailable until later passes.
             </p>
           </section>
         </div>

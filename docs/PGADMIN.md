@@ -88,3 +88,20 @@ A fresh test seed includes eight scenarios. [Testing instructions](TESTING.md) d
 Close open data tabs and finish or roll back edits before running a reset. After a test run, reset or seed, right-click the database and select **Refresh**. Reopen **All Rows** or rerun the query. If cached objects are stale, disconnect and reconnect. A reset recreates the schema empty. Run the appropriate seed command to see the fictional scenario again.
 
 Use `docker compose --profile inspection stop pgadmin` to stop just pgAdmin. The application keeps running. For additional help see the [container settings](https://www.pgadmin.org/docs/pgadmin4/latest/container_deployment.html), [server definitions](https://www.pgadmin.org/docs/pgadmin4/latest/import_export_servers.html) and [data grid guide](https://www.pgadmin.org/docs/pgadmin4/latest/editgrid.html).
+
+## Inspect timekeeping
+
+1. Open pgAdmin after starting the local database. For Summit Studio select **Test | READ ONLY | revty_test**. For your regular workspace use **Development | READ ONLY | revty_development**. Open Query Tool and run `SELECT current_database(), current_user;`. Confirm the intended environment and `revty_inspect`.
+2. Right-click the database and choose **Refresh**. Expand **Schemas → inspection → Views**. Right-click **WorkingSessions** and choose **View/Edit Data → All Rows**. Check the name, status, method, effective start, end, work summary and accepted seconds. Empty end means the clock is still open. Times may display in pgAdmin’s selected zone.
+3. Copy a session **id**. Open **ClockHistory**, **PauseHistory** and **CompletedActivities** and filter **sessionId** to that value. Look up a category using **WorkCategories**. A historical activity retains its original label.
+4. Open **TimeCorrections** and **ApprovalHistory**. Match the correction **id** to **requestId** to see the adjustment, submission and review decisions. **TimeConcerns** shows status without private allegations. **TimeReviewers** and **OwnerOverrides** show designations and independent-review exceptions. Use the authorized app workflow for explanations or actions.
+5. Open **MonthlyParticipation** to see accepted seconds, rounded minutes and confirmed percentages by local month. Compare with **Time → Team activity**. For example, use this read-only query.
+
+```sql
+SELECT current_database() AS environment, month, name, seconds,
+       "acceptedMinutes", round("confirmedPercent", 2) AS percent
+FROM inspection."MonthlyParticipation"
+ORDER BY month DESC, name;
+```
+
+The monthly view lists contributors with accepted intervals, including former members. It excludes forecasts and proposed changes. None of these views permits edits through either inspection login. Close grids and refresh the database after recreating the test demo.

@@ -28,6 +28,7 @@ model SetupGrant {
 }
 
 model Business {
+  timePolicy      TimePolicy?
   id              String            @id @default(uuid()) @db.Uuid
   singleton       Boolean           @unique @default(true)
   name            String
@@ -49,6 +50,14 @@ model BusinessSettings {
 }
 
 model User {
+  submitted           WorkSession[]
+  clockEvents         ClockEvent[]
+  timeRequests        TimeRequest[]
+  timeDecisions       TimeDecision[]
+  timeDisputes        TimeDispute[]
+  timeMessages        TimeMessage[]
+  timeNotices         TimeNotice[]
+  timeCommands        TimeCommand[]
   id                  String                @id @default(uuid()) @db.Uuid
   email               String                @unique
   name                String
@@ -67,16 +76,18 @@ model User {
 }
 
 model Membership {
-  id          String    @id @default(uuid()) @db.Uuid
-  businessId  String    @db.Uuid
-  userId      String    @unique @db.Uuid
-  business    Business  @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  user        User      @relation(fields: [userId], references: [id], onDelete: Restrict)
-  role        Role      @default(PARTNER)
-  title       String    @default("")
-  departedAt  DateTime? @db.Timestamptz(3)
-  onboardedAt DateTime? @db.Timestamptz(3)
-  joinedAt    DateTime  @default(now()) @db.Timestamptz(3)
+  work        WorkSession[]
+  reviewer    TimeReviewer?
+  id          String        @id @default(uuid()) @db.Uuid
+  businessId  String        @db.Uuid
+  userId      String        @unique @db.Uuid
+  business    Business      @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role        Role          @default(PARTNER)
+  title       String        @default("")
+  departedAt  DateTime?     @db.Timestamptz(3)
+  onboardedAt DateTime?     @db.Timestamptz(3)
+  joinedAt    DateTime      @default(now()) @db.Timestamptz(3)
 
   @@index([businessId, role])
 }
@@ -114,17 +125,18 @@ model Invitation {
 }
 
 model AuditEvent {
-  id            String        @id @default(uuid()) @db.Uuid
-  businessId    String?       @db.Uuid
-  business      Business?     @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  actorId       String?       @db.Uuid
-  actor         User?         @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  overrides     TimeDecision[]
+  id            String         @id @default(uuid()) @db.Uuid
+  businessId    String?        @db.Uuid
+  business      Business?      @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  actorId       String?        @db.Uuid
+  actor         User?          @relation(fields: [actorId], references: [id], onDelete: Restrict)
   action        String
   targetType    String
-  targetId      String?       @db.Uuid
+  targetId      String?        @db.Uuid
   changes       Json
   privateReason StatusReason?
-  occurredAt    DateTime      @default(now()) @db.Timestamptz(3)
+  occurredAt    DateTime       @default(now()) @db.Timestamptz(3)
 
   @@index([businessId, occurredAt])
   @@index([actorId])
@@ -218,4 +230,167 @@ model Recommendation {
 
   @@index([businessId, status, createdAt])
   @@index([recommenderId])
+}
+
+// Timekeeping. Membership is the stable subject. Actors reference their login IDs.
+model WorkSession {
+  id          String         @id @default(uuid()) @db.Uuid
+  memberId    String         @db.Uuid
+  member      Membership     @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  authorId    String         @db.Uuid
+  author      User           @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  method      String         @default("Clock")
+  start       DateTime       @db.Timestamptz(3)
+  end         DateTime?      @db.Timestamptz(3)
+  pauses      Json           @default("[]")
+  summary     String         @default("")
+  state       String         @default("Open")
+  flag        String         @default("")
+  confirmedAt DateTime?      @db.Timestamptz(3)
+  version     Int            @default(1)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  activities  WorkActivity[]
+  events      ClockEvent[]
+  requests    TimeRequest[]
+  disputes    TimeDispute[]
+  alerts      TimeNotice[]
+
+  @@index([memberId, start])
+}
+
+model WorkCategory {
+  id       String         @id @default(uuid()) @db.Uuid
+  name     String         @unique
+  builtIn  Boolean        @default(false)
+  archived Boolean        @default(false)
+  entries  WorkActivity[]
+}
+
+model WorkActivity {
+  id         String       @id @default(uuid()) @db.Uuid
+  sessionId  String       @db.Uuid
+  session    WorkSession  @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  categoryId String       @db.Uuid
+  category   WorkCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  label      String
+  text       String
+  notes      String       @default("")
+  done       Boolean      @default(true)
+  removed    Boolean      @default(false)
+  createdAt  DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([sessionId])
+}
+
+model ClockEvent {
+  id          String      @id @default(uuid()) @db.Uuid
+  sessionId   String      @db.Uuid
+  session     WorkSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  actorId     String      @db.Uuid
+  actor       User        @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action      String
+  at          DateTime    @default(now()) @db.Timestamptz(3)
+  privateNote String      @default("")
+  threshold   Int?
+  snapshot    Json?
+
+  @@unique([sessionId, threshold])
+  @@index([sessionId, at])
+}
+
+model TimeRequest {
+  id         String         @id @default(uuid()) @db.Uuid
+  sessionId  String         @db.Uuid
+  session    WorkSession    @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  actorId    String         @db.Uuid
+  actor      User           @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  version    Int
+  kind       String
+  original   Json
+  proposed   Json
+  adjustment Decimal        @db.Decimal(16, 0)
+  reason     String
+  state      String         @default("Pending")
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  decisions  TimeDecision[]
+
+  @@index([sessionId, createdAt])
+}
+
+model TimeDecision {
+  id        String      @id @default(uuid()) @db.Uuid
+  requestId String      @db.Uuid
+  request   TimeRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  actorId   String      @db.Uuid
+  actor     User        @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action    String
+  reason    String
+  override  Boolean     @default(false)
+  changeId  String?     @db.Uuid
+  change    AuditEvent? @relation(fields: [changeId], references: [id], onDelete: Restrict)
+  at        DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([requestId, at])
+}
+
+model TimeDispute {
+  id         String        @id @default(uuid()) @db.Uuid
+  sessionId  String        @db.Uuid
+  session    WorkSession   @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  reporterId String        @db.Uuid
+  reporter   User          @relation(fields: [reporterId], references: [id], onDelete: Restrict)
+  concern    String
+  version    Int
+  state      String        @default("Open")
+  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
+  messages   TimeMessage[]
+
+  @@index([sessionId])
+}
+
+model TimeMessage {
+  id        String      @id @default(uuid()) @db.Uuid
+  disputeId String      @db.Uuid
+  dispute   TimeDispute @relation(fields: [disputeId], references: [id], onDelete: Restrict)
+  actorId   String      @db.Uuid
+  actor     User        @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action    String
+  text      String
+  at        DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([disputeId, at])
+}
+
+model TimeReviewer {
+  memberId String     @id @db.Uuid
+  member   Membership @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  enabled  Boolean    @default(true)
+}
+
+model TimePolicy {
+  businessId String   @id @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  hours      Int[]
+}
+
+model TimeNotice {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @db.Uuid
+  user      User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  sessionId String?      @db.Uuid
+  session   WorkSession? @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  message   String
+  event     String
+  at        DateTime     @default(now()) @db.Timestamptz(3)
+  read      Boolean      @default(false)
+
+  @@unique([userId, event])
+  @@index([userId, at])
+}
+
+model TimeCommand {
+  id      String   @id @db.Uuid
+  actorId String   @db.Uuid
+  actor   User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  at      DateTime @default(now()) @db.Timestamptz(3)
 }

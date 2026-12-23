@@ -13,7 +13,7 @@ npm.cmd run demo
 ```
 
 1. The demo asks whether to **replace the disposable revty_test database**. Finish any automated tests first. Type `DEMO revty_test` to proceed. Any other response cancels. This does not reset or populate development.
-2. Keep this terminal open. It prints temporary fictional credentials once. Pick **owner@example.test**, **manager1@example.test** or **partner1@example.test** and use the matching password from the terminal. Protect this output. Passwords change every time you recreate the demo.
+2. Keep this terminal open. For timekeeping examples see [the demo account map](TIMEKEEPING.md#try-summit-studio-on-windows). It prints temporary fictional credentials once. Pick **owner@example.test**, **manager1@example.test** or **partner1@example.test** and use the matching password from the terminal. Protect this output. Passwords change every time you recreate the demo.
 3. Open [the local demo](http://127.0.0.1:4397). Confirm the port and **Summit Studio** workspace. Your regular business is on [port 4317](http://127.0.0.1:4317). If TEST_PORT was changed, follow the address printed by the demo.
 4. As owner, open Partners. Expect ten registered people, eight active, one inactive, one former, two managers and one pending invitation. The active group comprises one owner, two managers and five regular partners. Open the former partner and try restoration. Open Invitations and try renewing the expired entry. The original demonstration links have no stored usable code. **Replace link** generates a fresh one.
 5. As a manager, try opening an active regular partner and changing the position. Open **Recommendations** to review submissions. As **partner1**, inspect your own history, submit a recommendation and withdraw it. Sign out between roles or use separate browser profiles.
@@ -31,7 +31,7 @@ If you see no demo, make sure the private cluster is running, `npm.cmd run test:
 
 Open **My profile** to edit display name, first and last name, skills and biography. These fields are shared with people who can view your profile. Leave private details out of them. An existing account can fill in missing names without changing its login. A contact preference stays private unless you deliberately share it with authorized management. Clear the checkbox and save to stop sharing. Your sign-in email remains private.
 
-The owner can maintain business positions. Managers can maintain them for regular partners. Select the person, edit **Position or responsibility** and choose **Save position**. Positions confer no permissions. The future records panel explains what is still unavailable.
+The owner can maintain business positions. Managers can maintain them for regular partners. Select the person, edit **Position or responsibility** and choose **Save position**. Positions confer no permissions. The Participation panel links to team hours and explains what is still unavailable.
 
 ## Manage roles and access
 
@@ -45,7 +45,7 @@ The owner can maintain business positions. Managers can maintain them for regula
 
 There is only one owner. You cannot remove the owner, suspend yourself or elevate yourself. A change in role applies on the next protected request. Suspension or departure ends sessions immediately. Pending invitations issued by a person losing management authority or access are revoked. An authorized manager or owner can issue a new link. No one is automatically suspended for inactivity. No action here deletes an account.
 
-Departure preserves all history. In future monthly closing, people who depart during the month remain eligible for their applicable distribution based on accepted time. A separate authorized process must deliver their statements. This pass records no operational time or financial activity.
+Departure preserves all history. In future monthly closing, people who depart during the month remain eligible for their applicable distribution based on accepted time. A separate authorized process must deliver their statements. [Timekeeping](TIMEKEEPING.md) preserves accepted work and stops open timers for reconciliation on loss of access. Operational financial activity remains unavailable.
 
 ## Recommend a person
 

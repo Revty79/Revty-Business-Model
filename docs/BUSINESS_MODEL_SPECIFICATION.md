@@ -1,6 +1,6 @@
 # Revty Business Model · Version 1.0 financial specification
 
-This is the authoritative specification for the simulation. Application 0.3.0 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
+This is the authoritative specification for the simulation. Application 0.4.0 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
 
 ## Permanent principles
 
@@ -17,6 +17,20 @@ This is the authoritative specification for the simulation. Application 0.3.0 im
 - Historical financial integrity must be protected.
 - Financial calculations must be independently verifiable.
 - The application must collect evidence objectively, including evidence that challenges the business model.
+
+## Adopted time and accountability principle
+
+Every accepted hour carries equal financial value regardless of the work performed, the position held or the authority granted.
+
+Every working partner is responsible for making a reasonable and productive contribution during their recorded working time.
+
+Activities and accomplishments are documented to support accountability, transparency and operational improvement. They do not independently determine compensation.
+
+Owners have the same timekeeping obligations as every working partner. Managers receive no premium. Training, meetings, administrative duties, business-related travel and ordinary reasonable breaks count as working time. Personal interruptions may be paused. Separate sessions on the same day are allowed. Departure preserves historical accepted time. No productivity multiplier, task-based pay, individual rate, automatic deduction or discipline applies.
+
+The [timekeeping process](TIMEKEEPING.md) accepts valid, completed ordinary sessions. Manual time, flagged sessions, changes and voids follow the [independent review policy](TIME_REVIEW_AND_CORRECTIONS.md). A concern alone never reduces participation. Only the narrow, publicly recorded owner exception applies when an owner has no eligible independent reviewer for their own submission about their own time.
+
+Use actual elapsed time and the business calendar. Sum unrounded accepted durations per person per month, then round to the nearest minute with ties upward. Confirmed percentages and future financial inputs use the same whole-minute totals. [Live projections](PARTICIPATION_CALCULATIONS.md) include eligible active work separately. No operational money is calculated here.
 
 ## Monthly order of operations
 

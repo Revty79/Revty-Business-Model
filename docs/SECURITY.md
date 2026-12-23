@@ -10,7 +10,7 @@ This is a local simulation. No banking, payroll, money movement, third-party aut
 - Single-use acceptance and explicit current-version review are validated inside the locked workflow. The user, profile, membership, acknowledgment, acceptance, audit and sign-in commit together. Demo and automated test cookies use a distinct name from development.
 - Passwords accept 12–128 characters. Argon2id uses a library-generated salt, 64 MiB, three iterations and one lane. Invalid credentials, unknown users and inactive users get the same message. Unknown accounts use a dummy hash. Password changes require the current password and revoke all sessions.
 - Session secrets are random 32-byte opaque values. Only SHA-256 digests of session, invitation and setup secrets are stored. The session cookie is host-only, HttpOnly, SameSite Strict and expires after 12 hours. The server enforces the same absolute lifetime. HTTPS uses Secure and the __Host- prefix. Local HTTP is limited to the configured loopback origin. Logout deletes the session. Expired rows are pruned on successful login.
-- Fastify enforces exact origin, JSON and a custom request header on mutations. Cross-origin access is not enabled. Helmet sets security headers on the compiled application. API responses use no-store. The default body limit is 16 KiB. Only the scenario save route accepts up to 1 MiB for its bounded lists. Login, setup, password change, invitation and acceptance have in-memory throttling of 10 requests per minute per IP per route. Limits reset on restart. No forwarded IP is trusted.
+- Fastify enforces exact origin, JSON and a custom request header on mutations. Cross-origin access is not enabled. Helmet sets security headers on the compiled application. API responses use no-store. The default body limit is 16 KiB. Time commands accept up to 128 KiB for bounded lists and scenario saves up to 1 MiB. Login, setup, password change, invitation and acceptance have in-memory throttling of 10 requests per minute per IP per route. Limits reset on restart. No forwarded IP is trusted.
 
 ## Authority
 
@@ -32,6 +32,14 @@ This is a local simulation. No banking, payroll, money movement, third-party aut
 | Change ownership, own status or foundational percentages | No | No | No |
 
 The server reloads session, membership and account status. Deactivation or departure deletes all sessions in the same transaction. Role changes take effect on the next protected request. A manager cannot target another manager or the owner. The roster excludes email and credentials. Business settings accept name, supported currency and time zone only. Future financial transparency must exclude credentials, secrets and unrelated private personal details.
+
+## Timekeeping safeguards
+
+An active member can operate only their own live timer. Live actions reject client timestamps. Manual bounds are validated separately. Current membership, session ownership, review eligibility, expected versions and conflicts are checked inside serialized transactions. Deactivation or departure ends an open session at the server time and requires reconciliation.
+
+Only qualifying managers or the owner can initiate changes for others. Active designated regular reviewers can review owner time only. A reviewer cannot independently approve their own request or time. The sole exception is a justified, confirmed owner override on the owner’s own request about their own time when no eligible reviewer exists. The eligibility query runs during the locked write. Loss of an eligible manager or designation is auditable. Override history and justification are shared with the team.
+
+The team sees accepted summaries, completed activity text, effective hours and approved adjustments. Keep personal information out of shared fields. Pause notes and activity notes stay with the worker. Concern details are limited to the reporter, affected worker and authorized reviewers. Notification reads are scoped by recipient. The [inspection views](PGADMIN.md#inspect-timekeeping) omit private explanations and notes. No location tracking, external notifications, productivity scoring or automatic discipline occurs.
 
 ## Audit and operational limits
 

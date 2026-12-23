@@ -1,4 +1,4 @@
-# Testing Revty 0.3.0
+# Testing Revty 0.4.0
 
 ## Run automated checks
 
@@ -42,13 +42,20 @@ Screenshots are saved in `.local/screenshots`. Inspect for cropping, unreadable 
 - Owner, manager, partner and invitee workflows run at 360, 390, 430, 768, 1024 and 1440 pixels. Selected light and dark axe checks cover directory, profile and onboarding. Earlier setup and invitation journeys now use the new onboarding and management controls.
 - To evaluate manually use the [demo guide](PARTNER_MANAGEMENT.md#start-a-fictional-demonstration-on-windows). Canceling the prompt must leave the database alone. During a demo a second test management command must be rejected by the database lock. Stop the demo with Ctrl+C before running automation.
 
+## Pass 4 acceptance
+
+- [Calendar tests](../tests/time.test.ts) exercise actual elapsed time, both DST transitions, ambiguous and skipped times, Monday boundaries, leap dates, overnight pauses, aggregate rounding and both participation calculations.
+- [Time API tests](../tests/time-api.ts) extend the verified PostgreSQL suite. They exercise competing clock and review requests, retries, private fields, alerts, exact stored instants, independent decisions, overrides, deactivation and departure. The existing upgrade test continues through the partner and timekeeping migrations. Fixture checks compare the SQL monthly totals and percentages with the app.
+- [Browser journeys](../tests/workspace.spec.ts) cover the live checklist, pause, summary and team details at all six widths. Additional journeys interrupt a request, reopen a timer in another browser timezone, log out and back in, submit manual work, review a change, designate an owner reviewer and read notices. If earlier logins saturate the local limiter, the test waits the full cooldown.
+- Manual demo checks and account mapping are in [Timekeeping](TIMEKEEPING.md#try-summit-studio-on-windows). Confirm the local test identity before disposable resets and check [inspection permissions](PGADMIN.md#inspect-timekeeping).
+
 ## Fictional scenario
 
-The [fixture module](../apps/api/src/fixtures.ts) fixes the clock, IDs, names, account statuses and event order. Expected contents are one Summit Studio business, ten memberships (one owner, two managers and seven partners), eight active users, one inactive and one former, four invitation states, five recommendation states, one completed onboarding with model acknowledgment and 35 representative audit events. The pending fixture uses a fixed future expiry for reproducibility. Replacing its link starts the usual 48-hour window. A fresh seed also creates eight scenarios with one versioned revision each, 30 simulated participants, eight revenue entries, seven expenses and 30 individual results. Simulated people are separate from the ten accounts. No working session is created by seeding. Passwords, salts and invitation secrets are freshly generated. Repeating the seed is a no-op on an intact seeded workspace. Other existing workspaces are refused.
+The [fixture module](../apps/api/src/fixtures.ts) fixes the clock, IDs, names, account statuses and event order. Expected contents are one Summit Studio business, ten memberships (one owner, two managers and seven partners), eight active users, one inactive and one former, four invitation states, five recommendation states, one completed onboarding with model acknowledgment and 35 representative audit events. The pending fixture uses a fixed future expiry for reproducibility. Replacing its link starts the usual 48-hour window. A fresh seed also creates eight scenarios with one versioned revision each, 30 simulated participants, eight revenue entries, seven expenses and 30 individual results. Simulated people are separate from the ten accounts. Development seeding creates no working sessions. The [test-only time stage](../apps/api/src/time/fixtures.ts) adds three prior months, recent sessions, pauses, activities, decisions, a concern, a reviewer, an override and notifications. It adds time events to the original 35 audit records. It anchors to the current minute. For a reproducible test seed set `$env:REVTY_DEMO_DATE = '2026-03-01T08:00:00Z'` before the test seed, then use `Remove-Item Env:REVTY_DEMO_DATE`. This controls fictional timestamps only. The actual server clock continues to run, so use the default for current dashboards. Re-seeding an intact workspace changes nothing. Passwords, salts and invitation secrets are freshly generated. Repeating the seed is a no-op on an intact seeded workspace. Other existing workspaces are refused.
 
 After automated tests, use `npm run test:db:reset` followed by `npm run test:db:seed` to restore the demonstration data in test. Use [pgAdmin](PGADMIN.md) to check the roster and current database. Run `npm run db:seed` only for an empty fictional development workspace. Keep passwords private. Do not record them in test artifacts.
 
-Future fixture stages should take the scenario identifiers and simulated date as inputs. Keep the existing hypothetical months separate when adding future operational time, schedules, revenue, expenses, reserves, distributions or multi-year scenarios in their authorized passes. Preserve stable existing cases. Separate exact expected results from implementation logic.
+Future fixture stages should take the scenario identifiers and simulated date as inputs. Keep the existing hypothetical months separate when adding future schedules, revenue, expenses, reserves, distributions or multi-year scenarios in their authorized passes. Preserve stable existing cases. Separate exact expected results from implementation logic.
 
 ## Operator verification
 
@@ -66,4 +73,4 @@ Run destructive checks only on a disposable local copy with a fresh `.env`, its 
 - On a failed guard, check generated credentials and the exact 127.0.0.1 URLs, including ports and database names. Review inherited NODE_ENV and DATABASE_URL. Do not loosen the guard.
 - Close pgAdmin transactions and other test runners before resets. If the browser server cannot bind, choose a free TEST_PORT and rerun.
 - If a clean seed is refused, check for an existing business or outstanding setup grant. Use a fresh isolated test copy when data must be preserved.
-- See [Pass 3](PASS_3_REPORT.md), [Pass 2](PASS_2_REPORT.md) and [Pass 1](PASS_1_REPORT.md) for executed results, earlier failed checks and remaining verification.
+- See [Pass 4](PASS_4_REPORT.md), [Pass 3](PASS_3_REPORT.md), [Pass 2](PASS_2_REPORT.md) and [Pass 1](PASS_1_REPORT.md) for executed results, earlier failed checks and remaining verification.

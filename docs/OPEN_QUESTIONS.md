@@ -6,9 +6,9 @@ Pass 2 uses whole minutes, exact cents and largest remainder with stable identif
 
 1. Should the provisional zero-time rule become permanent? The simulator allocates ownership and reserve normally and leaves the worker pool undistributed with no automatic rollover. No subsequent use of those funds is assumed.
 2. Should future versions support other currencies and minor-unit scales? The current simulator always uses USD. Should future exercises model cash flows separately? Opening cash currently provides context only.
-3. How should actual times be converted into accepted minutes and assigned when work crosses a business-local month boundary or daylight saving time change?
+3. Pass 4 resolves local calendar splits, actual elapsed time and nearest-minute monthly rounding. Which controls will govern a later change of the business reporting zone when historical periods are locked?
 4. Which recognition date applies to late revenue, refunds, reimbursements, taxes, unpaid invoices, disputed expenses and chargebacks? How do prior losses affect subsequent months, if at all?
-5. Which evidence qualifies hours as accepted, who reviews the owner’s time, and how are disputes or late approvals handled?
+5. Pass 4 establishes [time review](TIME_REVIEW_AND_CORRECTIONS.md). How should unresolved concerns escalate when no independent decision maker exists? Which deadline and correction policy should apply after a future close?
 
 ## Before historical bookkeeping or controlled use
 

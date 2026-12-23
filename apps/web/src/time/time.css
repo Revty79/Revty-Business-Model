@@ -1,0 +1,351 @@
+.time-bell {
+  position: relative;
+}
+.time-bell b {
+  position: absolute;
+  right: 0;
+  top: 0;
+  min-width: 18px;
+  line-height: 18px;
+  text-align: center;
+  background: #4946cf;
+  color: white;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  padding: 0 4px;
+}
+.time-stack,
+.time-ui form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+.time-ui {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.time-ui form {
+  margin: 6px 0;
+}
+.time-ui label:not(.tick) {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.time-ui textarea {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--muted) 60%, var(--panel));
+  padding: 12px;
+}
+.time-ui input,
+.time-ui select {
+  max-width: 100%;
+  font-weight: 400;
+  color: var(--ink);
+}
+.time-ui .tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.time-ui .tick input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--brand);
+  flex: none;
+}
+.time-ui .text-btn {
+  justify-self: start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand);
+  font-weight: 650;
+}
+.time-ui button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.clock-row,
+.time-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.clock-row > * {
+  min-width: 0;
+}
+.spread {
+  justify-content: space-between;
+}
+.clock-row.spread > div:first-child {
+  min-width: 0;
+}
+.clock-face {
+  position: relative;
+  gap: 18px;
+}
+.time-symbol {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+.time-symbol.running,
+.time-tip,
+.time-status {
+  color: var(--note);
+  background: var(--note-bg);
+}
+.time-tip {
+  padding: 14px;
+  border-radius: 13px;
+  display: grid;
+  gap: 6px;
+}
+.time-tip p {
+  color: inherit;
+}
+.time-status {
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 30px;
+}
+.clock-alert {
+  position: sticky;
+  top: 80px;
+  z-index: 5;
+  color: var(--danger);
+  border-color: currentColor;
+}
+.time-digits {
+  font-size: clamp(1.9rem, 4.4vw, 2.8rem);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.time-controls button {
+  min-height: 56px;
+  padding: 12px 24px;
+  font-size: 1rem;
+  min-width: 145px;
+}
+.time-measures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
+  gap: 14px 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.time-measures dt {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.time-measures dd {
+  font-size: 1.04rem;
+  font-weight: 700;
+  padding-top: 3px;
+}
+.time-ui summary {
+  min-height: 46px;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 10px 0;
+  color: var(--brand);
+}
+.time-ui summary svg {
+  display: inline;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.time-ui details[open] > summary {
+  margin-bottom: 10px;
+}
+.time-ui .time-expand {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.time-tabs {
+  gap: 5px;
+  background: var(--soft);
+  padding: 5px;
+  border-radius: 16px;
+}
+.time-tabs a {
+  padding: 12px 16px;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--muted);
+  border-radius: 12px;
+  flex: auto;
+  text-align: center;
+}
+.time-tabs a.active,
+.time-tabs a:hover {
+  background: var(--panel);
+  color: var(--brand);
+  box-shadow: var(--shadow);
+}
+.time-ui .time-pair,
+.time-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.time-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+}
+.time-block,
+.task-item {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--soft);
+  min-width: 0;
+}
+.time-block progress {
+  accent-color: var(--brand);
+  width: 100%;
+  height: 14px;
+  margin: 10px 0;
+}
+.time-block h2 {
+  font-size: 1.7rem;
+}
+.time-block p,
+.time-record p {
+  white-space: pre-wrap;
+}
+.time-open {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+}
+.time-open > div {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.time-record > .time-stack {
+  padding-top: 20px;
+}
+.time-record .time-open[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.time-delta {
+  color: var(--brand);
+  font-size: 1.12rem;
+}
+.time-person summary {
+  color: var(--ink);
+  list-style: none;
+  display: grid;
+  gap: 14px;
+  padding: 0;
+}
+.time-person summary::after {
+  content: 'View accepted sessions ↓';
+  font-size: 0.88rem;
+  color: var(--brand);
+}
+.time-person[open] summary::after {
+  content: 'Hide sessions ↑';
+}
+.month-nav input {
+  width: 190px;
+}
+.month-nav button {
+  min-width: 44px;
+  padding: 8px;
+}
+@media (max-width: 740px) {
+  .time-ui .time-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .time-ui .panel,
+  .panel.time-ui {
+    padding: 16px;
+  }
+  .time-controls > .clock-row {
+    width: 100%;
+  }
+  .time-controls button {
+    flex: 1;
+    min-width: 120px;
+    padding: 10px;
+    font-size: 0.94rem;
+  }
+  .time-controls button:only-child {
+    width: 100%;
+  }
+  .time-measures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clock-face {
+    gap: 12px;
+  }
+  .clock-face > .clock-row:first-child {
+    gap: 0;
+  }
+  .time-symbol {
+    padding: 9px;
+  }
+  .time-tabs a {
+    padding: 12px 7px;
+    font-size: 0.87rem;
+  }
+  .month-nav {
+    width: 100%;
+    gap: 6px;
+  }
+  .month-nav input {
+    flex: 1;
+    width: 0;
+  }
+  .time-ui input[type='datetime-local'] {
+    padding: 0 6px;
+    font-size: 0.95rem;
+  }
+  .time-ui .time-block {
+    padding: 12px;
+  }
+  .clock-alert {
+    top: 68px;
+  }
+}
+@media (max-width: 410px) {
+  .topbar .simulation svg {
+    display: none;
+  }
+  .topbar .simulation {
+    padding: 4px 6px;
+    white-space: normal;
+    width: 70px;
+    font-size: 0.68rem;
+    line-height: 1.2;
+    justify-content: center;
+    text-align: center;
+  }
+  .topbar .top-actions {
+    gap: 2px;
+  }
+  .time-measures dd {
+    font-size: 0.98rem;
+  }
+}

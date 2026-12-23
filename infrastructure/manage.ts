@@ -97,6 +97,52 @@ async function grantInspection(client: pg.Client) {
  CREATE OR REPLACE VIEW inspection."Acknowledgments" AS
    SELECT m."userId",m."onboardedAt",a."modelVersion",a."explanationVersion",a."acknowledgedAt"
    FROM "Membership" m LEFT JOIN "ModelAcknowledgment" a ON a."userId"=m."userId";
+CREATE OR REPLACE VIEW inspection."PauseHistory" AS
+ SELECT s.id AS "sessionId",to_timestamp(p.start/1000.0) AS "pauseStart",to_timestamp(p."end"/1000.0) AS "pauseEnd"
+ FROM "WorkSession" s CROSS JOIN LATERAL jsonb_to_recordset(s.pauses) AS p(start bigint,"end" bigint);
+CREATE OR REPLACE VIEW inspection."WorkingSessions" AS
+ SELECT s.id,s."memberId",m."businessId",u.name,s."authorId",s.method,s.start,s."end",s.state,s.flag,s.version,
+ CASE WHEN s.state='Accepted' THEN s.summary END AS "workSummary",
+ CASE WHEN s.state='Accepted' THEN extract(epoch FROM s."end"-s.start)-
+ coalesce((SELECT sum(extract(epoch FROM p."pauseEnd"-p."pauseStart")) FROM inspection."PauseHistory" p WHERE p."sessionId"=s.id),0) ELSE 0 END AS "acceptedSeconds"
+ FROM "WorkSession" s JOIN "Membership" m ON m.id=s."memberId" JOIN "User" u ON u.id=m."userId";
+CREATE OR REPLACE VIEW inspection."ClockHistory" AS
+ SELECT "sessionId","actorId",action,at,threshold FROM "ClockEvent";
+CREATE OR REPLACE VIEW inspection."WorkCategories" AS SELECT id,name,archived,"builtIn" FROM "WorkCategory";
+CREATE OR REPLACE VIEW inspection."CompletedActivities" AS
+ SELECT a."sessionId",a."categoryId",a.label,a.text FROM "WorkActivity" a JOIN "WorkSession" s ON s.id=a."sessionId"
+ WHERE s.state='Accepted' AND a.done AND NOT a.removed;
+CREATE OR REPLACE VIEW inspection."TimeCorrections" AS
+ SELECT id,"sessionId","actorId",version,kind,state,"createdAt",
+ to_timestamp((original->>'start')::numeric/1000) AS "originalStart",to_timestamp((original->>'end')::numeric/1000) AS "originalEnd",
+ to_timestamp((proposed->>'start')::numeric/1000) AS "proposedStart",to_timestamp((proposed->>'end')::numeric/1000) AS "proposedEnd",
+ (original->>'net')::numeric/1000 AS "originalSeconds",adjustment/1000 AS "adjustmentSeconds"
+ FROM "TimeRequest";
+CREATE OR REPLACE VIEW inspection."ApprovalHistory" AS
+ SELECT d."requestId",r."sessionId",d."actorId",d.at,d.action,d.override FROM "TimeDecision" d JOIN "TimeRequest" r ON r.id=d."requestId";
+CREATE OR REPLACE VIEW inspection."TimeConcerns" AS SELECT id,"sessionId",state,"createdAt" FROM "TimeDispute";
+CREATE OR REPLACE VIEW inspection."TimeReviewers" AS
+ SELECT r."memberId",u.name,r.enabled,u.status FROM "TimeReviewer" r JOIN "Membership" m ON m.id=r."memberId" JOIN "User" u ON u.id=m."userId";
+CREATE OR REPLACE VIEW inspection."OwnerOverrides" AS
+ SELECT d."requestId",r."sessionId",d."actorId",d.at,r."originalSeconds",r."adjustmentSeconds",d."changeId"
+ FROM "TimeDecision" d JOIN inspection."TimeCorrections" r ON r.id=d."requestId" WHERE d.override;
+CREATE OR REPLACE VIEW inspection."MonthlyParticipation" AS
+ WITH parts AS (
+ SELECT s.id,s."memberId",s.name,local_month::date AS month,
+ greatest(s.start,local_month AT TIME ZONE b.timezone) AS lo,
+ least(s."end",(local_month+interval '1 month') AT TIME ZONE b.timezone) AS hi
+ FROM inspection."WorkingSessions" s JOIN "BusinessSettings" b ON s."businessId"=b."businessId"
+ CROSS JOIN LATERAL generate_series(date_trunc('month',s.start AT TIME ZONE b.timezone),
+ date_trunc('month',s."end" AT TIME ZONE b.timezone),interval '1 month') local_month WHERE s.state='Accepted'
+ ), shares AS (
+ SELECT month,"memberId",name,sum(extract(epoch FROM hi-lo)-
+ coalesce((SELECT sum(greatest(0,extract(epoch FROM least(hi,p."pauseEnd")-greatest(lo,p."pauseStart"))))
+ FROM inspection."PauseHistory" p WHERE p."sessionId"=parts.id),0)) AS seconds
+ FROM parts WHERE hi>lo GROUP BY month,"memberId",name
+ ), minutes AS (
+ SELECT *,round(seconds/60) AS "acceptedMinutes" FROM shares)
+ SELECT *,100*"acceptedMinutes"/nullif(sum("acceptedMinutes") OVER (PARTITION BY month),0) AS "confirmedPercent" FROM minutes;
+GRANT SELECT ON inspection."WorkingSessions",inspection."PauseHistory",inspection."WorkCategories",inspection."CompletedActivities",inspection."TimeCorrections",inspection."ApprovalHistory",inspection."TimeConcerns",inspection."TimeReviewers",inspection."OwnerOverrides",inspection."MonthlyParticipation",inspection."ClockHistory" TO ${viewers};
  GRANT USAGE ON SCHEMA public,inspection TO ${viewers};
  CREATE OR REPLACE VIEW inspection."SimulatedParticipants" AS
    SELECT r."simulationId",r.number,p.* FROM "SimulationRevision" r CROSS JOIN LATERAL

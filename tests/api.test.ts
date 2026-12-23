@@ -1,3 +1,8 @@
+import { seedTime } from '../apps/api/src/time/fixtures.js'
+import { readTime } from '../apps/api/src/time/routes.js'
+import { team } from '../apps/api/src/time/core.js'
+import { periods, participation, defaults } from '../packages/shared/time.js'
+import { timeTests } from './time-api.js'
 import { model } from '../packages/shared/partners.js'
 const review = { ...model, agreed: true }
 import { beforeAll, afterAll, describe, expect, it } from 'vitest'
@@ -151,6 +156,25 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
           const first = await tx.user.findMany({ orderBy: { id: 'asc' } })
           expect(await seedFoundation(tx)).toEqual([])
           expect(await tx.user.findMany({ orderBy: { id: 'asc' } })).toEqual(first)
+          const now = new Date('2026-03-01T08:00:00Z')
+          await seedTime(tx, now)
+          const businessId = (await tx.business.findFirstOrThrow()).id
+          const people = await team(tx, businessId)
+          const data = await readTime({ tx, businessId, people, me: people[0], hours: defaults, now })
+          expect(data.entries.filter((r) => r.end === null)).toHaveLength(4)
+          expect(
+            data.entries.some((r) => r.requests.some((q) => q.decisions.some((d) => d.override))),
+          ).toBe(true)
+          const months = await tx.$queryRaw<
+            { month: Date; name: string; acceptedMinutes: unknown; confirmedPercent: unknown }[]
+          >`SELECT * FROM inspection."MonthlyParticipation"`
+          expect(months.length).toBeGreaterThan(25)
+          for (const row of months) {
+            const w = periods(+now, data.zone, row.month.toISOString().slice(0, 7)).month
+            const p = participation(data, w, +now).find((m) => m.name === row.name)!
+            expect(Number(row.acceptedMinutes)).toBe(p.confirmed)
+            if (p.share !== null) expect(Number(row.confirmedPercent)).toBeCloseTo(p.share, 8)
+          }
           throw rollback
         },
         { timeout: 14000 },
@@ -503,7 +527,7 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
     const views = await db.$queryRaw<
       { table_name: string; column_name: string }[]
     >`SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='inspection'`
-    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 9 }))
+    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 20 }))
     expect(views.map((r) => r.column_name).join(' ')).not.toMatch(
       /email|contact|digest|notes|password|reason|token/i,
     )
@@ -746,3 +770,4 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
     expect(await db.auditEvent.count()).toBe(rows.length)
   })
 })
+timeTests(() => app)

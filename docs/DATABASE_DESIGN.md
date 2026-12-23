@@ -35,6 +35,22 @@ The [partner migration](../apps/api/prisma/migrations/20261222020000_partners/mi
 
 The migration adds a subject index, invitation checks and append-only triggers. It contains no seed or data backfill. Check the isolated upgrade test first, stop the app, apply `npm run db:migrate` and rebuild. Do not roll back by dropping data. Preserve the updated schema and use a compatible forward fix if needed. Older clients do not understand departed users or versioned onboarding.
 
+## Pass 4 additive upgrade
+
+[20261222030000_timekeeping](../apps/api/prisma/migrations/20261222030000_timekeeping/migration.sql) adds twelve tables, eight built-in category definitions and the trusted PostgreSQL btree_gist extension. No user, membership, audit, simulation or work history is backfilled. Run the guarded migration commands and rebuild the app. Preserve these records and correct forward if needed. An older app cannot reconcile an open timer on access changes.
+
+| Record | Purpose and integrity |
+| --- | --- |
+| WorkSession | Stable member and author IDs, instant bounds, ordered JSON pause pairs in epoch milliseconds, summary, method, review flags, confirmation and version. An open end identifies the running or paused lifecycle. Partial uniqueness permits one open session per member. A GiST exclusion covers half-open accepted and open session intervals, including their pauses. |
+| WorkCategory and WorkActivity | Built-in and custom categories, archive flag, activity descriptions, completion, private notes and historical label. Removal before submission is a soft removal. |
+| ClockEvent | Append-only clock events, private pause notes, stop and submission snapshots, reminder stages unique per session. |
+| TimeRequest and TimeDecision | One outstanding request per session. Protected original and proposed snapshots, net milliseconds, calculated change, request version and actor. Append-only decision steps preserve questions, replies, rejection, approval and override links. One final decision per request. |
+| TimeDispute and TimeMessage | Session version, reporter and state with append-only explanation, review, evidence and resolution. Adjustments require the separate reviewed session history. |
+| TimeReviewer and TimePolicy | Membership-scoped designation and four ordered reminder thresholds. Changes are audited. Default thresholds are 8, 12, 16 and 24 hours. |
+| TimeNotice and TimeCommand | Per-recipient event uniqueness, read state and optional session reference. Submitted command IDs are unique, permanent retry guards. |
+
+Time transactions set PostgreSQL’s transaction-local time zone to UTC after checking login state. This preserves the exact instants sent by the adapter even when the native cluster runs in a local zone. Application and SQL participation calculations convert to the business zone at calendar boundaries. Immutable timestamps, pause snapshots, actors and decision history allow recomputation. [Inspection](PGADMIN.md#inspect-timekeeping) grants no edits to these records.
+
 ## Environment separation
 
 | Database | Local schema owner | Purpose |
@@ -43,14 +59,14 @@ The migration adds a subject index, invitation checks and append-only triggers. 
 | revty_test | revty_tester | Disposable data for automation and test inspection. |
 | revty_production | None configured | Name reserved for later. No live connection or automatic setup. |
 
-The generated bootstrap login owns the local databases and marks each with an installation identifier. The checked CLI provisions local roles, revokes public database access, deploys versioned application migrations and installs the local-only inspection views and grants. The development editor trigger is also part of this local provisioning. The application schema has fourteen tables plus Prisma's migration ledger. The separate inspection schema has no credential-bearing tables.
+The generated bootstrap login owns the local databases and marks each with an installation identifier. The checked CLI provisions local roles, revokes public database access, deploys versioned application migrations and installs the local-only inspection views and grants. The development editor trigger is also part of this local provisioning. The application schema has twenty-six tables plus Prisma's migration ledger. The separate inspection schema has no credential-bearing tables.
 
 Resets operate only on the verified target's public and inspection schemas. They remove **all** records in those schemas including audit data, rebuild the schema and restore grants. These are operator-only local development tools. Never reset valued or historical data. An explicit development phrase is required. Tests use a different login, cannot connect to development and do not run the development reset.
 
 ## Proposed relationships only
 
 - A business has shifts. Shift assignments join shifts to memberships. Shift tasks belong to shifts and may reference assignments for accountability.
-- Time entries belong to a membership and business, optionally an assignment. Corrections reference the original entry, actor, reason and approval. Preserve accepted participation across departure.
+- Future assignment links can reference stable work session and activity IDs.
 - Financial periods belong to the business. Revenue, expenses and reserve transactions reference the business and applicable periods. Compensation distributions link immutable period calculations to participation and memberships. Keep ownership allocations distinguishable from labor.
 - Traceable adjustments reference affected historical records and their own approval trail. Resolve effective dates before implementation. Never rewrite locked periods.
 - Reports derive from versioned period inputs, distributions, time records and adjustments. Research measurements identify business, observation period, method, assumptions, units and provenance. Preserve counterevidence.

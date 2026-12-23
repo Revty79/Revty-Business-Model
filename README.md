@@ -1,6 +1,6 @@
-# Revty Business Model · 0.3.0
+# Revty Business Model · 0.4.0
 
-Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. Pass 2 adds an owner-only simulator with live financial results, eight fictional months, comparisons and saved revisions. Pass 3 adds partner profiles, directory filters, membership history, recommendations, invitation links, onboarding and advisory monthly hour checks. All amounts are hypothetical USD. No payroll or payments occur.
+Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. Pass 2 adds an owner-only simulator with live financial results, eight fictional months, comparisons and saved revisions. Pass 3 adds partner profiles, directory filters, membership history, recommendations, invitation links, onboarding and advisory monthly hour checks. Pass 4 adds a home clock, activities, summaries, manual time, independent reviews, concerns, team participation and notifications. All amounts are hypothetical USD. No payroll or payments occur.
 
 Start with the [master plan](docs/MASTER_DEVELOPMENT_PLAN.md), [business specification](docs/BUSINESS_MODEL_SPECIFICATION.md) and [open questions](docs/OPEN_QUESTIONS.md). See [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [security](docs/SECURITY.md), [testing](docs/TESTING.md), [pgAdmin guide](docs/PGADMIN.md), [decisions](docs/DECISION_LOG.md), [changes](docs/CHANGELOG.md) and [Pass 1 report](docs/PASS_1_REPORT.md). See the [Pass 2 report](docs/PASS_2_REPORT.md), [owner’s simulator guide](docs/SIMULATOR_GUIDE.md) and [calculation rules](docs/FINANCIAL_ENGINE.md).
 
@@ -11,19 +11,21 @@ Set-Location -LiteralPath 'D:\Revty Business Model'
 npm.cmd run local:start
 ```
 
-This starts the native private database and compiled app. Leave that terminal open. Visit [Revty](http://127.0.0.1:4317) with your existing owner login. Choose **Partners** to manage people. For an isolated demonstration open a second PowerShell terminal here, run `npm.cmd run demo`, and follow the [demo instructions](docs/PARTNER_MANAGEMENT.md#start-a-fictional-demonstration-on-windows). The demo replaces only disposable test data after explicit confirmation.
+This starts the native private database and compiled app. Leave that terminal open. Visit [Revty](http://127.0.0.1:4317) with your existing owner login. Use **Clock In** on Home to begin actual session recording in this local workspace. Choose **Time** for history, team activity, participation and reviews. Choose **Partners** to manage people. For an isolated demonstration open a second PowerShell terminal here, run `npm.cmd run demo`, and follow the [demo instructions](docs/PARTNER_MANAGEMENT.md#start-a-fictional-demonstration-on-windows). The demo replaces only disposable test data after explicit confirmation.
+
+Read [timekeeping and the fictional demo](docs/TIMEKEEPING.md), [reviews, corrections and overrides](docs/TIME_REVIEW_AND_CORRECTIONS.md), [participation calculations](docs/PARTICIPATION_CALCULATIONS.md) and the [Pass 4 report](docs/PASS_4_REPORT.md).
 
 Read [partner management](docs/PARTNER_MANAGEMENT.md), [inviting and joining](docs/PARTNER_ONBOARDING.md) and the [Pass 3 delivery report](docs/PASS_3_REPORT.md).
 
 ## Upgrade or try the simulator on an existing Windows installation
 
-Keep the existing database, owner, credentials and pgAdmin connections. From this folder, start the native cluster with `npm.cmd run db:start`. When upgrading a 0.1.0 or 0.2.0 installation, stop the application, install dependencies using `npm.cmd ci`, run `npm.cmd run db:migrate`, `npm.cmd run test:db:migrate` and `npm.cmd run build` once. An already upgraded workspace needs only the database and app started. No reset, seed, new owner key or Docker is needed.
+Keep the existing database, owner, credentials and pgAdmin connections. From this folder, start the native cluster with `npm.cmd run db:start`. When upgrading a 0.1.0, 0.2.0 or 0.3.0 installation, stop the application, install dependencies using `npm.cmd ci`, run `npm.cmd run db:migrate`, `npm.cmd run test:db:migrate` and `npm.cmd run build` once. An already upgraded workspace needs only the database and app started. No reset, seed, new owner key or Docker is needed.
 
 Run `npm.cmd start` and sign in as the owner at [Revty](http://127.0.0.1:4317). Open **Simulator** (under **More** on mobile), choose **Load example → Standard profitable month** and open **Results**. Try **Compare** with the two participation examples to see what happens when hours double. Use **Save** to keep a copy.
 
 ## Choose one local database
 
-Use Node.js 24 LTS (24.11 or newer on that line), npm, and either installed PostgreSQL 18 binaries or Docker with Compose v2 or newer. The native helper creates its own cluster under `.local/pg18`. It never needs your existing PostgreSQL service or password. The Compose volume is separate. Use one database stack at a time.
+Use Node.js 24 LTS (24.11 or newer on that line), npm, and either installed PostgreSQL 18 binaries or Docker with Compose v2 or newer. The timekeeping migration uses the PostgreSQL btree_gist extension. Install the standard contributed extensions with PostgreSQL if missing. The native helper creates its own cluster under `.local/pg18`. It never needs your existing PostgreSQL service or password. The Compose volume is separate. Use one database stack at a time.
 
 Work from the repository root in a normal user terminal. `npm run local:init` creates an ignored `.env` from [the template](.env.example) with fresh local credentials. It leaves an existing file untouched. Keep that file private and retain it with the matching local cluster. Do not share a project copy that includes `.env` or `.local`.
 

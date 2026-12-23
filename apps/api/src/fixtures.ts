@@ -33,7 +33,7 @@ export const roster = names.map((name, i) => {
   }
 })
 
-export async function seedFoundation(tx: Tx) {
+export async function seedFoundation(tx: Tx, reference?: Date) {
   const existing = await tx.business.findFirst()
   if (existing?.id === businessId) {
     const accounts = await tx.user.count({ where: { id: { in: roster.map((r) => r.id) } } })
@@ -73,7 +73,12 @@ export async function seedFoundation(tx: Tx) {
       data: {
         id: id(100 + seq),
         businessId,
-        occurredAt: instant(seq),
+        occurredAt:
+          reference && action === 'PARTNER_DEPARTED'
+            ? new Date(+reference - 86400000)
+            : reference && action === 'ROLE_CHANGED'
+              ? new Date(+reference - (85 - seq / 100) * 86400000)
+              : instant(seq),
         actorId,
         action,
         targetType,
@@ -156,7 +161,10 @@ export async function seedFoundation(tx: Tx) {
   await event(null, 'LOGIN_FAILED', 'User', roster[4].id)
   await event(roster[4].id, 'LOGIN_SUCCEEDED', 'Session', id(60))
   await event(roster[4].id, 'LOGOUT', 'Session', id(60))
-  await tx.membership.update({ where: { userId: roster[8].id }, data: { departedAt: instant(seq + 1) } })
+  await tx.membership.update({
+    where: { userId: roster[8].id },
+    data: { departedAt: reference ? new Date(+reference - 86400000) : instant(seq + 1) },
+  })
   await event(owner, 'PARTNER_DEPARTED', 'User', roster[8].id, { from: 'ACTIVE', to: 'FORMER' })
   await tx.modelAcknowledgment.create({
     data: { id: id(70), userId: roster[3].id, ...model, acknowledgedAt: instant(seq + 1) },

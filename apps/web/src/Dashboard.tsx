@@ -1,3 +1,5 @@
+import { Clock } from './time/Clock'
+import { TimeGate } from './time/state'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -35,7 +37,7 @@ export const modules = [
     Icon: Clock3,
     color: 'teal',
     description: 'Track your working hours.',
-    detail: 'You’ll be able to clock in and out, review accepted hours, and request corrections.',
+    detail: 'Clock in and out, review accepted hours, and request corrections.',
   },
   {
     path: '/financials',
@@ -140,6 +142,9 @@ export function Dashboard({ viewer, people }: { viewer: Viewer; people: Person[]
           </div>
         </div>
       </section>
+      <TimeGate>
+        <Clock />
+      </TimeGate>
       <section className="workspace">
         <h2>My workspace</h2>
         <div className="module-grid">
@@ -155,7 +160,7 @@ export function Dashboard({ viewer, people }: { viewer: Viewer; people: Person[]
                 <h3>{label}</h3>
                 <p>{description}</p>
               </div>
-              <span className="pending">Coming soon</span>
+              <span className="pending">{path === '/time' ? 'Open time' : 'Coming soon'}</span>
             </Link>
           ))}
         </div>

@@ -1,3 +1,5 @@
+import { ReviewerSettings } from './time/TimeSettings'
+import { TimeGate } from './time/state'
 import { ProfileFields } from './partners/Profile'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, UserPlus } from 'lucide-react'
@@ -82,6 +84,9 @@ export function Administration({ viewer, refresh }: Props) {
           </div>
         </Form>
       </section>
+      <TimeGate>
+        <ReviewerSettings />
+      </TimeGate>
       <Link className="panel manage-link" to="/partners">
         <UserPlus size={21} />
         Manage partner access
