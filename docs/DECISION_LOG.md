@@ -1,5 +1,9 @@
 # Decision log
 
+## 2026-12-22 · Roadmap expansion
+
+The owner requested all ten additional features in the [master plan](MASTER_DEVELOPMENT_PLAN.md). Group them by dependency after scheduling, tasks, finances, earnings and research. Timing is provisional. Preserve the current timekeeping scope, advisory voting, equal hours and the locked financial split.
+
 ## 2026-12-22 · Partner management 0.3.0
 
 - One business and one membership per account allow the existing account status to represent access and membership. Add FORMER, retain the original join date and use the append-only history for past departures. Owner restoration restores the retained role. No deletion or automatic inactivity.
