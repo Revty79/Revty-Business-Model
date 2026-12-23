@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · Planning
+
+- Added ten planned features and demonstration criteria to the [master plan](MASTER_DEVELOPMENT_PLAN.md). No application or database changes.
+
 ## 0.3.0 · 2026-12-22 · Pass 3
 
 - Extended existing accounts with partner profiles, a searchable directory, responsibilities, lifecycle controls, confidential status reasons and readable membership history.
