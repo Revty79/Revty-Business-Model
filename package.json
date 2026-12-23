@@ -1,0 +1,60 @@
+{
+  "name": "revty-business-model",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "scripts": {
+    "local:init": "node infrastructure/init.mjs",
+    "pgadmin:servers": "tsx infrastructure/pgadmin/native.ts",
+    "db:start": "node infrastructure/postgres.mjs start",
+    "db:stop": "node infrastructure/postgres.mjs stop",
+    "db:generate": "prisma generate",
+    "db:init": "tsx infrastructure/manage.ts development init",
+    "db:reset": "tsx infrastructure/manage.ts development reset",
+    "db:migrate": "tsx infrastructure/manage.ts development migrate",
+    "test:db:init": "tsx infrastructure/manage.ts test init",
+    "test:db:reset": "tsx infrastructure/manage.ts test reset",
+    "test:db:migrate": "tsx infrastructure/manage.ts test migrate",
+    "test:db:seed": "tsx infrastructure/manage.ts test seed",
+    "owner:key": "tsx apps/api/src/owner-key.ts",
+    "db:seed": "tsx infrastructure/manage.ts development seed",
+    "dev": "concurrently -k -n api,web \"tsx watch apps/api/src/server.ts --api-only\" \"vite --config apps/web/vite.config.ts\"",
+    "build": "npm run db:generate && tsc -p apps/api/tsconfig.json && vite build --config apps/web/vite.config.ts",
+    "start": "node dist/apps/api/src/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx infrastructure/manage.ts test run all",
+    "test:api": "tsx infrastructure/manage.ts test run api",
+    "test:browser": "tsx infrastructure/manage.ts test run browser",
+    "format": "prettier --write apps packages tests infrastructure *.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24",
+    "@types/pg": "8.23.1",
+    "concurrently": "10.1.0",
+    "dotenv": "18.0.10",
+    "prettier": "3.10.3",
+    "prisma": "7.10.1",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "@axe-core/playwright": "4.14.1"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "mysql2": "3.27.0"
+  },
+  "allowScripts": {
+    "prisma": true,
+    "@prisma/engines": true,
+    "argon2": true,
+    "esbuild": true
+  }
+}

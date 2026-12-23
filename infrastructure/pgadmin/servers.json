@@ -1,0 +1,49 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Development | READ ONLY | revty_development",
+      "Group": "Revty local",
+      "Host": "db",
+      "Port": 5432,
+      "Username": "revty_inspect",
+      "MaintenanceDB": "revty_development",
+      "DBRestriction": "revty_development",
+      "DBRestrictionType": "databases",
+      "SSLMode": "prefer",
+      "ConnectionParameters": {
+        "sslmode": "prefer",
+        "connect_timeout": 10
+      }
+    },
+    "2": {
+      "Name": "Test | READ ONLY | revty_test",
+      "Group": "Revty local",
+      "Host": "db",
+      "Port": 5432,
+      "Username": "revty_inspect",
+      "MaintenanceDB": "revty_test",
+      "DBRestriction": "revty_test",
+      "DBRestrictionType": "databases",
+      "SSLMode": "prefer",
+      "ConnectionParameters": {
+        "sslmode": "prefer",
+        "connect_timeout": 10
+      }
+    },
+    "3": {
+      "Name": "Development | EDIT BUSINESS NAME | revty_development",
+      "Group": "Revty local",
+      "Host": "db",
+      "Port": 5432,
+      "Username": "revty_editor",
+      "MaintenanceDB": "revty_development",
+      "DBRestriction": "revty_development",
+      "DBRestrictionType": "databases",
+      "SSLMode": "prefer",
+      "ConnectionParameters": {
+        "sslmode": "prefer",
+        "connect_timeout": 10
+      }
+    }
+  }
+}

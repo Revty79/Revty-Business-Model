@@ -1,0 +1,118 @@
+# Revty Business Model · 0.1.0
+
+Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. The profit split is informational. No money moves. There is no payroll or calculation engine.
+
+Start with the [master plan](docs/MASTER_DEVELOPMENT_PLAN.md), [business specification](docs/BUSINESS_MODEL_SPECIFICATION.md) and [open questions](docs/OPEN_QUESTIONS.md). See [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [security](docs/SECURITY.md), [testing](docs/TESTING.md), [pgAdmin guide](docs/PGADMIN.md), [decisions](docs/DECISION_LOG.md), [changes](docs/CHANGELOG.md) and [delivery report](docs/PASS_1_REPORT.md).
+
+## Choose one local database
+
+Use Node.js 24 LTS (24.11 or newer on that line), npm, and either installed PostgreSQL 18 binaries or Docker with Compose v2 or newer. The native helper creates its own cluster under `.local/pg18`. It never needs your existing PostgreSQL service or password. The Compose volume is separate. Use one database stack at a time.
+
+Work from the repository root in a normal user terminal. `npm run local:init` creates an ignored `.env` from [the template](.env.example) with fresh local credentials. It leaves an existing file untouched. Keep that file private and retain it with the matching local cluster. Do not share a project copy that includes `.env` or `.local`.
+
+### Windows PowerShell with installed PostgreSQL
+
+```powershell
+Set-Location -LiteralPath 'D:\Revty Business Model'
+npm.cmd ci
+npm.cmd run local:init
+npm.cmd run db:start
+npm.cmd run db:init
+npm.cmd run test:db:init
+npm.cmd run build
+npm.cmd run owner:key
+npm.cmd start
+```
+
+If this workspace is already built and initialized, only start the database, issue a key if you still need an owner, then start the app. On subsequent launches with an existing owner use only `npm.cmd run db:start` and `npm.cmd start`.
+
+### Linux with installed PostgreSQL
+
+From the checkout root, as a non-root user with write access to the checkout, run
+
+```bash
+npm ci
+npm run local:init
+npm run db:start
+npm run db:init
+npm run test:db:init
+npm run build
+npm run owner:key
+npm start
+```
+
+The helper looks in `C:\Program Files\PostgreSQL\18\bin` or `/usr/lib/postgresql/18/bin` and falls back to PATH. Set `PG_BIN` to the correct binaries directory in `.env` if needed. Stop the application with Ctrl+C. Then run `npm run db:stop`. Data persists.
+
+### First owner and login
+
+1. Keep the one-time key printed by `npm run owner:key` private. It expires after 15 minutes. Reissuing invalidates the previous key. An existing owner prevents further initialization.
+2. Open [Revty on this computer](http://127.0.0.1:4317). Use the exact host shown. The empty workspace displays **Create your workspace**.
+3. Enter the key, business name, your name, email address and a new 12–128 character password twice. Select **Create owner account**.
+4. Use that email and password to **Sign in**. Keep the password safe. Password recovery is not implemented.
+5. Open **My profile** to change your name or password. A password change signs you out everywhere. **Administration** lets the owner adjust business name, time zone and currency. To sign out, use the sidebar, or **More** on mobile.
+
+The **Partners** page lets an owner or manager create a private invitation code for one email address. Deliver it privately. The recipient selects **Join your team** on the sign-in screen, then supplies the code, matching email, name and password. No messages are sent by the app. Only the owner can make a partner a manager.
+
+### Development data instead of a first owner
+
+On an empty development database, run `npm run db:seed` after the build **before** issuing an owner key. It creates Summit Studio, an owner, two managers, seven partners (one inactive), two historical invitations and twenty audit events. The terminal prints unique random passwords once. Sign in using an active entry such as `owner@example.test`, `manager1@example.test` or `partner1@example.test`. Repeating the command preserves the original accounts and credentials. No default password exists.
+
+This fixture cannot be layered on an existing business or pending owner setup. Use a separate local checkout with its own private cluster for a second workspace. Reset only if you intend to erase the entire development workspace.
+
+### Docker Compose alternative
+
+From the repository root with the native cluster stopped, use the host Node tools to initialize the mapped loopback database. These instructions apply to Linux and PowerShell. Use `npm.cmd` if PowerShell blocks npm scripts.
+
+```bash
+npm ci
+npm run local:init
+docker compose up -d --wait db
+npm run db:init
+npm run test:db:init
+npm run db:generate
+docker compose up -d --build --wait app
+npm run owner:key
+```
+
+Open the same [local URL](http://127.0.0.1:4317) and follow the owner steps. For fictional data, substitute `npm run db:seed` for the key command. To restart, use `docker compose up -d --wait app`. To stop, use `docker compose --profile inspection down`. Keep the named volumes. The app is independent of the optional [pgAdmin inspection service](docs/PGADMIN.md). Do not use volume-removal flags for a normal shutdown.
+
+## Local management commands
+
+| Command | Effect |
+| --- | --- |
+| `npm run db:start` / `npm run db:stop` | Start or stop only the native project cluster. |
+| `npm run db:init` | Provision and migrate revty_development. |
+| `npm run test:db:init` | Provision and migrate revty_test. |
+| `npm run db:migrate` / `npm run test:db:migrate` | Deploy pending migrations and refresh inspection grants for the specified target. |
+| `npm run db:generate` | Generate the Prisma client after a schema change. |
+| `npm run pgadmin:servers` | Export native desktop pgAdmin definitions to `.local/pgadmin-servers.json` without passwords. |
+| `npm run db:seed` / `npm run test:db:seed` | Populate an empty development or test workspace. |
+| `npm run db:reset` | **Destructive.** Stop the app first. Requires typing `RESET revty_development`. Recreates the local schemas and reapplies migrations. |
+| `npm run test:db:reset` | Erase and remigrate revty_test only, without a confirmation prompt. |
+| `npm run dev` | Run Vite and Fastify with file watching after generating the client. Ctrl+C stops both. |
+| `npm run build` / `npm start` | Compile the API and web app, then serve the compiled output. |
+
+`revty_production` is reserved for a separately authorized future environment. No production URL, instance, pgAdmin entry or initialization command is supplied.
+
+## Verify locally
+
+With the local cluster and test database initialized, run
+
+```bash
+npm run build
+npm run typecheck
+npx playwright install chromium --only-shell
+npm test
+npm audit
+```
+
+`npm run test:api` runs database integration tests. `npm run test:browser` runs compiled browser journeys. **Each suite resets revty_test.** Never keep valued work there. Rebuild before browser testing changed code. See [testing](docs/TESTING.md) for expected results and troubleshooting.
+
+## Troubleshooting
+
+- **Ports in use.** Defaults are app 4317, Vite's API 4318, tests 4397, PostgreSQL 55439 and pgAdmin 5050. Adjust `.env`. Change both APP_PORT and APP_ORIGIN together. A database port change requires DB_PORT and both database URLs to match. Stop native PostgreSQL first. Never point at an existing server.
+- **Database not ready.** Check `.local/postgres.log` or `docker compose logs db`. Check PG_BIN and the active stack. Run both initialization commands. A new password in the file cannot change an existing database password.
+- **Refused target or local marker.** Restore the matching private configuration and verify environment variables inherited by the terminal. Do not bypass the guard or adopt another database.
+- **Sign-in or invitation fails.** Use the exact APP_ORIGIN and matching email. Ask for a replacement invitation if expired. Wait one minute after throttling. Inactive partners require reactivation and a fresh login.
+- **Missing client, static files or browser.** Run the build and Chromium install commands above. Linux may require browser system libraries. Check `docker compose logs app` for container startup failures.
+- **PowerShell policy.** Use `npm.cmd` and `npx.cmd`. No machine-wide policy changes are needed.

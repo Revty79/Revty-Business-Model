@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 · 2026-12-22 · Pass 1
+
+- Added the independent npm workspace, Fastify API, React application, PostgreSQL schema, versioned migration and local Docker Compose configuration.
+- Added one-time owner setup, login, logout, expiring sessions, profile and password changes, partner invitation codes, status and role controls, settings and append-only auditing.
+- Built the responsive dashboard and light/dark navigation. Schedule, Time, Financials and Reports identify pending work. The fixed profit allocation is informational.
+- Added clean setup, private database and seed tooling, automated API and browser checks, permanent business rules and the 14-pass plan.
+- Separated revty_development and revty_test with guarded management commands. Added the ten-person fictional scenario, read-only views, audited development business-name editing, optional pgAdmin profile and desktop connection export.
+- No financial engine, real financial activity or deployment.

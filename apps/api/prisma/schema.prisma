@@ -1,0 +1,114 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  PARTNER
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model SetupGrant {
+  id        Int      @id @default(1)
+  digest    String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+}
+
+model Business {
+  id          String            @id @default(uuid()) @db.Uuid
+  singleton   Boolean           @unique @default(true)
+  name        String
+  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
+  settings    BusinessSettings?
+  members     Membership[]
+  invitations Invitation[]
+  events      AuditEvent[]
+}
+
+model BusinessSettings {
+  businessId String   @id @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  timezone   String   @default("America/Denver")
+  currency   String   @default("USD")
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  email        String        @unique
+  name         String
+  passwordHash String
+  status       AccountStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  membership   Membership?
+  sessions     Session[]
+  invitations  Invitation[]
+  events       AuditEvent[]
+}
+
+model Membership {
+  id         String   @id @default(uuid()) @db.Uuid
+  businessId String   @db.Uuid
+  userId     String   @unique @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role       Role     @default(PARTNER)
+  joinedAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([businessId, role])
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  digest    String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Invitation {
+  id         String    @id @default(uuid()) @db.Uuid
+  businessId String    @db.Uuid
+  business   Business  @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  invitedBy  String    @db.Uuid
+  actor      User      @relation(fields: [invitedBy], references: [id], onDelete: Restrict)
+  email      String    @unique
+  digest     String    @unique
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  acceptedAt DateTime? @db.Timestamptz(3)
+
+  @@index([businessId])
+}
+
+model AuditEvent {
+  id         String    @id @default(uuid()) @db.Uuid
+  businessId String?   @db.Uuid
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  actorId    String?   @db.Uuid
+  actor      User?     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action     String
+  targetType String
+  targetId   String?   @db.Uuid
+  changes    Json
+  occurredAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([businessId, occurredAt])
+  @@index([actorId])
+}
