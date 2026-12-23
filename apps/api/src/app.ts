@@ -6,6 +6,7 @@ import rateLimit from '@fastify/rate-limit'
 import serve from '@fastify/static'
 import { z } from 'zod'
 import { db, secure, settings } from './config.js'
+import { simulationRoutes } from './simulations.js'
 import {
   addUser,
   audit,
@@ -305,6 +306,7 @@ export async function buildApp(staticWeb = false) {
     })
     return { ok: true }
   })
+  simulationRoutes(app, (tx, req) => requireIdentity(tx, req, owners))
   if (staticWeb) {
     await app.register(serve, { root: resolve('apps/web/dist') })
     app.setNotFoundHandler((req, reply) => {

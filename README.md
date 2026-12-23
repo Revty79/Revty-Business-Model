@@ -1,8 +1,14 @@
-# Revty Business Model · 0.1.0
+# Revty Business Model · 0.2.0
 
-Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. The profit split is informational. No money moves. There is no payroll or calculation engine.
+Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. Pass 2 adds an owner-only simulator with live financial results, eight fictional months, comparisons and saved revisions. All amounts are hypothetical USD. No payroll or payments occur.
 
-Start with the [master plan](docs/MASTER_DEVELOPMENT_PLAN.md), [business specification](docs/BUSINESS_MODEL_SPECIFICATION.md) and [open questions](docs/OPEN_QUESTIONS.md). See [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [security](docs/SECURITY.md), [testing](docs/TESTING.md), [pgAdmin guide](docs/PGADMIN.md), [decisions](docs/DECISION_LOG.md), [changes](docs/CHANGELOG.md) and [delivery report](docs/PASS_1_REPORT.md).
+Start with the [master plan](docs/MASTER_DEVELOPMENT_PLAN.md), [business specification](docs/BUSINESS_MODEL_SPECIFICATION.md) and [open questions](docs/OPEN_QUESTIONS.md). See [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [security](docs/SECURITY.md), [testing](docs/TESTING.md), [pgAdmin guide](docs/PGADMIN.md), [decisions](docs/DECISION_LOG.md), [changes](docs/CHANGELOG.md) and [Pass 1 report](docs/PASS_1_REPORT.md). See the [Pass 2 report](docs/PASS_2_REPORT.md), [owner’s simulator guide](docs/SIMULATOR_GUIDE.md) and [calculation rules](docs/FINANCIAL_ENGINE.md).
+
+## Try the simulator on an existing Windows installation
+
+Keep the existing database, owner, credentials and pgAdmin connections. From this folder, start the native cluster with `npm.cmd run db:start`. When upgrading a 0.1.0 installation, stop the application, install dependencies using `npm.cmd ci`, run `npm.cmd run db:migrate` and `npm.cmd run build` once. An already upgraded workspace needs only the database and app started. No reset, seed, new owner key or Docker is needed.
+
+Run `npm.cmd start` and sign in as the owner at [Revty](http://127.0.0.1:4317). Open **Simulator** (under **More** on mobile), choose **Load example → Standard profitable month** and open **Results**. Try **Compare** with the two participation examples to see what happens when hours double. Use **Save** to keep a copy.
 
 ## Choose one local database
 
@@ -55,7 +61,7 @@ The **Partners** page lets an owner or manager create a private invitation code 
 
 ### Development data instead of a first owner
 
-On an empty development database, run `npm run db:seed` after the build **before** issuing an owner key. It creates Summit Studio, an owner, two managers, seven partners (one inactive), two historical invitations and twenty audit events. The terminal prints unique random passwords once. Sign in using an active entry such as `owner@example.test`, `manager1@example.test` or `partner1@example.test`. Repeating the command preserves the original accounts and credentials. No default password exists.
+On an empty development database, run `npm run db:seed` after the build **before** issuing an owner key. It creates Summit Studio, an owner, two managers, seven partners (one inactive), two historical invitations, twenty audit events and eight saved fictional months. The terminal prints unique random passwords once. Sign in using an active entry such as `owner@example.test`, `manager1@example.test` or `partner1@example.test`. Repeating the command preserves the original accounts and credentials. No default password exists.
 
 This fixture cannot be layered on an existing business or pending owner setup. Use a separate local checkout with its own private cluster for a second workspace. Reset only if you intend to erase the entire development workspace.
 
@@ -106,7 +112,7 @@ npm test
 npm audit
 ```
 
-`npm run test:api` runs database integration tests. `npm run test:browser` runs compiled browser journeys. **Each suite resets revty_test.** Never keep valued work there. Rebuild before browser testing changed code. See [testing](docs/TESTING.md) for expected results and troubleshooting.
+`npm run test:engine` runs the calculation checks without a database. `npm run test:api` runs those checks plus database integration tests. `npm run test:browser` runs compiled browser journeys. **The API and browser suites each reset revty_test.** Never keep valued work there. Rebuild before browser testing changed code. See [testing](docs/TESTING.md) for expected results and troubleshooting.
 
 ## Troubleshooting
 

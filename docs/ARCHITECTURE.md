@@ -9,12 +9,12 @@ Revty is a single-business, same-origin application. The browser renders React p
 | `apps/web` | React Router views, accessible forms, Tailwind and component styles, local font and SVG artwork. |
 | `apps/api/src` | Fastify routes, validation, session and audit helpers, server, owner-key and seed commands. |
 | `apps/api/prisma` | Schema and ordered SQL migrations. Generated client goes into ignored `apps/api/generated`. |
-| `packages/shared` | TypeScript view contracts, role labels and display version. No server configuration. |
-| `tests` | Real PostgreSQL API tests and browser journeys. |
+| `packages/shared` | TypeScript view contracts, role labels, app version, fixed model rules, pure financial engine and fictional examples. No server configuration. |
+| `tests` | Independent arithmetic tests, randomized cases, real PostgreSQL API tests and browser journeys. |
 | `infrastructure` | Dockerfile, local setup, native database and isolated test runners. |
 | `docs` | Decisions, rules, test results, plan and open questions. |
 
-One npm workspace lockfile coordinates dependencies. Keep shared interfaces small. API authorization never relies on TypeScript, URL visibility or the displayed role. No financial or scheduling service exists.
+One npm workspace lockfile coordinates dependencies. Keep shared interfaces small. API authorization never relies on TypeScript, URL visibility or the displayed role. The financial engine has no database, network, clock or React dependencies.
 
 ## Runtime
 
@@ -24,6 +24,14 @@ One npm workspace lockfile coordinates dependencies. Keep shared interfaces smal
 - Within a process, application state lives in PostgreSQL except in-memory request throttling. The browser retains only the appearance preference in local storage and a session cookie. It reloads membership after writes, when focused and every minute while visible. Every protected request loads the live role and status.
 - Mutations run with a short PostgreSQL transaction and a transaction-scoped advisory lock shared by Revty writes. The server rechecks authority inside the lock. This deliberately serializes a small proof-of-concept workload, including setup and acceptance, and commits audit events with their actions. Revisit contention before higher-volume modules.
 
+## Simulator
+
+The owner route `/simulator` loads separately. Drafts stay in React memory. The editor converts typed hours and extra minutes to integer minutes. The shared schema validates entries before the browser calculates the live preview. Formatting, accessible chart labels and presentation stay in the browser. See [engine details](FINANCIAL_ENGINE.md).
+
+Fastify applies the live owner guard and business scope to each route under `/api/simulations`. GET lists headers. GET `/:id` returns the stored snapshot and supports an optional `revision` query. Comparison reads two snapshots. POST accepts strict scenario inputs, plus an ID and expected revision for updates. The server validates and computes independently, then writes the header, new snapshot and audit event together. The save body limit is 1 MiB. POST `/:id/copy` copies the selected revision under a new ID. POST `/:id/archive` changes archive status. Stale writes receive HTTP 409. The latest editable revision can be renamed by saving its changed name.
+
+Simulation entry IDs are local to a revision. Only the scenario business and author refer to operational identity. Future engines must retain access to earlier version rules and stored snapshots. Opening a snapshot shows its stored results. A new save uses the current engine.
+
 ## Next boundaries
 
-Future financial calculations need a pure, independently testable domain implementation with explicit exact inputs and verifiable outputs. The simulator must keep scenarios distinguishable from historical events. Follow the [specification](BUSINESS_MODEL_SPECIFICATION.md) and [open questions](OPEN_QUESTIONS.md). No implementation is included here. Future Ubuntu/Caddy integration, proxy trust, TLS and backup testing require separate work and authorization.
+Future operational periods and corrections require separate records and authorization. Follow the [specification](BUSINESS_MODEL_SPECIFICATION.md) and [open questions](OPEN_QUESTIONS.md). Future Ubuntu/Caddy integration, proxy trust, TLS and backup testing require separate work and authorization.

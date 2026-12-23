@@ -87,7 +87,23 @@ async function grantInspection(client: pg.Client) {
  CREATE OR REPLACE VIEW inspection."Invitations" AS
    SELECT id,"businessId","invitedBy","createdAt","expiresAt","acceptedAt" FROM "Invitation";
  GRANT USAGE ON SCHEMA public,inspection TO ${viewers};
- GRANT SELECT ON "Business","BusinessSettings","Membership","AuditEvent",inspection."Partners",inspection."Invitations" TO ${viewers};`)
+ CREATE OR REPLACE VIEW inspection."SimulatedParticipants" AS
+   SELECT r."simulationId",r.number,p.* FROM "SimulationRevision" r CROSS JOIN LATERAL
+   jsonb_to_recordset(r.input->'participants') AS p(id text, name text, role text, minutes integer);
+ CREATE OR REPLACE VIEW inspection."SimulatedRevenue" AS
+   SELECT r."simulationId",r.number,e.* FROM "SimulationRevision" r CROSS JOIN LATERAL
+   jsonb_to_recordset(r.input->'revenue') AS e(id text, description text, amount numeric);
+ CREATE OR REPLACE VIEW inspection."SimulatedExpenses" AS
+   SELECT r."simulationId",r.number,e.* FROM "SimulationRevision" r CROSS JOIN LATERAL
+   jsonb_to_recordset(r.input->'expenses') AS e(id text, category text, description text, amount numeric);
+ CREATE OR REPLACE VIEW inspection."SimulatedDistributions" AS
+   SELECT r."simulationId",r.number, p.id,p.name,p.role,p.minutes,p.labor AS labor_cents,
+     p.ownership AS ownership_cents,p.combined AS combined_cents,p.participation AS participation_bps
+   FROM "SimulationRevision" r CROSS JOIN LATERAL jsonb_to_recordset(r.results->'participants')
+   AS p(id text,name text,role text,minutes integer,labor numeric,ownership numeric,combined numeric,participation numeric);
+ GRANT SELECT ON "Business","BusinessSettings","Membership","AuditEvent",inspection."Partners",inspection."Invitations",
+   "Simulation","SimulationRevision",inspection."SimulatedParticipants",inspection."SimulatedRevenue",
+   inspection."SimulatedExpenses",inspection."SimulatedDistributions" TO ${viewers};`)
   if (target === 'development') {
     await client.query(`GRANT UPDATE(name) ON "Business" TO revty_editor;
   CREATE OR REPLACE FUNCTION inspection.log_editor() RETURNS trigger

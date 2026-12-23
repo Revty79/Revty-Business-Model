@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   BrowserRouter,
@@ -20,6 +20,8 @@ import { Dashboard, destinations, modules, Pending } from './Dashboard'
 import { Administration, Partners, Profile } from './Manage'
 import { Avatar, Brand, Simulation, Theme } from './ui'
 
+const Simulator = lazy(() => import('./simulator/Simulator'))
+
 function Workspace({
   viewer,
   people,
@@ -34,7 +36,7 @@ function Workspace({
   const { pathname } = useLocation()
   const [error, setError] = useState('')
   const owner = viewer.role === 'OWNER'
-  const links = destinations.filter((d) => owner || d.path !== '/administration')
+  const links = destinations.filter((d) => owner || !['/administration', '/simulator'].includes(d.path))
   const nav = links.map(({ label, Icon, path }) => (
     <NavLink key={path} to={path} end className="nav-item" onClick={() => menu.current?.close()}>
       <Icon size={21} />
@@ -119,6 +121,16 @@ function Workspace({
             <Route path="/profile" element={<Profile {...props} />} />
             <Route path="/partners" element={<Partners {...props} people={people} />} />
             {owner && <Route path="/administration" element={<Administration {...props} />} />}
+            {owner && (
+              <Route
+                path="/simulator"
+                element={
+                  <Suspense fallback={<p>Opening simulator…</p>}>
+                    <Simulator timezone={viewer.business.timezone} />
+                  </Suspense>
+                }
+              />
+            )}
             {modules.map((item) => (
               <Route key={item.path} path={item.path} element={<Pending item={item} />} />
             ))}

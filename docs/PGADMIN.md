@@ -37,6 +37,29 @@ ORDER BY role, name;
 
 - To export, open the desired table's **All Rows** grid, check any filters and row limits, and select **Download as CSV** in the results toolbar. Store exports privately outside Git. A filtered result contains only the returned rows.
 
+## Find a simulator month
+
+Keep existing Windows server definitions. Start the native database with `npm.cmd run db:start` and open the installed pgAdmin 4. For a workspace upgraded from Pass 1, apply pending migrations with the [local commands](../README.md#local-management-commands) once. Refresh the database tree. No import is needed for existing connections.
+
+1. Open **Development | READ ONLY | revty_development** to see your own saved simulations, or **Test | READ ONLY | revty_test** to see disposable cases. Check `SELECT current_database(), current_user;` in Query Tool. The login should be **revty_inspect**.
+2. Under **Schemas → public → Tables**, right-click **Simulation** and choose **View/Edit Data → All Rows**. Find the scenario name and copy its **id**. Empty results are expected until you save a month. Loading an example alone creates no row.
+3. Open **SimulationRevision** the same way. Match **simulationId** to the ID you copied. Each **number** identifies one save. Read **engineVersion**, **input** (including notes) and **results**. Archived months are still visible.
+4. Under **Schemas → inspection → Views**, open **SimulatedParticipants**, **SimulatedRevenue**, **SimulatedExpenses** and **SimulatedDistributions**. Match both **simulationId** and **number**. Input amounts are dollars, time is minutes and distribution amounts are cents. Divide participation basis points by 100 for a percentage. A blank percentage means no working time.
+5. To see the current revision in dollars, open Query Tool on the selected database and run the query below. Refresh the grid after saving a new revision. Use the owner’s simulator to make changes. Both inspection logins have read-only access to scenario data.
+
+```sql
+SELECT current_database() AS environment, s.name AS scenario, d.number,
+       d.name AS participant, d.role, d.minutes,
+       d.labor_cents / 100 AS labor_usd, d.ownership_cents / 100 AS ownership_usd,
+       d.combined_cents / 100 AS total_usd
+FROM public."Simulation" s
+JOIN inspection."SimulatedDistributions" d
+  ON d."simulationId" = s.id AND d.number = s.revision
+ORDER BY s.name, d.id;
+```
+
+A fresh test seed includes eight scenarios. [Testing instructions](TESTING.md) describe restoring them in the disposable database. Keep real credentials and private details out of simulation notes.
+
 ## Edit a development record
 
 1. Use the connection marked **EDIT BUSINESS NAME**. Confirm `revty_development` and `revty_editor` with the query above.

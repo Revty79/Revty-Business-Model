@@ -1,12 +1,12 @@
 # Open questions
 
-These questions record missing decisions. None has an implied default.
+Pass 2 uses whole minutes, exact cents and largest remainder with stable identifier ties as described in the [engine rules](FINANCIAL_ENGINE.md). The following decisions remain open.
 
-## Before implementing the corresponding simulation cases
+## Simulator review and future operational inputs
 
-1. What happens to a positive worker pool if total accepted hours are zero? Does this affect the timing of the other two allocations?
-2. How should exact fractional shares be rounded into minor units and any residual units reconciled? How are ties handled within and across the three allocations?
-3. What time precision is accepted and how is time assigned when work crosses a business-local month boundary or daylight saving time change?
+1. Should the provisional zero-time rule become permanent? The simulator allocates ownership and reserve normally and leaves the worker pool undistributed with no automatic rollover. No subsequent use of those funds is assumed.
+2. Should future versions support other currencies and minor-unit scales? The current simulator always uses USD. Should future exercises model cash flows separately? Opening cash currently provides context only.
+3. How should actual times be converted into accepted minutes and assigned when work crosses a business-local month boundary or daylight saving time change?
 4. Which recognition date applies to late revenue, refunds, reimbursements, taxes, unpaid invoices, disputed expenses and chargebacks? How do prior losses affect subsequent months, if at all?
 5. Which evidence qualifies hours as accepted, who reviews the owner’s time, and how are disputes or late approvals handled?
 

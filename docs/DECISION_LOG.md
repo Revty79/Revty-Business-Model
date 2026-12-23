@@ -1,5 +1,14 @@
 # Decision log
 
+## 2026-12-22 · Simulator 0.2.0
+
+- Engine 1.0.0 shares immutable percentages, input validation and exact arithmetic between live preview and authoritative server saves. Keep the rules version independent of the application version.
+- Use integer USD cents and whole minutes. Allocate residual cents by largest remainder with ascending stable IDs. Show labor rates independently of ownership. Display rounded ratios only after distributing cents.
+- For positive profit with no time, isolate the worker pool without carry-forward pending owner review. A loss triggers no automatic financial action.
+- For a target, find the first cent at or above break-even whose actual worker pool supports the requested average. An entered zero targets break-even. Cash is context only. USD stays explicit even when a business preference differs.
+- Keep fictional people and entries in separate immutable JSONB snapshots. Enforce owner access, check expected revisions and audit each scenario change. Expose read-only views for pgAdmin. Existing workspaces load examples on demand without a seed or backfill.
+- Preserve native Windows PostgreSQL. Both database-backed suites use only the verified test profile. No Docker or external service is required.
+
 ## 2026-12-22 · Foundation 0.1.0
 
 | Decision | Reason and consequence |

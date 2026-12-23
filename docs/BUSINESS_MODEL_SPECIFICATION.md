@@ -1,6 +1,6 @@
 # Revty Business Model · Version 1.0 financial specification
 
-This is the authoritative specification for the simulation. Application 0.1.0 documents these rules and displays the fixed split. Computation is deferred to Pass 2. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
+This is the authoritative specification for the simulation. Application 0.2.0 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
 
 ## Permanent principles
 
@@ -40,6 +40,14 @@ For a positive total of accepted hours in the applicable month, calculate each p
 A sole participating worker receives the entire worker allocation. The owner's accepted working hours carry equal value. Managers receive no additional compensation for authority. Training, meetings, administrative duties, travel and ordinary working activities carry equal time value. Departing partners retain their accepted participation for the applicable month.
 
 There is no predetermined hourly rate in the simulation, no guaranteed minimum compensation in Version 1.0 and no maximum compensation. Compensation cannot be negative. There is no personal financial liability assigned to workers and no distribution of operating losses. Zero distributable profit produces zero simulated compensation.
+
+## Pass 2 calculation decisions
+
+For simulations, the entered whole minutes stand in for accepted time. Simulated people are independent of membership. Revenue less operating expenses gives the signed operating result. Keep losses visible. Distributable profit is the greater of that result and zero. Never deduct the distributions as operating expenses, assume an owner contribution or withdraw reserve automatically. Opening cash supplies context only.
+
+Allocate cents by largest remainder both across the three shares and among workers using the exact minute weights. Break ties by ascending stable identifier. Sum ownership and labor for the owner's total. Show the hourly labor rate separately using only labor. A target rate changes only the required revenue estimate.
+
+**Provisional pending owner review.** If nobody works in a profitable month, keep the normal ownership and reserve shares and identify the entire worker share as undistributed. It stays separate, with no rollover. Dollar amounts can still reconcile while hourly rates and participation percentages are undefined. See the [formulas](FINANCIAL_ENGINE.md) for details.
 
 ## History and transparency
 

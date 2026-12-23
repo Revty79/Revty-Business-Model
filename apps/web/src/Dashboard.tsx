@@ -11,9 +11,11 @@ import {
   House,
   UserRound,
   LockKeyhole,
+  Calculator,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { roleLabel, type Person, type Viewer } from '../../../packages/shared'
+import { shares } from '../../../packages/shared/rules'
 import { Landscape } from './Landscape'
 import { Avatar } from './ui'
 
@@ -59,6 +61,7 @@ export const destinations = [
   ...modules.slice(0, 3),
   { path: '/partners', label: 'Partners', Icon: UsersRound },
   modules[3],
+  { path: '/simulator', label: 'Simulator', Icon: Calculator },
   { path: '/administration', label: 'Administration', Icon: Settings2 },
 ]
 export function Allocation() {
@@ -72,13 +75,28 @@ export function Allocation() {
         </span>
       </div>
       <div className="split-content">
-        <div className="donut" aria-hidden="true"></div>
+        <svg className="donut" aria-hidden="true" viewBox="0 0 100 100">
+          {[shares.workers, shares.reserve, shares.owner].map((value, i, all) => (
+            <circle
+              key={i}
+              cx="50"
+              cy="50"
+              r="42"
+              fill="none"
+              stroke={['#6162ea', '#2cb4a3', '#ffb65f'][i]}
+              pathLength="100"
+              transform="rotate(-90 50 50)"
+              strokeDasharray={String(value - 0.5) + ' ' + String(100 - value + 0.5)}
+              strokeDashoffset={-all.slice(0, i).reduce((sum, n) => sum + n, 0)}
+            />
+          ))}
+        </svg>
         <ul className="legend">
           {['Working partners', 'Growth & reserve', 'Ownership'].map((name, i) => (
             <li key={name}>
               <i />
               {name}
-              <b>{['70%', '20%', '10%'][i]}</b>
+              <b>{[shares.workers, shares.reserve, shares.owner][i]}%</b>
             </li>
           ))}
         </ul>
@@ -106,11 +124,20 @@ export function Dashboard({ viewer, people }: { viewer: Viewer; people: Person[]
             {date}
           </p>
           <h1>Welcome back, {viewer.name.split(' ')[0]}!</h1>
-          <Link to="/profile" className="hero-link">
-            <UserRound size={18} />
-            My profile
-            <ChevronRight size={16} />
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {viewer.role === 'OWNER' && (
+              <Link to="/simulator" className="hero-link">
+                <Calculator size={18} />
+                Simulator
+                <ChevronRight size={16} />
+              </Link>
+            )}
+            <Link to="/profile" className={viewer.role === 'OWNER' ? 'home-profile' : 'hero-link'}>
+              <UserRound size={18} />
+              My profile
+              <ChevronRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
       <section className="workspace">

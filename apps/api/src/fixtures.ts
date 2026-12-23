@@ -1,4 +1,6 @@
 import type { Role } from '../generated/client.js'
+import { examples } from '../../../packages/shared/examples.js'
+import { calculate, engineVersion } from '../../../packages/shared/finance.js'
 import { hashPassword, digest, token, type Tx, Problem } from './security.js'
 
 // All identifiers, domain fields, ordering and timeline instants are fixed.
@@ -126,5 +128,28 @@ export async function seedFoundation(tx: Tx) {
   await event(null, 'LOGIN_FAILED', 'User', roster[4].id)
   await event(roster[4].id, 'LOGIN_SUCCEEDED', 'Session', id(60))
   await event(roster[4].id, 'LOGOUT', 'Session', id(60))
+  for (const [i, input] of examples.entries()) {
+    const createdAt = instant(60 + i)
+    await tx.simulation.create({
+      data: {
+        id: id(200 + i),
+        businessId,
+        creatorId: owner,
+        name: input.name,
+        createdAt,
+        updatedAt: createdAt,
+        revisions: {
+          create: {
+            number: 1,
+            creatorId: owner,
+            input,
+            engineVersion,
+            results: calculate(input),
+            createdAt,
+          },
+        },
+      },
+    })
+  }
   return credentials
 }

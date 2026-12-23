@@ -5,6 +5,8 @@ import { localProfile, verifyIdentity, identitySQL } from '../infrastructure/loc
 import { issueKey, token, digest } from '../apps/api/src/security.js'
 import { seedFoundation } from '../apps/api/src/fixtures.js'
 import type { Person } from '../packages/shared/index.js'
+import { examples } from '../packages/shared/examples.js'
+import { calculate, engineVersion } from '../packages/shared/finance.js'
 
 let app: Awaited<ReturnType<typeof buildApp>>
 const password = token()
@@ -122,6 +124,8 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
           expect(rows.filter((x) => x.status === 'INACTIVE')).toHaveLength(1)
           expect(await tx.invitation.count()).toBe(2)
           expect(await tx.auditEvent.count()).toBe(20)
+          expect(await tx.simulation.count()).toBe(examples.length)
+          expect(await tx.simulationRevision.count()).toBe(examples.length)
           const first = await tx.user.findMany({ orderBy: { id: 'asc' } })
           expect(await seedFoundation(tx)).toEqual([])
           expect(await tx.user.findMany({ orderBy: { id: 'asc' } })).toEqual(first)
@@ -239,6 +243,138 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
       expect((await request('admin/partners/' + id, { status: 'INACTIVE' }, cookie)).statusCode).toBe(
         403,
       )
+  })
+  let scenarioId = ''
+  it('recalculates a saved scenario server-side with no account or membership changes', async () => {
+    const people = await list()
+    const input = { ...examples[0], notes: 'My historical notes', cash: '150.03', target: '42' }
+    const response = await request('simulations', { input }, ownerCookie)
+    expect(response.statusCode).toBe(200)
+    const stored = response.json()
+    scenarioId = stored.scenario.id
+    expect(stored).toMatchObject({ number: 1, input, engineVersion, results: calculate(input) })
+    expect((await request('simulations/' + scenarioId, undefined, ownerCookie)).json()).toEqual(stored)
+    expect(await list()).toEqual(people)
+    expect(await db.user.count()).toBe(people.length)
+  })
+  it('denies every simulator operation to guests, managers and partners', async () => {
+    for (const cookie of ['', managerCookie, partnerCookie]) {
+      const path = 'simulations/' + scenarioId
+      for (const result of await Promise.all([
+        request('simulations', undefined, cookie),
+        request(path, undefined, cookie),
+        request('simulations', { input: examples[1] }, cookie),
+        request('simulations', { input: examples[1], id: scenarioId, expectedRevision: 1 }, cookie),
+        request(path + '/copy', { name: 'Copy', revision: 1 }, cookie),
+        request(path + '/archive', { archive: true, expectedRevision: 1 }, cookie),
+      ]))
+        expect(result.statusCode).toBe(cookie ? 403 : 401)
+    }
+  })
+  it('rejects forged allocations, invalid precision and duplicate simulated owners', async () => {
+    for (const body of [
+      { input: examples[0], results: { pool: '1000000' } },
+      { input: { ...examples[0], ownerShare: 20 } },
+      { input: { ...examples[0], reserve: '0.001' } },
+      {
+        input: {
+          ...examples[0],
+          participants: examples[0].participants.map((p) => ({ ...p, role: 'OWNER' })),
+        },
+      },
+    ])
+      expect((await request('simulations', body, ownerCookie)).statusCode).toBe(400)
+    expect(await db.simulation.count()).toBe(1)
+  })
+  it('preserves immutable revisions on rename, rejects stale edits and reopens history', async () => {
+    const input = { ...examples[2], name: 'Renamed month' }
+    const body = { input, id: scenarioId, expectedRevision: 1 }
+    const results = await Promise.all([
+      request('simulations', body, ownerCookie),
+      request('simulations', body, ownerCookie),
+    ])
+    expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409])
+    const latest = (await request('simulations/' + scenarioId, undefined, ownerCookie)).json()
+    expect(latest).toMatchObject({
+      scenario: { name: input.name, revision: 2 },
+      number: 2,
+      input,
+      results: calculate(input),
+    })
+    const old = (
+      await request('simulations/' + scenarioId + '?revision=1', undefined, ownerCookie)
+    ).json()
+    expect(old.input.notes).toBe('My historical notes')
+    expect(old.results).toEqual(calculate(old.input))
+    expect(
+      (await request('simulations/' + scenarioId + '?revision=3', undefined, ownerCookie)).statusCode,
+    ).toBe(404)
+    await expect(
+      db.simulationRevision.updateMany({ data: { engineVersion: 'edited' } }),
+    ).rejects.toThrow()
+    await expect(db.simulationRevision.deleteMany()).rejects.toThrow()
+    await expect(db.$executeRaw`TRUNCATE "SimulationRevision"`).rejects.toThrow()
+  })
+  it('duplicates a selected revision independently and compares the two saved snapshots', async () => {
+    const copy = (
+      await request(
+        'simulations/' + scenarioId + '/copy',
+        { revision: 1, name: 'Alternative' },
+        ownerCookie,
+      )
+    ).json()
+    expect(copy.scenario.id).not.toBe(scenarioId)
+    const [a, b] = await Promise.all(
+      [scenarioId, copy.scenario.id].map(async (id) =>
+        (await request('simulations/' + id, undefined, ownerCookie)).json(),
+      ),
+    )
+    expect([a.results.profit, b.results.profit]).toEqual(['-500000', '3000000'])
+    expect(b.input.name).toBe('Alternative')
+    expect(b.number).toBe(1)
+    expect((await request('simulations', undefined, ownerCookie)).json()).toHaveLength(2)
+  })
+  it('archives and restores without losing history or editing archived inputs', async () => {
+    const path = 'simulations/' + scenarioId + '/archive'
+    expect((await request(path, { archive: true, expectedRevision: 2 }, ownerCookie)).statusCode).toBe(
+      200,
+    )
+    const archived = (await request('simulations/' + scenarioId, undefined, ownerCookie)).json()
+    expect(archived.scenario.archivedAt).toBeTruthy()
+    expect(
+      (
+        await request(
+          'simulations',
+          { input: examples[1], id: scenarioId, expectedRevision: 2 },
+          ownerCookie,
+        )
+      ).statusCode,
+    ).toBe(409)
+    expect((await request(path, { archive: false, expectedRevision: 2 }, ownerCookie)).statusCode).toBe(
+      200,
+    )
+    expect(
+      (await request('simulations/' + scenarioId, undefined, ownerCookie)).json().scenario.archivedAt,
+    ).toBeNull()
+    expect(await db.simulationRevision.count({ where: { simulationId: scenarioId } })).toBe(2)
+  })
+  it('provides read-only inspection of all four detailed views', async () => {
+    const [row] = await db.$queryRaw<Array<Record<string, number | boolean>>>`SELECT
+       (SELECT count(*)::int FROM inspection."SimulatedParticipants") AS people,
+       (SELECT count(*)::int FROM inspection."SimulatedRevenue") AS revenue,
+       (SELECT count(*)::int FROM inspection."SimulatedExpenses") AS expenses,
+       (SELECT count(*)::int FROM inspection."SimulatedDistributions") AS results,
+       has_table_privilege('revty_inspect','"SimulationRevision"','SELECT') AS readable,
+       has_table_privilege('revty_inspect','"Simulation"','UPDATE') AS writable`
+    expect(row).toEqual({
+      people: 12,
+      revenue: 3,
+      expenses: 3,
+      results: 12,
+      readable: true,
+      writable: false,
+    })
+    expect(await db.auditEvent.count({ where: { action: { startsWith: 'SIMULATION_' } } })).toBe(5)
   })
   it('immediately revokes all inactive sessions, including after reactivation', async () => {
     const path = 'admin/partners/' + partnerId

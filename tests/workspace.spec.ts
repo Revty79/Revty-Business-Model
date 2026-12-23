@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page, type BrowserContext } from '@playwright/test'
+let ownerSession: Awaited<ReturnType<BrowserContext['cookies']>>
 import { AxeBuilder } from '@axe-core/playwright'
 
 const password = randomBytes(24).toString('hex')
@@ -34,9 +35,13 @@ async function login(page: Page, user = email, pw = password) {
   await expect(page.getByRole('heading', { name: /Welcome back,/ })).toBeVisible()
 }
 async function visit(page: Page, name: string) {
-  if (page.viewportSize()!.width <= 980 && ['Administration', 'Partners', 'Reports'].includes(name))
+  if (
+    page.viewportSize()!.width <= 980 &&
+    ['Administration', 'Partners', 'Reports', 'Simulator'].includes(name)
+  ) {
     await button(page, 'More').click()
-  await link(page, name).first().click()
+    await page.getByRole('dialog').getByRole('link', { name, exact: true }).click()
+  } else await link(page, name).first().click()
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -160,6 +165,7 @@ test('saves settings and profile, reopens deep links and signs out after passwor
   await button(page, 'Change password').click()
   await expect(button(page, 'Sign in')).toBeVisible()
   await login(page, email, next)
+  ownerSession = await page.context().cookies()
 })
 test('protects administration for a manager and allows a private invitation', async ({
   page,
@@ -167,6 +173,9 @@ test('protects administration for a manager and allows a private invitation', as
 }) => {
   await login(page, 'manager@example.test')
   await expect(link(page, 'Administration')).toHaveCount(0)
+  await expect(link(page, 'Simulator')).toHaveCount(0)
+  await page.goto('/simulator')
+  await expect(page.getByRole('heading', { name: /Welcome back, Noah/ })).toBeVisible()
   await page.goto('/administration')
   await expect(page.getByRole('heading', { name: /Welcome back, Noah/ })).toBeVisible()
   await visit(page, 'Partners')
@@ -192,5 +201,175 @@ test('protects administration for a manager and allows a private invitation', as
   await visit(guest, 'Partners')
   await expect(button(guest, 'Create invitation')).toHaveCount(0)
   await expect(button(guest, 'Deactivate')).toHaveCount(0)
+  await expect(link(guest, 'Simulator')).toHaveCount(0)
   await guest.close()
 })
+
+async function simulator(page: Page, width = 1440) {
+  await page.setViewportSize({ width, height: width < 600 ? 844 : 980 })
+  // Reuse the valid post-password-change session in memory within this serial journey.
+  await page.context().addCookies(ownerSession)
+  await page.goto('/')
+  await visit(page, 'Simulator')
+  await expect(page.getByRole('heading', { name: 'Simulator', exact: true })).toBeVisible()
+}
+const choose = (page: Page, i: number) => field(page, 'Load example').selectOption(String(i))
+const saved = (page: Page) => page.getByRole('button', { name: /^Saved \(/ })
+const summary = (page: Page) => page.getByRole('region', { name: 'Live summary' })
+
+test('edits hypothetical entries, validates inputs, tracks ownership and explains results', async ({
+  page,
+}) => {
+  await simulator(page)
+  await choose(page, 0)
+  await expect(summary(page)).toContainText('$30,000.00')
+  await expect(summary(page)).toContainText('$42.00')
+  await shot(page, 'simulator-inputs')
+  await accessible(page)
+  await button(page, 'Add revenue').click()
+  await field(page, 'Revenue 2 description').fill('Extra sales')
+  await field(page, 'Revenue 2 amount').fill('-0.99')
+  await expect(button(page, 'Save')).toBeDisabled()
+  await expect(summary(page)).toContainText('Check inputs')
+  await field(page, 'Revenue 2 amount').fill('10.01')
+  await expect(summary(page)).toContainText('$30,010.01')
+  await button(page, 'Remove revenue 2').click()
+  await button(page, 'Add expense').click()
+  await field(page, 'Expense 2 category').selectOption('Fuel')
+  await field(page, 'Expense 2 description').fill('Delivery')
+  await field(page, 'Expense 2 amount').fill('5000')
+  await expect(page.getByText('20.00% of expenses', { exact: true })).toBeVisible()
+  await button(page, 'Remove expense 2').click()
+  await button(page, 'Add partner').click()
+  await field(page, 'Person 5 name').fill('Jules')
+  await field(page, 'Person 5 role').selectOption('OWNER')
+  await expect(field(page, 'Person 1 role')).toHaveValue('PARTNER')
+  await button(page, 'Duplicate person 5').click()
+  await expect(field(page, 'Person 6 role')).toHaveValue('PARTNER')
+  await button(page, 'Remove person 6').click()
+  await field(page, 'Person 1 role').selectOption('OWNER')
+  await button(page, 'Remove person 5').click()
+  await page.getByText('Set equal time for everyone').click()
+  await field(page, 'Hours each').fill('125')
+  await button(page, 'Apply to all').click()
+  await expect(field(page, 'Person 1 hours')).toHaveValue('125')
+  await field(page, 'Person 2 minutes').fill('60')
+  await expect(button(page, 'Save')).toBeDisabled()
+  await field(page, 'Person 2 minutes').fill('0')
+  await field(page, 'Desired labor earnings / hour').fill('42')
+  await expect(page.locator('.target-answer')).toContainText('$50,000.00')
+  await button(page, 'Results').click()
+  await expect(page.locator('.pay-list')).toContainText('$8,250.00')
+  await page.getByText('How this was calculated').click()
+  await expect(page.getByText('Reconciled to the cent')).toBeVisible()
+  await expect(page.locator('.equation').first()).toContainText('7500 ÷ 30000')
+  await check(page)
+  await accessible(page)
+  page.once('dialog', (d) => d.dismiss())
+  await visit(page, 'Home')
+  await expect(button(page, 'Inputs')).toBeVisible()
+  page.once('dialog', (d) => d.accept())
+  await choose(page, 0)
+  await button(page, 'Results').click()
+  await expect(page.locator('.pay-list')).toContainText('$9,720.00')
+  await shot(page, 'simulator-results')
+  await page.screenshot({ path: '.local/screenshots/simulator-report.png', fullPage: true })
+})
+
+test('saves and reopens a month, renames, reads history, forks, duplicates and compares stored results', async ({
+  page,
+}) => {
+  await simulator(page)
+  await choose(page, 0)
+  await field(page, 'Simulation name').fill('Workshop')
+  await page.getByText('Business details & balances').click()
+  await field(page, 'Opening reserve').fill('350')
+  await field(page, 'Operating cash').fill('5000')
+  await field(page, 'Notes').fill('Fictional run')
+  await button(page, 'Save').click()
+  await expect(page.getByRole('status')).toContainText('Revision 1')
+  await page.reload()
+  await saved(page).click()
+  await button(page, 'Open').click()
+  await expect(field(page, 'Simulation name')).toHaveValue('Workshop')
+  await page.getByText('Business details & balances').click()
+  await expect(page.getByRole('textbox', { name: 'Notes', exact: true })).toHaveValue('Fictional run')
+  await expect(page.locator('.sim-stats')).toContainText('$6,350.00')
+  await field(page, 'Simulation name').fill('Workshop · revised')
+  await field(page, 'Revenue 1 amount').fill('49000')
+  await button(page, 'Save').click()
+  await expect(page.getByRole('status')).toContainText('Revision 2')
+  await field(page, 'Revision').selectOption('1')
+  await expect(field(page, 'Simulation name')).toHaveValue('Workshop')
+  await expect(field(page, 'Simulation name')).toBeDisabled()
+  page.once('dialog', (dialog) => dialog.accept('Alternate'))
+  await button(page, 'Save as new').click()
+  await expect(page.getByRole('status')).toContainText('Alternate')
+  await button(page, 'Compare').click()
+  const table = page.getByRole('table')
+  await expect(table).toContainText('Workshop · revised')
+  await expect(table).toContainText('Alternate')
+  await expect(table).toContainText('$50,000.00')
+  await expect(table).toContainText('$49,000.00')
+  await accessible(page)
+  await saved(page).click()
+  const alt = page.getByRole('article').filter({ hasText: 'Alternate' })
+  page.once('dialog', (dialog) => dialog.accept())
+  await alt.getByRole('button', { name: 'Archive' }).click()
+  await expect(page.getByRole('status')).toContainText('archived')
+  await button(page, 'Show archived').click()
+  await button(page, 'Restore').click()
+  await expect(page.getByRole('status')).toContainText('restored')
+  await button(page, 'Show active').click()
+  await alt.getByRole('button', { name: 'Duplicate' }).click()
+  await expect(field(page, 'Simulation name')).toHaveValue('Alternate (copy)')
+  await button(page, 'New').click()
+  await expect(field(page, 'Simulation name')).toHaveValue('Untitled scenario')
+})
+
+for (const width of [360, 390, 430, 768, 1024, 1440]) {
+  test(
+    'displays loss, zero time, individual results and comparison at ' + width + 'px',
+    async ({ page }) => {
+      await simulator(page, width)
+      await choose(page, 2)
+      await expect(page.locator('.sim-warning')).toContainText('$5,000.00')
+      await expect(summary(page)).toContainText('−$5,000.00')
+      await check(page)
+      await choose(page, 5)
+      await expect(page.locator('.sim-warning')).toContainText('$7,000.00')
+      await expect(summary(page)).toContainText('N/A')
+      await check(page)
+      if (width === 390) await shot(page, 'simulator-zero-time')
+      await choose(page, 0)
+      await check(page)
+      if (width === 390) {
+        await shot(page, 'simulator-mobile')
+        await field(page, 'Person 2 hours').fill('121')
+        await expect(page.locator('.sim-glance')).toContainText('$41.92')
+        await shot(page, 'simulator-edit')
+        await field(page, 'Person 2 hours').fill('120')
+      }
+      if (width === 390) await page.locator('.sim-glance button').click()
+      else await button(page, 'Results').click()
+      await expect(page.locator('.pay-list')).toContainText('$6,720.00')
+      await check(page)
+      if (width === 390) {
+        await button(page, 'Switch to dark mode').click()
+        await shot(page, 'simulator-dark')
+        await accessible(page)
+        await button(page, 'Switch to light mode').click()
+      }
+      await button(page, 'Compare').click()
+      await page.getByRole('combobox', { name: 'Scenario A' }).selectOption('A')
+      await page.getByRole('combobox', { name: 'Scenario B' }).selectOption('B')
+      await expect(page.getByRole('table')).toContainText('$42.00')
+      await expect(page.getByRole('table')).toContainText('$21.00')
+      await check(page)
+      if (width === 390 || width === 1440) await shot(page, 'simulator-compare-' + width)
+      await saved(page).click()
+      await expect(page.getByRole('article')).toHaveCount(3)
+      await check(page)
+    },
+  )
+}

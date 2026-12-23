@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 · 2026-12-22 · Pass 2
+
+- Added versioned exact-cent simulation, whole-minute participation, deterministic rounding, reconciliation, health metrics and optional earnings targets.
+- Added the owner-only simulator, eight fictional scenarios, four charts, individual breakdowns, explanation and side-by-side comparison.
+- Added scenario headers, immutable revisions, server-side calculation, audit events, read-only inspection views and isolated fixtures.
+- Added calculation, randomized, PostgreSQL and browser checks. Preserved the native Windows setup. See the [Pass 2 report](PASS_2_REPORT.md).
+
 ## 0.1.0 · 2026-12-22 · Pass 1
 
 - Added the independent npm workspace, Fastify API, React application, PostgreSQL schema, versioned migration and local Docker Compose configuration.

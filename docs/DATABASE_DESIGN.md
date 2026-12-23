@@ -12,6 +12,12 @@ PostgreSQL is authoritative. [Prisma schema](../apps/api/prisma/schema.prisma) a
 | SetupGrant | Singleton ID 1, unique digest and expiry. Empty after successful owner setup. |
 | Invitation | UUID, business, inviter, unique normalized email, digest, creation, expiration and acceptance instants. Reissuing rotates the pending code in place. Audit events preserve issue and acceptance history. |
 | AuditEvent | UUID, optional business and actor, action, target type and UUID when known, selected JSON changes and occurrence instant. Actor can be absent on failed login. Indexes support business/time and actor lookup. Database trigger rejects updates, deletes and truncation. |
+| Simulation | Scenario UUID, business and creating user, current name, positive latest revision, creation and update instants, optional archive instant. Indexed by business, archive and update time, and by author. |
+| SimulationRevision | Composite key of scenario UUID and positive revision number. Author, creation instant, engine version, input and result JSONB objects. Separate author/time index. An append-only trigger rejects update, delete and truncate. |
+
+The [Pass 2 migration](../apps/api/prisma/migrations/20261222010000_simulations/migration.sql) adds these two tables in a transaction. Archived scenarios retain all revisions. Restrictive foreign keys keep the scenario and creators available. The server advances the current revision only when the expected revision matches and the scenario is active. A failure rolls back the header, snapshot and audit together.
+
+The snapshot keeps fictional people with stable IDs and integer minutes, decimal input strings, expense categories, descriptions, month, opening balances, optional target and notes. The results retain exact cent strings, percentage basis points, actual shares in cents, rates and engine version. A check ties the stored version to the results. Simulated people have no user relationship. Four read-only [inspection views](PGADMIN.md) expand the arrays for each revision. No backfill, operational balances or payments are involved.
 
 Use UTC instants in PostgreSQL `timestamptz(3)` and ISO 8601 over the API. Convert to the business zone for local dates. Future period records should preserve their zone, calendar bounds, currency and exact inputs. Current settings changes must never reinterpret a closed period. Restrictive foreign keys avoid cascading history loss.
 
@@ -23,7 +29,7 @@ Use UTC instants in PostgreSQL `timestamptz(3)` and ISO 8601 over the API. Conve
 | revty_test | revty_tester | Disposable data for automation and test inspection. |
 | revty_production | None configured | Name reserved for later. No live connection or automatic setup. |
 
-The generated bootstrap login owns the local databases and marks each with an installation identifier. The checked CLI provisions local roles, revokes public database access, deploys the versioned application migration and installs the local-only inspection views and grants. The development editor trigger is also part of this local provisioning. The application schema has eight tables plus Prisma's migration ledger. The separate inspection schema has no credential-bearing tables.
+The generated bootstrap login owns the local databases and marks each with an installation identifier. The checked CLI provisions local roles, revokes public database access, deploys versioned application migrations and installs the local-only inspection views and grants. The development editor trigger is also part of this local provisioning. The application schema has ten tables plus Prisma's migration ledger. The separate inspection schema has no credential-bearing tables.
 
 Resets operate only on the verified target's public and inspection schemas. They remove **all** records in those schemas including audit data, rebuild the schema and restore grants. These are operator-only local development tools. Never reset valued or historical data. An explicit development phrase is required. Tests use a different login, cannot connect to development and do not run the development reset.
 
