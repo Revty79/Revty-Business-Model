@@ -1148,3 +1148,28 @@ dialog::backdrop {
     margin-left: 0;
   }
 }
+@media (max-width: 480px) {
+  .topbar .top-actions {
+    gap: 1px;
+  }
+  .topbar .simulation {
+    white-space: normal;
+    width: 76px;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.69rem;
+  }
+  .topbar .simulation svg {
+    display: none;
+  }
+  .topbar .icon-button {
+    width: 39px;
+  }
+  .topbar .mobile-brand .brand {
+    font-size: 1.06rem;
+    gap: 6px;
+  }
+  .topbar .mobile-brand .brand span {
+    font-size: 0.55rem;
+  }
+}

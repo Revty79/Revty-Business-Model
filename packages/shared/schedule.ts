@@ -289,7 +289,7 @@ export function eligibility(s: Shift, user: string, others: Shift[], policy: Pol
   if (s.priority && s.priority !== user && now < s.start) return ['First offer pending']
   return restrictions(s, others, policy, now)
 }
-export function attendance(a: Assignment, entries: Entry[], now: number) {
+export function attendance(a: Assignment, entries: Entry[], now: number, late = standard.late) {
   const rows = entries.filter(
     (r) => r.link?.assignmentId === a.id && !['Rejected', 'Voided'].includes(r.state),
   )
@@ -308,19 +308,27 @@ export function attendance(a: Assignment, entries: Entry[], now: number) {
   const inside = rows
     .filter((r) => r.state === 'Accepted')
     .reduce((n, r) => n + duration(r, now, { from: a.start, until: a.end }).net, 0)
-  const status =
-    a.resolution ||
-    (a.state !== 'Claimed'
-      ? a.state
-      : now < a.start && !rows.length
-        ? 'Claimed'
-        : now < a.end
-          ? 'In progress'
-          : pending || !inside
-            ? 'Needs review'
-            : inside < a.end - a.start
-              ? 'Partially completed'
-              : 'Completed')
+  const live = rows.find((r) => r.end === null)
+  // A scheduled window alone is never evidence that somebody started working.
+  function individualStatus() {
+    if (a.state !== 'Claimed') return a.state
+    if (a.resolution) return a.resolution
+    if (live) {
+      if (live.flag === 'Reconcile' || live.link?.marker) return 'Needs review'
+      return live.pauses.at(-1)?.end === null ? 'Paused' : 'Working'
+    }
+    if (pending) return 'Needs review'
+    if (rows.length)
+      return inside >= a.end - a.start
+        ? 'Completed'
+        : inside > 0
+          ? 'Partially completed'
+          : 'Needs review'
+    if (now < a.start) return 'Scheduled'
+    if (now >= a.end) return 'Needs review'
+    return now > a.start + late * 60000 ? 'Late — awaiting clock-in' : 'Awaiting clock-in'
+  }
+  const status = individualStatus()
   return {
     status,
     pending,

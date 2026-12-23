@@ -9,6 +9,7 @@ Revty Business Model is an independent, mobile-first proof of concept for testin
 | 3 | Partner management and invitations | Version 0.3.0. Profiles, directory, scoped membership history, recommendations, private links, onboarding and departure. Includes calendar-hour simulator warnings. |
 | 4 | Clock in/out and timekeeping | Version 0.4.0. Home clock, pauses, activities, accepted and projected time, independent reviews, disputes, team transparency and notifications. |
 | 5 | Shift creation, scheduling and claiming | Version 0.5.0. Voluntary shifts, templates, recurrence, claims, exchanges, additional opportunities, coverage, attendance and time review. |
+| 5A | Team messaging and attendance refinement | Version 0.5.1. Personal attendance, scoped discussions, announcements, reporting, delivery and inspection. See the [completion report](PASS_5A_REPORT.md) and [guide](TEAM_MESSAGING.md). |
 | 6 | Shift tasks and accountability | Track duties without authority premiums or automatic discipline. |
 | 7 | Revenue, expense and reserve management | Record simulated activity and supporting detail. |
 | 8 | Live estimated earnings and financial transparency | Explain estimates and protect private information across roles. |
@@ -19,7 +20,7 @@ Revty Business Model is an independent, mobile-first proof of concept for testin
 | 13 | Security, backup and regression verification | Test recovery in isolation, access controls and locked history. |
 | 14 | Home server deployment and controlled testing | Separate authorization required before any Ubuntu, Docker or Caddy changes. |
 
-Passes 1–5 are implemented. See [Pass 5](PASS_5_REPORT.md) and the [scheduling guide](SCHEDULING.md). See [Pass 4](PASS_4_REPORT.md), [timekeeping](TIMEKEEPING.md), [review rules](TIME_REVIEW_AND_CORRECTIONS.md) and [participation](PARTICIPATION_CALCULATIONS.md). See [Pass 3](PASS_3_REPORT.md) and the [partner guide](PARTNER_MANAGEMENT.md). See the [Pass 2 report](PASS_2_REPORT.md) and [owner guide](SIMULATOR_GUIDE.md). Pass 5A and the remaining passes through 14 are plans and each requires separate authorization. No public release, financial transfers, payroll, subscriptions or bank integrations are authorized by this plan. Review [open questions](OPEN_QUESTIONS.md), [decisions](DECISION_LOG.md) and [verification](TESTING.md) before starting another pass.
+Passes 1–5 and 5A are implemented. The additional planning table below preserves the original proposals. See [Pass 5](PASS_5_REPORT.md) and the [scheduling guide](SCHEDULING.md). See [Pass 4](PASS_4_REPORT.md), [timekeeping](TIMEKEEPING.md), [review rules](TIME_REVIEW_AND_CORRECTIONS.md) and [participation](PARTICIPATION_CALCULATIONS.md). See [Pass 3](PASS_3_REPORT.md) and the [partner guide](PARTNER_MANAGEMENT.md). See the [Pass 2 report](PASS_2_REPORT.md) and [owner guide](SIMULATOR_GUIDE.md). Pass 6 and the remaining milestones through 14 are plans and each requires separate authorization. No public release, financial transfers, payroll, subscriptions or bank integrations are authorized by this plan. Review [open questions](OPEN_QUESTIONS.md), [decisions](DECISION_LOG.md) and [verification](TESTING.md) before starting another pass.
 
 ## Additional features approved for planning · 2026-12-22
 

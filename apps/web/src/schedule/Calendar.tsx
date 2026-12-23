@@ -278,13 +278,13 @@ export function Browse() {
   )
 }
 export function Personal() {
-  const { me, zone, now, own, shifts, mine, exchanges, proposals } = useSchedule()
+  const { me, zone, now, own, shifts, policy, mine, exchanges, proposals } = useSchedule()
   const { month, week, day } = periods(now, zone)
   const t = totals(mine, month, now)
   const history = shifts.flatMap((s) => s.assignments.filter((a) => a.userId === me.id))
   const completed = history
     .filter((a) => a.end <= now && a.state === 'Claimed')
-    .map((a) => attendance(a, mine, now).status)
+    .map((a) => attendance(a, mine, now, policy.late).status)
   const next = own.find((s) => s.start > now),
     current = own.find((s) => s.start <= now && s.end > now)
   const pending = exchanges.filter(

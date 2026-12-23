@@ -31,3 +31,9 @@ Choose whether to receive new publications, team offers and advance reminders. D
 ## Try the fictional team
 
 Follow the [Windows demo steps and account map](TIMEKEEPING.md#try-summit-studio-on-windows). The demo replaces only disposable test records. **Iris** or **Zara** can clock into the current welcome desk. **Maya** has a client workshop commitment and an exchange offer. **Avery** has offered an overlapping shift to Maya. As management, inspect the conflict in Shift Exchanges. Resolve it by arranging a voluntary release of the overlapping commitment before retrying the decision, or reject the exchange. **June** can respond to a direct offer. **Kai** has an overdue timer. See [management](SHIFT_MANAGEMENT.md) and [Pass 5 verification](PASS_5_REPORT.md).
+
+## Messages and actual attendance
+
+Choose **Discuss this shift** on My Schedule, an authorized team card or the shift detail. Current claimants and management can read earlier coordination for that occurrence. Released or exchanged partners lose assignment access. Check the date on recurring opportunities. Use **@** to request help or label a handover. Coverage requests in [Messages](TEAM_MESSAGING.md) leave your assignment in place. Use the existing release and exchange actions for a formal change.
+
+A shift marked **In progress** can have partners **Awaiting clock-in**. Check the individual label beside your name or expand attendance. See [how status is determined](SHIFT_TIMEKEEPING_INTEGRATION.md#individual-attendance).

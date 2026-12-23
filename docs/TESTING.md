@@ -1,4 +1,4 @@
-# Testing Revty 0.5.0
+# Testing Revty 0.5.1
 
 ## Run automated checks
 
@@ -73,7 +73,7 @@ Run destructive checks only on a disposable local copy with a fresh `.env`, its 
 - On a failed guard, check generated credentials and the exact 127.0.0.1 URLs, including ports and database names. Review inherited NODE_ENV and DATABASE_URL. Do not loosen the guard.
 - Close pgAdmin transactions and other test runners before resets. If the browser server cannot bind, choose a free TEST_PORT and rerun.
 - If a clean seed is refused, check for an existing business or outstanding setup grant. Use a fresh isolated test copy when data must be preserved.
-- See [Pass 5](PASS_5_REPORT.md), [Pass 4](PASS_4_REPORT.md), [Pass 3](PASS_3_REPORT.md), [Pass 2](PASS_2_REPORT.md) and [Pass 1](PASS_1_REPORT.md) for executed results, earlier failed checks and remaining verification.
+- See [Pass 5A](PASS_5A_REPORT.md), [Pass 5](PASS_5_REPORT.md), [Pass 4](PASS_4_REPORT.md), [Pass 3](PASS_3_REPORT.md), [Pass 2](PASS_2_REPORT.md) and [Pass 1](PASS_1_REPORT.md) for executed results, earlier failed checks and remaining verification.
 
 ## Pass 5 acceptance
 
@@ -82,3 +82,11 @@ Run destructive checks only on a disposable local copy with a fresh `.env`, its 
 3. [Scheduling integration](../tests/schedule-api.ts) runs after the established time cases. It exercises actual role boundaries, publication, competing claims, swaps, rollback, private fields, review, expiry, attendance, notices and direct SQL constraints. Controlled timestamp adjustments occur only in disposable tests.
 4. [Browser tests](../tests/workspace.spec.ts) use the existing role and clock journeys plus recurrence, claim confirmation, release, calendars and first offers. The clock setup uses the business zone selected during profile tests. Exercise 360, 390, 430, 768, 1024 and 1440 pixels. Check the current browser report before claiming coverage.
 5. For [the demo](SCHEDULING.md), verify current assignments, four or more weeks each side of the reference date, released and cancelled history, unresolved attendance, a missed decision and an overlapping exchange. The [test schedule stage](../apps/api/src/schedule/fixtures.ts) follows the time fixture. Run it only via the guarded commands. See [inspection](PGADMIN.md#inspect-scheduling) and [the delivery report](PASS_5_REPORT.md).
+
+## Pass 5A acceptance
+
+1. Stop the demo. Build, type check and run the full guarded suite above. Use `npm.cmd run test:engine` for the standalone financial checks. Require exit code zero for each command. Verify the [populated upgrade](../tests/upgrade.test.ts) and inspect the [delivery results](PASS_5A_REPORT.md).
+2. [Attendance regression](../tests/attendance.test.ts) exercises scheduled boundaries including the exact late tolerance, early start, pause, return, continued work, multiple intervals, review, closed assignment states, overnight finish and preservation of accepted minutes.
+3. [Message API cases](../tests/messages-api.ts) run after the membership, time and schedule journeys in the same disposable business. Check status, authority, admission, read cursors, reactions, revisions, moderation, notifications, concurrent requests, occurrence changes, expiration and protected evidence. Use the transaction-local UTC helper for direct timestamp fixtures. Wrong server time zone handling can make an expired record look valid.
+4. [Browser journeys](../tests/workspace.spec.ts) exercise General, drafts, replies, escaping, links and overflow at 360, 390, 430, 768, 1024 and 1440 pixels. Separate browser contexts cover delivery after a lost response, explicit retry, reconnect, read state, membership removal, renewed acknowledgment and scroll position. Inspect only shared fictional screenshots. Never attach private reports, test output containing messages or credentials.
+5. Recreate [Summit Studio](TEAM_MESSAGING.md#try-summit-studio-on-windows) only in the disposable test database. Use distinct browser profiles. Check the two private threads are absent for unrelated accounts, new group members cannot find older posts, and released participants cannot open the shift from a saved link. Check inspection metadata and permissions using the [pgAdmin steps](PGADMIN.md#inspect-messaging). End the demo before testing a repeat seed. The development workspace must never be reset for these tests.

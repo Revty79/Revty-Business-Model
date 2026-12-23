@@ -142,6 +142,23 @@ CREATE OR REPLACE VIEW inspection."MonthlyParticipation" AS
  ), minutes AS (
  SELECT *,round(seconds/60) AS "acceptedMinutes" FROM shares)
  SELECT *,100*"acceptedMinutes"/nullif(sum("acceptedMinutes") OVER (PARTITION BY month),0) AS "confirmedPercent" FROM minutes;
+CREATE OR REPLACE VIEW inspection."ConversationCounts" AS
+ SELECT kind,count(*) AS conversations FROM "ChatRoom" GROUP BY kind;
+CREATE OR REPLACE VIEW inspection."ConversationMetadata" AS
+ SELECT r.id,r.kind,r."shiftId",r."createdAt",count(m.id) AS messages,min(m."createdAt") AS first_post,max(m."createdAt") AS latest_post,
+ count(*) FILTER(WHERE m."removedAt" IS NOT NULL) AS removed
+ FROM "ChatRoom" r LEFT JOIN "ChatMessage" m ON m."roomId"=r.id GROUP BY r.id;
+CREATE OR REPLACE VIEW inspection."ConversationMembership" AS
+ SELECT m."roomId",r.kind,m."userId",m.admin,m."leftAt" IS NULL AS active FROM "ChatMember" m JOIN "ChatRoom" r ON r.id=m."roomId";
+CREATE OR REPLACE VIEW inspection."AnnouncementCounts" AS
+ SELECT m.id,m."roomId",m.version,n.priority,n."requiresAck",n."expiresAt",count(a."userId") AS acknowledgments
+ FROM "ChatAnnouncement" n JOIN "ChatMessage" m ON m.id=n."messageId" LEFT JOIN "ChatReceipt" a ON a."messageId"=m.id AND a.version=m.version
+ GROUP BY m.id,n.id;
+CREATE OR REPLACE VIEW inspection."ModerationCounts" AS SELECT status,count(*) AS reports FROM "ChatReport" GROUP BY status;
+CREATE OR REPLACE VIEW inspection."MessageNotifications" AS
+ SELECT read,count(*) AS notifications,max(at) AS latest FROM "TimeNotice"
+ WHERE event LIKE 'chat/%' OR event LIKE 'moderation/%' GROUP BY read;
+GRANT SELECT ON inspection."ConversationCounts",inspection."ConversationMetadata",inspection."ConversationMembership",inspection."AnnouncementCounts",inspection."ModerationCounts",inspection."MessageNotifications" TO ${viewers};
 CREATE OR REPLACE VIEW inspection."ShiftSchedule" AS
  SELECT s.id,s.title,s.start,s."end",s.state,u.name AS creator,s.details->>'location' AS location,
  s.details->>'mode' AS mode,s.details->'labels' AS categories,s.minimum,s.capacity,s.opens,s.deadline,s."seriesId",s.ordinal,s."publishedAt",

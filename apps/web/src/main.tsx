@@ -1,3 +1,4 @@
+import { MessageProvider, MessageLink } from './messages/state'
 import { Schedule } from './schedule/Schedule'
 import { TimeProvider, TimeGate, BellLink } from './time/state'
 import { Time } from './time/Time'
@@ -25,6 +26,7 @@ import { Partners } from './partners/Partners'
 import { PartnerProfile } from './partners/Profile'
 import { Avatar, Brand, Simulation, Theme } from './ui'
 
+const Messages = lazy(() => import('./messages/Messages'))
 const Simulator = lazy(() => import('./simulator/Simulator'))
 
 function Workspace({
@@ -46,7 +48,7 @@ function Workspace({
     <NavLink
       key={path}
       to={path}
-      end={!['/partners', '/time'].includes(path)}
+      end={!['/partners', '/time', '/messages', '/schedule'].includes(path)}
       className="nav-item"
       onClick={() => menu.current?.close()}
     >
@@ -119,6 +121,7 @@ function Workspace({
           </div>
           <div className="top-actions">
             <Simulation />
+            <MessageLink />
             <BellLink />
             <Theme />
           </div>
@@ -130,6 +133,14 @@ function Workspace({
             </p>
           )}
           <Routes>
+            <Route
+              path="/messages/:room?/:id?"
+              element={
+                <Suspense fallback={<p>Opening Messages…</p>}>
+                  <Messages />
+                </Suspense>
+              }
+            />
             <Route
               path="/join"
               element={
@@ -295,7 +306,10 @@ function App() {
       )}
       {state.user ? (
         <TimeProvider key={state.user.id + state.user.role} user={state.user.id}>
-          <Workspace viewer={state.user} people={people} refresh={refresh} />
+          <MessageProvider user={state.user.id}>
+            {' '}
+            <Workspace viewer={state.user} people={people} refresh={refresh} />
+          </MessageProvider>
         </TimeProvider>
       ) : (
         <Access initialized={state.initialized} refresh={refresh} />

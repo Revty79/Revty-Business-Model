@@ -28,18 +28,19 @@ model SetupGrant {
 }
 
 model Business {
-  schedulePolicy  SchedulePolicy?
-  timePolicy      TimePolicy?
-  id              String            @id @default(uuid()) @db.Uuid
-  singleton       Boolean           @unique @default(true)
-  name            String
-  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
-  settings        BusinessSettings?
-  recommendations Recommendation[]
-  members         Membership[]
-  invitations     Invitation[]
-  events          AuditEvent[]
-  simulations     Simulation[]
+  businessChatRoom ChatRoom[]        @relation("ChatRoombusiness")
+  schedulePolicy   SchedulePolicy?
+  timePolicy       TimePolicy?
+  id               String            @id @default(uuid()) @db.Uuid
+  singleton        Boolean           @unique @default(true)
+  name             String
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  settings         BusinessSettings?
+  recommendations  Recommendation[]
+  members          Membership[]
+  invitations      Invitation[]
+  events           AuditEvent[]
+  simulations      Simulation[]
 }
 
 model BusinessSettings {
@@ -77,26 +78,40 @@ model User {
 }
 
 model Membership {
-  shifts          Shift[]              @relation("creator")
-  priority        Shift[]              @relation("priority")
-  assignments     ShiftAssignment[]
-  proposals       ShiftProposal[]
-  exchanges       ShiftExchange[]
-  templates       ShiftTemplate[]
-  availability    PartnerAvailability?
-  scheduleHistory ScheduleEvent[]
-  work            WorkSession[]
-  reviewer        TimeReviewer?
-  id              String               @id @default(uuid()) @db.Uuid
-  businessId      String               @db.Uuid
-  userId          String               @unique @db.Uuid
-  business        Business             @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  user            User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
-  role            Role                 @default(PARTNER)
-  title           String               @default("")
-  departedAt      DateTime?            @db.Timestamptz(3)
-  onboardedAt     DateTime?            @db.Timestamptz(3)
-  joinedAt        DateTime             @default(now()) @db.Timestamptz(3)
+  creatorChatRoom      ChatRoom[]           @relation("ChatRoomcreator")
+  userChatMember       ChatMember[]         @relation("ChatMemberuser")
+  userChatMemberEvent  ChatMemberEvent[]    @relation("ChatMemberEventuser")
+  actorChatMemberEvent ChatMemberEvent[]    @relation("ChatMemberEventactor")
+  authorChatMessage    ChatMessage[]        @relation("ChatMessageauthor")
+  actorChatRevision    ChatRevision[]       @relation("ChatRevisionactor")
+  userChatReaction     ChatReaction[]       @relation("ChatReactionuser")
+  userChatMention      ChatMention[]        @relation("ChatMentionuser")
+  userChatState        ChatState[]          @relation("ChatStateuser")
+  userChatReceipt      ChatReceipt[]        @relation("ChatReceiptuser")
+  reporterChatReport   ChatReport[]         @relation("ChatReportreporter")
+  actorChatDecision    ChatDecision[]       @relation("ChatDecisionactor")
+  userChatCommand      ChatCommand[]        @relation("ChatCommanduser")
+  chatSetting          ChatSetting?
+  shifts               Shift[]              @relation("creator")
+  priority             Shift[]              @relation("priority")
+  assignments          ShiftAssignment[]
+  proposals            ShiftProposal[]
+  exchanges            ShiftExchange[]
+  templates            ShiftTemplate[]
+  availability         PartnerAvailability?
+  scheduleHistory      ScheduleEvent[]
+  work                 WorkSession[]
+  reviewer             TimeReviewer?
+  id                   String               @id @default(uuid()) @db.Uuid
+  businessId           String               @db.Uuid
+  userId               String               @unique @db.Uuid
+  business             Business             @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  user                 User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role                 Role                 @default(PARTNER)
+  title                String               @default("")
+  departedAt           DateTime?            @db.Timestamptz(3)
+  onboardedAt          DateTime?            @db.Timestamptz(3)
+  joinedAt             DateTime             @default(now()) @db.Timestamptz(3)
 
   @@index([businessId, role])
 }
@@ -407,28 +422,29 @@ model TimeCommand {
 
 // Each shift is a concrete occurrence. Its ordinal never changes when edited.
 model Shift {
-  id          String            @id @default(uuid()) @db.Uuid
-  creatorId   String            @db.Uuid
-  creator     Membership        @relation("creator", fields: [creatorId], references: [id], onDelete: Restrict)
-  priorityId  String?           @db.Uuid
-  priority    Membership?       @relation("priority", fields: [priorityId], references: [id], onDelete: Restrict)
-  seriesId    String?           @db.Uuid
-  series      ShiftSeries?      @relation(fields: [seriesId], references: [id], onDelete: Restrict)
-  ordinal     Int?
-  version     Int               @default(1)
-  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
-  publishedAt DateTime?         @db.Timestamptz(3)
-  state       String
-  title       String
-  details     Json
-  start       DateTime          @db.Timestamptz(3)
-  end         DateTime          @db.Timestamptz(3)
-  opens       DateTime?         @db.Timestamptz(3)
-  deadline    DateTime?         @db.Timestamptz(3)
-  minimum     Int
-  capacity    Int
-  assignments ShiftAssignment[]
-  proposal    ShiftProposal?
+  shiftChatRoom ChatRoom[]        @relation("ChatRoomshift")
+  id            String            @id @default(uuid()) @db.Uuid
+  creatorId     String            @db.Uuid
+  creator       Membership        @relation("creator", fields: [creatorId], references: [id], onDelete: Restrict)
+  priorityId    String?           @db.Uuid
+  priority      Membership?       @relation("priority", fields: [priorityId], references: [id], onDelete: Restrict)
+  seriesId      String?           @db.Uuid
+  series        ShiftSeries?      @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+  ordinal       Int?
+  version       Int               @default(1)
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+  publishedAt   DateTime?         @db.Timestamptz(3)
+  state         String
+  title         String
+  details       Json
+  start         DateTime          @db.Timestamptz(3)
+  end           DateTime          @db.Timestamptz(3)
+  opens         DateTime?         @db.Timestamptz(3)
+  deadline      DateTime?         @db.Timestamptz(3)
+  minimum       Int
+  capacity      Int
+  assignments   ShiftAssignment[]
+  proposal      ShiftProposal?
 
   @@unique([seriesId, ordinal])
   @@index([state, start])
@@ -542,4 +558,200 @@ model ScheduleEvent {
   snapshot Json
 
   @@index([targetId, at])
+}
+
+// Text communication. Membership.userId is a stable, unique account reference.
+model ChatRoom {
+  roomChatMember      ChatMember[]      @relation("ChatMemberroom")
+  roomChatMemberEvent ChatMemberEvent[] @relation("ChatMemberEventroom")
+  roomChatMessage     ChatMessage[]     @relation("ChatMessageroom")
+  roomChatState       ChatState[]       @relation("ChatStateroom")
+  id                  String            @id @default(uuid()) @db.Uuid
+  businessId          String            @db.Uuid
+  business            Business          @relation("ChatRoombusiness", fields: [businessId], references: [id], onDelete: Restrict)
+  kind                String
+  canonical           String?
+  shiftId             String?           @db.Uuid
+  shift               Shift?            @relation("ChatRoomshift", fields: [shiftId], references: [id], onDelete: Restrict)
+  creatorId           String?           @db.Uuid
+  creator             Membership?       @relation("ChatRoomcreator", fields: [creatorId], references: [userId], onDelete: Restrict)
+  title               String
+  description         String            @default("")
+  version             Int               @default(1)
+  createdAt           DateTime          @default(now()) @db.Timestamptz(3)
+
+  @@unique([businessId, canonical])
+  @@unique([shiftId, kind])
+}
+
+model ChatMember {
+  roomId        String     @db.Uuid
+  room          ChatRoom   @relation("ChatMemberroom", fields: [roomId], references: [id], onDelete: Restrict)
+  userId        String     @db.Uuid
+  user          Membership @relation("ChatMemberuser", fields: [userId], references: [userId], onDelete: Restrict)
+  admin         Boolean    @default(false)
+  admittedAfter Int        @default(0)
+  leftAt        DateTime?  @db.Timestamptz(3)
+
+  @@id([roomId, userId])
+  @@index([userId, leftAt])
+}
+
+model ChatMemberEvent {
+  id       String     @id @default(uuid()) @db.Uuid
+  roomId   String     @db.Uuid
+  room     ChatRoom   @relation("ChatMemberEventroom", fields: [roomId], references: [id], onDelete: Restrict)
+  userId   String     @db.Uuid
+  user     Membership @relation("ChatMemberEventuser", fields: [userId], references: [userId], onDelete: Restrict)
+  actorId  String     @db.Uuid
+  actor    Membership @relation("ChatMemberEventactor", fields: [actorId], references: [userId], onDelete: Restrict)
+  action   String
+  boundary Int
+  at       DateTime   @default(now()) @db.Timestamptz(3)
+}
+
+model ChatMessage {
+  replyChatMessage        ChatMessage[]     @relation("ChatMessagereply")
+  messageChatRevision     ChatRevision[]    @relation("ChatRevisionmessage")
+  messageChatReaction     ChatReaction[]    @relation("ChatReactionmessage")
+  messageChatMention      ChatMention[]     @relation("ChatMentionmessage")
+  messageChatAnnouncement ChatAnnouncement? @relation("ChatAnnouncementmessage")
+  messageChatReceipt      ChatReceipt[]     @relation("ChatReceiptmessage")
+  messageChatReport       ChatReport[]      @relation("ChatReportmessage")
+  id                      String            @id @default(uuid()) @db.Uuid
+  seq                     Int               @unique @default(autoincrement())
+  roomId                  String            @db.Uuid
+  room                    ChatRoom          @relation("ChatMessageroom", fields: [roomId], references: [id], onDelete: Restrict)
+  authorId                String            @db.Uuid
+  author                  Membership        @relation("ChatMessageauthor", fields: [authorId], references: [userId], onDelete: Restrict)
+  replyId                 String?           @db.Uuid
+  reply                   ChatMessage?      @relation("ChatMessagereply", fields: [replyId], references: [id], onDelete: Restrict)
+  body                    String
+  kind                    String            @default("Text")
+  version                 Int               @default(1)
+  pinned                  Boolean           @default(false)
+  createdAt               DateTime          @default(now()) @db.Timestamptz(3)
+  editedAt                DateTime?         @db.Timestamptz(3)
+  removedAt               DateTime?         @db.Timestamptz(3)
+
+  @@index([roomId, seq])
+  @@index([authorId, createdAt])
+  @@index([roomId, createdAt])
+}
+
+model ChatRevision {
+  messageId String      @db.Uuid
+  message   ChatMessage @relation("ChatRevisionmessage", fields: [messageId], references: [id], onDelete: Restrict)
+  version   Int
+  actorId   String      @db.Uuid
+  actor     Membership  @relation("ChatRevisionactor", fields: [actorId], references: [userId], onDelete: Restrict)
+  snapshot  Json
+  at        DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@id([messageId, version])
+}
+
+model ChatReaction {
+  messageId String      @db.Uuid
+  message   ChatMessage @relation("ChatReactionmessage", fields: [messageId], references: [id], onDelete: Restrict)
+  userId    String      @db.Uuid
+  user      Membership  @relation("ChatReactionuser", fields: [userId], references: [userId], onDelete: Restrict)
+  emoji     String
+  active    Boolean     @default(true)
+
+  @@id([messageId, userId, emoji])
+}
+
+model ChatMention {
+  messageId String      @db.Uuid
+  message   ChatMessage @relation("ChatMentionmessage", fields: [messageId], references: [id], onDelete: Restrict)
+  userId    String      @db.Uuid
+  user      Membership  @relation("ChatMentionuser", fields: [userId], references: [userId], onDelete: Restrict)
+
+  @@id([messageId, userId])
+}
+
+model ChatState {
+  roomId      String     @db.Uuid
+  room        ChatRoom   @relation("ChatStateroom", fields: [roomId], references: [id], onDelete: Restrict)
+  userId      String     @db.Uuid
+  user        Membership @relation("ChatStateuser", fields: [userId], references: [userId], onDelete: Restrict)
+  readThrough Int        @default(0)
+  pinned      Boolean    @default(false)
+  archived    Boolean    @default(false)
+  alerts      String     @default("All")
+
+  @@id([roomId, userId])
+}
+
+model ChatSetting {
+  userId        String     @id @db.Uuid
+  user          Membership @relation(fields: [userId], references: [userId], onDelete: Restrict)
+  quietStart    Int?
+  quietEnd      Int?
+  announcements Boolean    @default(true)
+}
+
+model ChatAnnouncement {
+  messageId   String      @unique @db.Uuid
+  message     ChatMessage @relation("ChatAnnouncementmessage", fields: [messageId], references: [id], onDelete: Restrict)
+  id          String      @id @default(uuid()) @db.Uuid
+  title       String
+  priority    String
+  requiresAck Boolean
+  expiresAt   DateTime?   @db.Timestamptz(3)
+  link        String
+}
+
+model ChatReceipt {
+  messageId String      @db.Uuid
+  message   ChatMessage @relation("ChatReceiptmessage", fields: [messageId], references: [id], onDelete: Restrict)
+  userId    String      @db.Uuid
+  user      Membership  @relation("ChatReceiptuser", fields: [userId], references: [userId], onDelete: Restrict)
+  version   Int
+  at        DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@id([messageId, userId, version])
+}
+
+model ChatReport {
+  reportChatDecision ChatDecision[] @relation("ChatDecisionreport")
+  id                 String         @id @default(uuid()) @db.Uuid
+  messageId          String         @db.Uuid
+  message            ChatMessage    @relation("ChatReportmessage", fields: [messageId], references: [id], onDelete: Restrict)
+  reporterId         String         @db.Uuid
+  reporter           Membership     @relation("ChatReportreporter", fields: [reporterId], references: [userId], onDelete: Restrict)
+  category           String
+  explanation        String
+  evidence           String
+  revision           Int
+  status             String         @default("Open")
+  version            Int            @default(1)
+  createdAt          DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+}
+
+model ChatDecision {
+  id          String     @id @default(uuid()) @db.Uuid
+  reportId    String     @db.Uuid
+  report      ChatReport @relation("ChatDecisionreport", fields: [reportId], references: [id], onDelete: Restrict)
+  actorId     String     @db.Uuid
+  actor       Membership @relation("ChatDecisionactor", fields: [actorId], references: [userId], onDelete: Restrict)
+  action      String
+  explanation String
+  at          DateTime   @default(now()) @db.Timestamptz(3)
+}
+
+model ChatCommand {
+  seq         Int        @id @default(autoincrement())
+  requestId   String     @db.Uuid
+  userId      String     @db.Uuid
+  user        Membership @relation("ChatCommanduser", fields: [userId], references: [userId], onDelete: Restrict)
+  fingerprint String
+  result      String
+  at          DateTime   @default(now()) @db.Timestamptz(3)
+
+  @@unique([userId, requestId])
+  @@index([userId, at])
 }

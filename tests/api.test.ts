@@ -1,3 +1,5 @@
+import { messageTests } from './messages-api.js'
+import { seedMessages } from '../apps/api/src/messages/fixtures.js'
 import { scheduleTests } from './schedule-api.js'
 import { seedSchedule } from '../apps/api/src/schedule/fixtures.js'
 import { seedTime } from '../apps/api/src/time/fixtures.js'
@@ -161,6 +163,7 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
           const now = new Date('2026-03-01T08:00:00Z')
           await seedTime(tx, now)
           await seedSchedule(tx, now)
+          await seedMessages(tx, now)
           const businessId = (await tx.business.findFirstOrThrow()).id
           const people = await team(tx, businessId)
           const data = await readTime({ tx, businessId, people, me: people[0], hours: defaults, now })
@@ -533,7 +536,7 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
     const views = await db.$queryRaw<
       { table_name: string; column_name: string }[]
     >`SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='inspection'`
-    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 30 }))
+    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 36 }))
     expect(views.map((r) => r.column_name).join(' ')).not.toMatch(
       /email|contact|digest|notes|password|reason|token/i,
     )
@@ -778,3 +781,4 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
 })
 timeTests(() => app)
 scheduleTests(() => app)
+messageTests(() => app)

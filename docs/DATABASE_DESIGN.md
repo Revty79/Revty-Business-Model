@@ -90,3 +90,20 @@ These are design notes. None of these future tables exists. Use exact decimal ar
 ## Migration and recovery
 
 Deploy reviewed SQL using `npm run db:migrate` and `npm run test:db:migrate`. Generate future migrations in a separate disposable design environment with a dedicated Prisma shadow database. The local application roles cannot create databases. Review SQL, including partial indexes and triggers, before application. Do not use schema push or resets on valued data. For a breaking change, document impact, backup and test restore, additive migration and backfill, verification, code switchover, rollback and delayed removal. Financial records need at least seven years of retention. See [security](SECURITY.md).
+
+## Pass 5A communication records
+
+[Migration 6](../apps/api/prisma/migrations/20261222050000_messaging/migration.sql) adds 14 tables without replacing prior application tables or backfilling any messages. Use the guarded migration commands so [inspection grants](PGADMIN.md#inspect-messaging) are refreshed. Default rooms are established on demand. Times are instants. Messaging operations and direct test timestamps use transaction-local UTC after authentication.
+
+| Records | Relationships and integrity |
+| --- | --- |
+| ChatRoom | Business plus canonical key is unique. A direct key orders both user IDs. Occurrence plus kind permits one discussion and a separate announcement feed. Group keys are null. |
+| ChatMember, ChatMemberEvent | One current private relationship per room and account. Entry sequence and exit control visibility. Immutable events record joins, transfers and departures. Active business roles and shift positions determine other audiences dynamically. |
+| ChatMessage, ChatRevision | Sequence and room indexes support ordered history. Author and creation indexes narrow search. Replies reference an original. Identity and chronology are protected. Version snapshots preserve edits, removals and reasons. A partial index covers visible shared pins. |
+| ChatMention, ChatReaction | Participant references and unique message/user or message/user/emoji keys. Reaction withdrawal changes its active flag. |
+| ChatState, ChatSetting | Personal pin, archive, alert mode and read cursor per room. A trigger prevents moving backwards. Business-time quiet hours and announcement preferences apply per account. |
+| ChatAnnouncement, ChatReceipt | A single bulletin row per message. Immutable acknowledgment per version and account. Prior receipts remain after a revision. |
+| ChatReport, ChatDecision | Protected evidence and explanation, current status and version, append-only decisions and clarification. No private text in ordinary AuditEvent. |
+| ChatCommand | Monotonic command sequence, account-scoped request ID, digest and result reference. The replay table contains no submitted text. |
+
+The existing TimeNotice key groups chat activity by recipient and room. Access is checked before delivery and before display. [Retention and private access](MESSAGING_PRIVACY.md) are separate from financial history. Keep the migration and stored messages if rolling the client back to 0.5.0. Stop writes first, preserve a private backup and prefer a forward correction. Do not drop the new records or run a development reset.

@@ -80,6 +80,7 @@ export type Entry = Span & {
   events: { action: string; at: number; note: string }[]
 }
 export type Notice = {
+  chat?: string
   schedule?: boolean
   id: string
   sessionId: string | null

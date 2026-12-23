@@ -217,12 +217,13 @@ export function Attendance({ a, review = false }: { a: Assignment; review?: bool
   const { now, data, zone, send, busy } = useSchedule()
   const [text, explain] = useState(''),
     [status, pick] = useState('Completed')
-  const t = attendance(a, data.entries, now)
+  const t = attendance(a, data.entries, now, data.schedule.policy.late)
   const delta = (n: number | null) => (n === null ? '—' : (n > 0 ? '+' : '') + lengthOf(n))
   return (
     <div className="time-block time-stack">
       <b>
         {a.name} · {t.status}
+        {a.state !== 'Claimed' && a.resolution ? ' · Reviewed as ' + a.resolution : ''}
       </b>
       <p>
         Scheduled {lengthOf(a.end - a.start)} · Recorded {lengthOf(t.actual)} · Accepted{' '}
@@ -314,7 +315,9 @@ export function Card({
   const day = zoned(s.start, zone)
   const live = s.state === 'Published' && s.end > now
   const attendanceStates =
-    admin && s.end <= now ? claimed(s).map((a) => attendance(a, data.entries, now).status) : []
+    admin && s.end <= now
+      ? claimed(s).map((a) => attendance(a, data.entries, now, data.schedule.policy.late).status)
+      : []
   const outcome = !attendanceStates.length
     ? 'Ended'
     : attendanceStates.includes('Needs review')
@@ -347,7 +350,7 @@ export function Card({
         </div>
         <div>
           <small>
-            {status} {live && s.minimum > claimed(s).length ? ' · Below minimum' : ''}
+            Shift · {status} {live && s.minimum > claimed(s).length ? ' · Below minimum' : ''}
             {s.seriesId ? ' · Recurring' : ''}
           </small>
           <h3>
@@ -381,10 +384,20 @@ export function Card({
         {s.instructions && <p>{s.instructions}</p>}
         <p>
           {claimed(s)
-            .map((a) => a.name)
+            .map((a) =>
+              admin || a.userId === me.id
+                ? a.name + ' · ' + attendance(a, data.entries, now, policy.late).status
+                : a.name,
+            )
             .join(', ') || 'No one assigned'}
         </p>
       </div>
+      {(commitment || admin || mine.some((a) => a.state === 'Cancelled' && s.state === 'Cancelled')) &&
+        s.state !== 'Draft' && (
+          <Link className="text-btn" to={'/messages/shift/' + s.id}>
+            Discuss this shift
+          </Link>
+        )}
       {s.priority === me.id && s.start > now && (
         <div className="time-tip">
           First offer to you. Open to everyone at start.

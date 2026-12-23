@@ -1,5 +1,12 @@
 # Decision log
 
+## 2026-12-22 · Team communication and attendance 0.5.1
+
+- Determine individual attendance from linked work, configured thresholds, assignment state and explicit review. Keep the shift lifecycle separate. Messages have no timekeeping, scheduling or financial authority.
+- Use canonical pairs and occurrence-specific discussions. Active claimants see earlier coordination. Assignment access ends on release or exchange. Current management can see prior management history. Group admission starts a new visibility interval. Membership changes are transactional.
+- Keep private bodies outside broad notices, inspection and audit. Only independent management can decide reports. The reporter and subject cannot adjudicate. Keep reported evidence, edits, version receipts and removal placeholders pending a separate retention decision. No automatic deletion.
+- Choose visible-tab polling, PostgreSQL order, user-scoped command identifiers and persistent forward-only read positions. Use generic grouped alerts and in-memory drafts. See [architecture](ARCHITECTURE.md), [privacy](MESSAGING_PRIVACY.md) and the [report](PASS_5A_REPORT.md). No future milestone starts with this decision.
+
 ## 2026-12-22 · Voluntary scheduling 0.5.0
 
 - A claim occupies a numbered position. Capacity, consent, non-overlap and active membership are mandatory. The first eligible committed transaction wins. The shared lock, expected versions and PostgreSQL constraints protect concurrent changes.

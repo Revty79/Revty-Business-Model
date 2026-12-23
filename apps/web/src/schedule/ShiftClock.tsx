@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarDays, Play } from 'lucide-react'
-import { assigned, claimed } from '../../../../packages/shared/schedule'
+import { assigned, claimed, attendance } from '../../../../packages/shared/schedule'
 import { localInstant, type Entry } from '../../../../packages/shared/time'
 import { stamp, refOf, useTime } from '../time/state'
 
@@ -12,6 +12,7 @@ export function ShiftClock({ row, now }: { row?: Entry; now: number }) {
       zone,
     },
     me,
+    mine: entries,
     run,
     busy,
     offline,
@@ -67,6 +68,13 @@ export function ShiftClock({ row, now }: { row?: Entry; now: number }) {
             {stamp(s.start, zone)} – {stamp(s.end, zone)}
             <br />
             {s.responsibilities} · {s.labels.join(', ')}
+            <br />
+            {attendance(own(s), entries, now, policy.late).status}
+          </Link>
+        )}
+        {s && (
+          <Link className="text-btn" to={'/messages/shift/' + s.id}>
+            Discuss this shift
           </Link>
         )}
         {options.length > 0 && (!current || options.length > 1 || selected) && (
@@ -117,6 +125,9 @@ export function ShiftClock({ row, now }: { row?: Entry; now: number }) {
         <b>
           {linked.title} · {linked.labels.join(', ')}
         </b>
+      </Link>
+      <Link className="text-btn" to={'/messages/shift/' + linked.id}>
+        Discuss this shift
       </Link>
       <p>
         {stamp(linked.start, zone)} – {stamp(linked.end, zone)} · {linked.responsibilities}

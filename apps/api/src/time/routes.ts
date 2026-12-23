@@ -1,3 +1,4 @@
+import { scopes, notices as chatEvent } from '../messages/access.js'
 import { readSchedule, millis } from '../schedule/store.js'
 import type { FastifyInstance } from 'fastify'
 import type { Guard } from '../partners.js'
@@ -199,16 +200,25 @@ export async function readTime(c: Context): Promise<TimeData> {
       status: m.status,
       reviewer: m.reviewer && (me.role === 'OWNER' || m.id === me.id),
     }))
-  const notices = (
-    await tx.timeNotice.findMany({ where: { userId: me.id }, orderBy: { at: 'desc' } })
-  ).map((n) => ({
-    id: n.id,
-    sessionId: n.sessionId,
-    schedule: n.event.startsWith('schedule/'),
-    message: n.message,
-    at: +n.at,
-    read: n.read,
-  }))
+  const allNotices = await tx.timeNotice.findMany({ where: { userId: me.id }, orderBy: { at: 'desc' } })
+  const allowed = allNotices.some((n) => n.event.startsWith('chat/'))
+    ? new Set((await scopes(c)).map((r) => chatEvent(r.room.id)))
+    : new Set<string>()
+  const notices = allNotices
+    .filter((n) => !n.event.startsWith('chat/') || allowed.has(n.event))
+    .map((n) => ({
+      chat: allowed.has(n.event)
+        ? n.event.slice(5)
+        : n.event.startsWith('moderation/')
+          ? 'reports'
+          : undefined,
+      id: n.id,
+      sessionId: n.sessionId,
+      schedule: n.event.startsWith('schedule/'),
+      message: n.message,
+      at: +n.at,
+      read: n.read,
+    }))
   const categories = await tx.workCategory.findMany({ orderBy: [{ builtIn: 'desc' }, { id: 'asc' }] })
   return {
     schedule: await readSchedule(c),
@@ -233,7 +243,7 @@ export function timeRoutes(app: FastifyInstance, guard: Guard) {
       // Every action, role edit and reminder changes this signal. The client still
       // receives server time on a cache hit, including across device clock changes.
       const [version] = await tx.$queryRaw<{ revision: string }[]>`
- SELECT concat((SELECT count(*) FROM "TimeCommand"),'-',(SELECT count(*) FROM "AuditEvent"),'-',(SELECT count(*) FROM "TimeNotice")) revision`
+ SELECT concat((SELECT count(*) FROM "TimeCommand"),'-',(SELECT count(*) FROM "AuditEvent"),'-',(SELECT count(*) FROM "TimeNotice"),(SELECT concat(max(at),count(*) FILTER(WHERE read)) FROM "TimeNotice" WHERE "userId"=${user.viewer.id}::uuid)) revision`
       const revision = digest(user.sessionId + '-' + version.revision)
       if (since === revision) return { now: Date.now(), revision, me: user.viewer.id }
       return { ...(await readTime(await context(tx, user))), revision }

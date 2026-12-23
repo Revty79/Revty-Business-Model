@@ -3,6 +3,7 @@ import { TimeGate } from './time/state'
 import {
   ArrowRight,
   ArrowUpRight,
+  MessageSquare,
   CalendarDays,
   ChartColumn,
   ChevronRight,
@@ -62,6 +63,7 @@ export const destinations = [
   { path: '/', label: 'Home', Icon: House },
   ...modules.slice(0, 3),
   { path: '/partners', label: 'Partners', Icon: UsersRound },
+  { path: '/messages', label: 'Messages', Icon: MessageSquare },
   modules[3],
   { path: '/simulator', label: 'Simulator', Icon: Calculator },
   { path: '/administration', label: 'Administration', Icon: Settings2 },

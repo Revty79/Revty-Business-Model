@@ -11,7 +11,7 @@ export async function api<T = void>(
       : {
           method,
           body: JSON.stringify(data),
-          headers: { 'Content-Type': 'application/json', 'X-Revty': '1' },
+          headers: { 'Content-Type': 'application/json', 'X-Revty': '1', ...headers },
         },
   )
   const result = await response.json()

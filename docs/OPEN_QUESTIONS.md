@@ -25,3 +25,10 @@ Pass 2 uses whole minutes, exact cents and largest remainder with stable identif
 - Review the [provisional defaults](SHIFT_MANAGEMENT.md#provisional-operational-defaults), two-hour early selection window, release threshold and first-offer expiry after testing. Are more precise rules needed for flexible windows, missed arrivals or change notices?
 - Should long-running series eventually extend automatically? The current bounded batches require management review.
 - How should historical schedules behave after a future reporting-zone change? The series retains its generation zone. The calendar displays instants in the current business zone.
+
+## Communication policy after Pass 5A
+
+- Which retention periods and deletion, backup and hold procedures should apply separately to ordinary messages, bulletin versions and moderation evidence? The interim policy preserves these records without automated purging.
+- Confirm the 30-minute correction window, history on promotion and repeat direct access, shift history for later claimants, and group succession policy before wider use.
+- Who should independently resolve a case when no eligible manager exists? Until decided it remains flagged and open.
+- Review muted and quiet-hour behavior for urgent operational notices. No emergency or external delivery is provided. Assess device keyboards, accessibility, larger group costs and the privacy of membership metadata before broader testing.

@@ -1,6 +1,6 @@
 # Revty Business Model · Version 1.0 financial specification
 
-This is the authoritative specification for the simulation. Application 0.5.0 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
+This is the authoritative specification for the simulation. Application 0.5.1 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
 
 ## Permanent principles
 
@@ -76,3 +76,7 @@ Closed financial periods remain locked. Historical corrections must remain trace
 All authenticated roles will eventually see business revenue, expenses, reserve activity, participation, working hours and compensation calculations. Exclude credentials, authentication secrets, banking credentials and unrelated private personal information. This includes owner distributions, combined and individual hours, participation percentages, individual calculations and business financial history. It excludes the owner’s private hypothetical library. Report adverse outcomes alongside favorable ones.
 
 [Open questions](OPEN_QUESTIONS.md) are deliberately unresolved. Do not infer financial rules from implementation defaults or from a graph in the interface.
+
+## Internal coordination
+
+Messages, handovers, presence of a scheduled shift, read positions, acknowledgments, moderation decisions and provisional attendance labels have no financial weight. Only the timekeeping workflow can establish accepted working time. Discussion never transfers a position or consents to a pay change. Simulation inputs and compensation mathematics are unchanged.

@@ -1,3 +1,4 @@
+import { seedMessages } from './messages/fixtures.js'
 import { seedSchedule } from './schedule/fixtures.js'
 import { seedTime } from './time/fixtures.js'
 import { db, settings } from './config.js'
@@ -21,6 +22,7 @@ try {
     if (accounts.length && profile.target === 'test') {
       await seedTime(tx, reference)
       await seedSchedule(tx, reference)
+      await seedMessages(tx, reference)
     }
     return accounts
   })

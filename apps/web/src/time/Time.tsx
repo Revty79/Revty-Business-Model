@@ -409,7 +409,11 @@ function Notices() {
           </small>
           <b>{n.message}</b>
           <div className="clock-row">
-            {n.sessionId ? (
+            {n.chat ? (
+              <Link className="text-btn" to={'/messages/' + n.chat}>
+                Open Messages
+              </Link>
+            ) : n.sessionId ? (
               <Link className="text-btn" to={'/time/entry/' + n.sessionId}>
                 Open session
               </Link>

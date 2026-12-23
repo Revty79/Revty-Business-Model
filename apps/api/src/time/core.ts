@@ -1,3 +1,4 @@
+import { messagingAccessEnded } from '../messages/access.js'
 import { depart } from '../schedule/store.js'
 import { scheduleReminders, stopFlag } from '../schedule/clock.js'
 import type { WorkSession, TimeRequest } from '../../generated/client.js'
@@ -265,6 +266,7 @@ export async function memberChanged(tx: Tx, user: Identity, id: string, accessEn
   if (off.count) await changeReviewer(c, m, false)
   if (accessEnded) {
     await depart(c, m)
+    await messagingAccessEnded(c, id)
     const s = await tx.workSession.findFirst({ where: { memberId: m.memberId, end: null } })
     if (s) await stop(c, await checkThresholds(tx, s, c.people, c.hours, c.now), true)
   }

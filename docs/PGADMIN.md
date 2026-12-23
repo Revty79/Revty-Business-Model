@@ -126,3 +126,17 @@ ORDER BY name, title;
 ```
 
 These views are read-only even for the development editor. Use the app to manage positions or correct time so consent, concurrency checks, audit history and review remain intact.
+
+## Inspect messaging
+
+1. For fictional data, start the [test demo](TEAM_MESSAGING.md#try-summit-studio-on-windows). Open **TEST / revty_test** with **revty_inspect**. Verify the database label and use `SELECT current_database(), current_user` before inspecting. Avoid open transactions during resets.
+2. Expand **Schemas → inspection → Views**. Right-click Views and choose **Refresh** after an upgrade. Use **View/Edit Data → All Rows** on a view. These views are read-only for both inspection and development editor logins.
+3. Open **ConversationCounts** for types and totals. **ConversationMetadata** shows room identifier, type, shift ID, creation, message totals, first and last message timestamps and removals. Match the shift ID with **ShiftSchedule**. **ConversationMembership** shows explicit private room and account relationships, admin flag and whether the relationship is open. Business and shift audiences are computed separately. An open row does not by itself grant access.
+4. Use **AnnouncementCounts** for current version receipt counts, **ModerationCounts** for case statuses and **MessageNotifications** for grouped read/unread notification counts and latest activity. A notification marked read is neither proof of message review nor acknowledgment.
+5. The fresh fictional fixture has six conversation types, nine rooms, 59 posts, a bulletin with one receipt and two reports. Refresh after trying another acknowledgment or report. Test bodies in the app with the intended role. Treat metadata as sensitive. Do not grant access to raw chat tables.
+
+```sql
+SELECT kind, count(*) AS rooms, sum(messages) AS posts
+FROM inspection."ConversationMetadata"
+GROUP BY kind ORDER BY kind;
+```

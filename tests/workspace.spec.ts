@@ -848,3 +848,139 @@ test('propose work and accept a voluntary first offer', async ({ page, browser }
   await expect(page.getByRole('status')).toContainText('Shift claimed')
   await manager.close()
 })
+for (const width of [360, 390, 430, 768, 1024, 1440]) {
+  test('General messaging, safe rendering, replies and drafts at ' + width + 'px', async ({ page }) => {
+    await asMember(page, ownerSession, width, '/messages')
+    await page.locator('.room-item').filter({ hasText: 'General' }).first().click()
+    const composer = field(page, 'Message text')
+    const text = 'Studio update ' + width + ' · Thanks! 👍'
+    await composer.fill(text)
+    await button(page, 'Send message').click()
+    await expect(
+      page
+        .locator('.chat-text')
+        .getByText(text, { exact: true })
+        .or(page.locator('.chat-text').filter({ hasText: text })),
+    ).toBeVisible()
+    await composer.fill('Local draft')
+    await link(page, 'Back to inbox').click()
+    await page.locator('.room-item').filter({ hasText: 'General' }).first().click()
+    await expect(composer).toHaveValue('Local draft')
+    await page.locator('.bubble').last().getByRole('button', { name: 'Reply' }).click()
+    await composer.fill('Second line ' + width + '\nhttps://example.test/guide <em>plain</em>')
+    await button(page, 'Send message').click()
+    await expect(page.locator('.quoted').last()).toContainText(text)
+    await expect(page.locator('.chat-text em')).toHaveCount(0)
+    await expect(page.locator('.chat-text a').last()).toHaveAttribute('rel', /noopener/)
+    await check(page)
+    if ([390, 1440].includes(width)) {
+      await page.locator('.chat-history').evaluate((el) => (el.scrollTop = el.scrollHeight))
+      await shot(page, 'messages-' + width)
+      await accessible(page)
+    }
+  })
+}
+test('two sessions receive live messages, retry an uncertain send, and sync the read cursor', async ({
+  page,
+  browser,
+}) => {
+  await asMember(page, ownerSession, 1440, '/messages')
+  const other = await browser.newPage({ baseURL: process.env.APP_ORIGIN })
+  const device = await browser.newPage({ baseURL: process.env.APP_ORIGIN })
+  await asMember(other, partnerSession, 390, '/messages')
+  await asMember(device, partnerSession, 1024, '/messages')
+  for (const p of [page, other, device])
+    await p.locator('.room-item').filter({ hasText: 'General' }).first().click()
+  await other.context().setOffline(true)
+  await page.route(
+    '**/api/messages',
+    async (route) => {
+      await route.fetch()
+      await route.abort()
+    },
+    { times: 1 },
+  )
+  await field(page, 'Message text').fill('Restocked the blue ink')
+  await button(page, 'Send message').click()
+  await expect(button(page, 'Retry delivery')).toBeVisible()
+  await button(page, 'Retry delivery').click()
+  await expect(field(page, 'Message text')).toHaveValue('')
+  await other.context().setOffline(false)
+  await expect(other.locator('.chat-text').filter({ hasText: 'Restocked the blue ink' })).toHaveCount(
+    1,
+    { timeout: 12000 },
+  )
+  await expect(device.locator('.chat-text').filter({ hasText: 'Restocked the blue ink' })).toHaveCount(
+    1,
+    { timeout: 12000 },
+  )
+  await button(other, 'Mark as read').click()
+  await expect(button(device, 'Mark as read')).toHaveCount(0, { timeout: 12000 })
+  await other.close()
+  await device.close()
+})
+test('group admission and removal clear the open conversation', async ({ page, browser }) => {
+  await asMember(page, ownerSession, 1440, '/messages/new')
+  await button(page, 'Group').click()
+  await field(page, 'Group name').fill('Workshop team')
+  await field(page, 'Jordan').check()
+  await button(page, 'Create group').click()
+  await expect(field(page, 'Message text')).toBeVisible()
+  const other = await browser.newPage({ baseURL: process.env.APP_ORIGIN })
+  await asMember(other, partnerSession, 390, '/messages')
+  await other.locator('.room-item').filter({ hasText: 'Workshop team' }).click()
+  await expect(field(other, 'Message text')).toBeVisible()
+  await button(page, 'Conversation information').click()
+  page.once('dialog', (d) => d.accept())
+  await button(page, 'Remove member').click()
+  await expect(other.getByText('Conversation unavailable')).toBeVisible({ timeout: 12000 })
+  await expect(field(other, 'Message text')).toHaveCount(0)
+  await other.close()
+})
+test('management publishes a revision and requests renewed acknowledgment', async ({
+  page,
+  browser,
+}) => {
+  await asMember(page, managerSession, 1024, '/messages/publish')
+  await field(page, 'Announcement title').fill('Gallery opening')
+  await page.getByRole('textbox', { name: 'Announcement text', exact: true }).fill('Open at nine')
+  await field(page, 'Require acknowledgment').check()
+  await button(page, 'Publish now').click()
+  await expect(page.locator('.bubble.news')).toBeVisible()
+  const other = await browser.newPage({ baseURL: process.env.APP_ORIGIN })
+  await asMember(other, partnerSession, 360, '/messages')
+  await other.locator('.room-item').filter({ hasText: 'Company announcements' }).click()
+  await button(other, 'Acknowledge').click()
+  await expect(other.getByText('Acknowledged', { exact: true })).toBeVisible()
+  await page.locator('.bubble.news').getByRole('button', { name: 'More' }).click()
+  await button(page, 'Revise').click()
+  await page.getByRole('textbox', { name: 'Announcement text', exact: true }).fill('Open at ten')
+  await button(page, 'Publish revision').click()
+  await expect(button(other, 'Acknowledge')).toBeVisible({ timeout: 12000 })
+  await expect(other.getByText('Open at ten')).toBeVisible()
+  await check(other)
+  await other.close()
+})
+test('reading above the latest message holds position until the reader catches up', async ({
+  page,
+  browser,
+}) => {
+  await asMember(page, ownerSession, 1440, '/messages')
+  const device = await browser.newPage({ baseURL: process.env.APP_ORIGIN })
+  await asMember(device, partnerSession, 390, '/messages')
+  for (const p of [page, device])
+    await p.locator('.room-item').filter({ hasText: 'General' }).first().click()
+  const list = device.locator('.chat-history')
+  await expect(list.locator('.bubble').last()).toBeVisible()
+  await list.evaluate((el) => (el.scrollTop = 0))
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(0)
+  await field(page, 'Message text').fill('Last delivery to the studio')
+  await button(page, 'Send message').click()
+  await expect(device.locator('.chat-jump')).toContainText('New messages', { timeout: 12000 })
+  expect(await list.evaluate((el) => el.scrollTop)).toBe(0)
+  await device.locator('.chat-jump').click()
+  await expect(list.locator('.chat-text').last()).toContainText('Last delivery to the studio', {
+    timeout: 12000,
+  })
+  await device.close()
+})

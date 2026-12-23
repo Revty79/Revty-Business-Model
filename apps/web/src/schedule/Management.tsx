@@ -290,7 +290,8 @@ function Reviews() {
       ({ a }) =>
         a.end <= now &&
         (all ||
-          (!a.resolution && attendance(a, data.entries, now).status !== 'Completed') ||
+          (!a.resolution &&
+            attendance(a, data.entries, now, data.schedule.policy.late).status !== 'Completed') ||
           a.resolution === 'Needs review'),
     )
     .reverse()

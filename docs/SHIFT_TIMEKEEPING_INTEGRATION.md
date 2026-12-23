@@ -26,3 +26,18 @@ With no response, the reminder sweep records a provisional scheduled-end marker.
 Expand a personal shift for recorded, pending and accepted time and signed differences from planned arrival and departure. Accepted work inside the assignment window informs completion. A partial interval or an excluded pause can require review. An incomplete record never proves a missed shift. Only management can resolve attendance with an explanation. This record cannot approve time, change pay or impose a penalty.
 
 Accepted or running clock intervals block overlapping approvals, including overlaps during pauses. The display counts each actual working instant once. For accepted 8–9 AM and proposed 8:30–10 AM, it shows one accepted hour, one additional pending hour and a 30-minute conflict. The original 90-minute proposal stays intact. Expand a record to see the conflicting ranges. Correct or reject an invalid proposal before acceptance. See [participation calculations](PARTICIPATION_CALCULATIONS.md).
+
+## Individual attendance
+
+Shift lifecycle is displayed separately. A clock must link to the specific assignment. The business-zone window can span midnight. At the exact late threshold the partner is still awaiting clock-in.
+
+| Evidence | Personal status |
+| --- | --- |
+| Closed position | Released, Exchanged or Cancelled. Previous review decisions remain in the attendance detail. |
+| Management reconciliation on a retained claim | The recorded outcome, including Missed when explicitly determined. |
+| Open linked clock, including an eligible early arrival or extension | Working, or Paused during an open pause. Unresolved reconciliation or a provisional ending marker takes precedence and shows Needs review. |
+| Pending manual work, unresolved request or dispute | Needs review. Rejected and voided submissions give no credit. |
+| Finished accepted sessions | Completed for full coverage, Partially completed for positive shorter coverage, Needs review for no covered time. Combine linked sessions and subtract pauses inside the window. |
+| No applicable work | Scheduled before start, Awaiting clock-in from start, Late — awaiting clock-in strictly after the configured tolerance and Needs review at or after the end. |
+
+Messaging, including the handover shortcut in the current shift panel, cannot change recorded time, the review history or accepted participation.

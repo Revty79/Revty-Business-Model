@@ -1,3 +1,4 @@
+import { messageRoutes } from './messages/routes.js'
 import { timeRoutes } from './time/routes.js'
 import { resolve } from 'node:path'
 import Fastify, { type FastifyRequest, type FastifyReply } from 'fastify'
@@ -213,6 +214,7 @@ export async function buildApp(staticWeb = false) {
       })
     }),
   )
+  messageRoutes(app, requireIdentity)
   timeRoutes(app, requireIdentity)
   partnerRoutes(app, requireIdentity)
   invitationRoutes(app, requireIdentity, signIn, setCookie)

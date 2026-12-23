@@ -39,3 +39,7 @@ Apply an edit to one occurrence, that occurrence and those following, or the ent
 | In-app updates | New publications, team offers and one-hour reminders enabled. Personal opt-outs are available. |
 
 Use **Scheduling Settings** to adjust these rules. Save once and refresh after a concurrent edit. Changes are audited. No setting affects minute weights or creates a required minimum. Review [permanent principles](BUSINESS_MODEL_SPECIFICATION.md) before changing policy.
+
+## Read the individual label
+
+Use the management attendance list and expand records to see each person's evidence and reviews. A live shift with nobody clocked in can still need coverage. Crossing the late threshold changes the individual label only. The end of an unattended shift triggers **Needs review**. Verify facts before recording a decision such as **Missed**. A chat message cannot record a decision or a time correction. Keep absence reasons in the existing private workflow. Use [shift discussion and announcements](TEAM_MESSAGING.md) for team-safe instructions.

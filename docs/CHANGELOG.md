@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 · 2026-12-22
+
+- Separated the scheduled window from personal attendance. A claimed shift alone no longer implies an active working session. Only reconciliation can mark a person Missed.
+- Added General, Direct, Groups, Shifts, Announcements and Management. Includes private admission boundaries, handovers, search and history, replies, reactions, mentions, pins, draft recovery within a tab, retry, read state and grouped notifications.
+- Added versioned announcements, review-only acknowledgments, independent reporting and protected evidence. Added 14 tables, six inspection views, Summit Studio conversations and Windows instructions. See [Pass 5A](PASS_5A_REPORT.md). Compensation rules and the future roadmap remain intact.
+
 ## 0.5.0 · 2026-12-22
 
 - Replaced Schedule with personal and shared calendars, claim confirmation, coverage, management, templates, bounded recurrence, availability, proposals, invitations and exchanges.
