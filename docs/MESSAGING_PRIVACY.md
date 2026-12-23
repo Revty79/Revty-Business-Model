@@ -24,3 +24,7 @@ An already delivered page may remain visible until refresh or the next successfu
 Authors can edit ordinary posts for 30 minutes from server creation time and remove their own ordinary messages later. Removal hides the text, clears the pin, suppresses search and previews and leaves a placeholder. Existing replies lose the excerpt. The stored message, prior versions, original author and time, report evidence and audit references remain. Management removal of shared content requires an explanation. Announcement revisions retain prior text and version-specific acknowledgment records.
 
 There is **no automatic purge**. The financial retention rule does not set a lifetime for private chat. Archive and mute are personal settings. Before real use, decide retention periods by category, backup expiry, access to historical evidence, deletion and preservation requests, and independent escalation. See [open questions](OPEN_QUESTIONS.md). There is no surveillance, public read tracking or link between messaging activity and time or earnings.
+
+## Task references
+
+A task link does not grant admission to a shift room or a private conversation. Chat access and task visibility are checked separately. Only the explicitly shared message or remaining-work text goes to the discussion. Task descriptions and ordinary handover details are team-visible. Keep restricted information in the appropriate private channel. See [task accountability](TASK_ACCOUNTABILITY.md).

@@ -143,6 +143,10 @@ async function render(c: Context, access: Scope[], rows: ChatMessage[]): Promise
   const { tx, me } = c
   if (!rows.length) return []
   const messageId = { in: rows.filter((m) => !m.removedAt).map((m) => m.id) }
+  const linked = await tx.taskMessage.findMany({
+    where: { messageId, task: { businessId: c.businessId, state: { not: 'Draft' } } },
+    select: { messageId: true, task: { select: { id: true, title: true } } },
+  })
   const originals = await tx.chatMessage.findMany({
     where: {
       id: { in: rows.flatMap((r) => (r.replyId ? [r.replyId] : [])) },
@@ -172,6 +176,7 @@ async function render(c: Context, access: Scope[], rows: ChatMessage[]): Promise
     const reacts = reactions.filter((v) => v.messageId === m.id)
     return {
       id: m.id,
+      task: linked.find((l) => l.messageId === m.id)?.task,
       roomId: m.roomId,
       seq: m.seq,
       version: m.version,

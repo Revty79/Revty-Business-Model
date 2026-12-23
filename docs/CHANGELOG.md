@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 · 2026-12-23
+
+- Added Tasks, recurring and shift responsibilities, voluntary claims, checklists, prerequisite tracking, operational delays, verification, contributions, handovers and concerns.
+- Connected the existing clock, schedules, partner profiles, authorized discussions and alerts. The financial engine remains 1.0.0.
+- Added migration `20261223060000_tasks`, ten inspection views and 38 fictional tasks. Existing development data stays in place. See [upgrade instructions](../README.md), [task guide](TASK_MANAGEMENT.md) and [release evidence](PASS_6_REPORT.md).
+
 ## 0.5.1 · 2026-12-22
 
 - Separated the scheduled window from personal attendance. A claimed shift alone no longer implies an active working session. Only reconciliation can mark a person Missed.

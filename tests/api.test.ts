@@ -1,3 +1,5 @@
+import { taskTests } from './tasks-api.js'
+import { seedTasks } from '../apps/api/src/tasks/fixtures.js'
 import { messageTests } from './messages-api.js'
 import { seedMessages } from '../apps/api/src/messages/fixtures.js'
 import { scheduleTests } from './schedule-api.js'
@@ -164,6 +166,7 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
           await seedTime(tx, now)
           await seedSchedule(tx, now)
           await seedMessages(tx, now)
+          await seedTasks(tx, now)
           const businessId = (await tx.business.findFirstOrThrow()).id
           const people = await team(tx, businessId)
           const data = await readTime({ tx, businessId, people, me: people[0], hours: defaults, now })
@@ -536,7 +539,7 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
     const views = await db.$queryRaw<
       { table_name: string; column_name: string }[]
     >`SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='inspection'`
-    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 36 }))
+    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 46 }))
     expect(views.map((r) => r.column_name).join(' ')).not.toMatch(
       /email|contact|digest|notes|password|reason|token/i,
     )
@@ -782,3 +785,4 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
 timeTests(() => app)
 scheduleTests(() => app)
 messageTests(() => app)
+taskTests(() => app)

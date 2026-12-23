@@ -140,3 +140,18 @@ SELECT kind, count(*) AS rooms, sum(messages) AS posts
 FROM inspection."ConversationMetadata"
 GROUP BY kind ORDER BY kind;
 ```
+
+## Inspect responsibilities in 0.6.0
+
+1. Start the local database. Use [Summit Studio](TASK_MANAGEMENT.md#try-summit-studio-on-windows) for examples. Connect to **Test | READ ONLY | revty_test** as **revty_inspect**. In Query Tool, run `SELECT current_database(), current_user` and check both values. Use **Development | READ ONLY | revty_development** only for your own workspace. A newly upgraded workspace can have empty task views.
+2. Expand **Schemas → inspection → Views**. Right-click **Views → Refresh**. On **TaskList**, choose **View/Edit Data → All Rows**. Find an Aspen title and copy its id. Title and category are labels. Use the id to distinguish recurring work.
+3. **TaskAssignments** shows source, name and assignment dates. A blank end indicates a retained assignment. **ShiftTasks** links an occurrence to its shift id. **TaskChecklist** counts required, completed required and completed optional items for tasks with steps. **TaskContributors** separates contributions from attribution requests and decisions.
+4. **TaskDependencies** shows each dependent id and priorId, prerequisite title and progress, link state and decision time. Use the query below. **TaskObstacles** shows manual delay categories. **TaskHandovers** and **TaskVerification** show offers, reviews and exceptions. **TaskCompletion** groups completion and overdue counts by category.
+5. After resolving a blocker in the app, refresh the result grid or rerun the query. Close Query Tool transactions before a test reset. Reconnect to TEST after a reset and refresh Views. Both inspection and development editor logins have read-only access to these views. Use the application for changes. No raw task tables, private notes or chat bodies are granted.
+
+```sql
+SELECT title, prerequisite, progress, requirement
+FROM inspection."TaskDependencies"
+WHERE title LIKE 'Aspen%Produce%'
+ORDER BY prerequisite;
+```

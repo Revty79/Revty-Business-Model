@@ -71,3 +71,12 @@ The [schedule workspace](../apps/web/src/schedule/Schedule.tsx) and the Home clo
 - This approach reuses HTTP sessions, transactions and the local server without a separate connection broker. It trades instant display for a small polling delay. A change elsewhere can invalidate the digest. The inbox evaluates rooms and rosters together and substring search can scan eligible text. The moderation queue loads eligible cases together. For larger teams measure lock contention, invalidations, roster cost and search before scaling. No third-party service is required.
 
 [Individual attendance](../packages/shared/schedule.ts) is a pure projection of linked sessions, assignment decisions, policy and server time. It shares no state transitions with messaging.
+
+## Task coordination in 0.6.0
+
+The Tasks route and Home clock use the existing TimeProvider. Revision polling refreshes authenticated data. GET `/api/time` projects published responsibilities to active business members and filters private fields and cases. Management also receives drafts and templates. POST `/api/time` accepts a strictly parsed task command with the current viewer and a unique command key. Updates include a version. The service reloads business membership and checks authority, availability, eligibility, workflow and version in the normal serialized write transaction.
+
+- [Shared rules](../packages/shared/tasks.ts) provide the editor contract, progress, status, dependency traversal and calendar generation. The server rechecks the same contract and uses stored people and edges.
+- [Task actions](../apps/api/src/tasks/actions.ts) coordinate decisions, work and reviews. [Creation](../apps/api/src/tasks/creation.ts) materializes series and reconciles membership and shift changes. [Storage](../apps/api/src/tasks/store.ts) projects views, checks capacity, records immutable history and updates waiting intervals, review flags and alerts. [Handovers](../apps/api/src/tasks/handover.ts) validate acceptance and conversation access separately.
+- A contribution can reference a completed activity on an existing open clock. Only timekeeping changes session state. The compensation engine receives no task inputs. A linked chat post carries a navigable task identifier and no authority to mutate it.
+- The initial design loads visible history in one workspace. It targets the local proof of concept. Measure growth and page older records before expanding usage. Stable task and template identifiers can support future references. No knowledge base is included.

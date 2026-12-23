@@ -151,6 +151,9 @@ export function Editor({ s, base, recurring, propose, request }: Props) {
       </label>
     )
   }
+  const [duties, plan] = useState<
+    { title: string; required: boolean; every: boolean; library?: string }[]
+  >([])
   const when = (k: keyof typeof dates, label: string) => (
     <label>
       {label}
@@ -204,6 +207,7 @@ export function Editor({ s, base, recurring, propose, request }: Props) {
               op: op === 'template' ? 'template' : 'create',
               data: value,
               publish: op === 'publish',
+              duties: op === 'template' ? undefined : duties,
               rule: repeat && op !== 'template' ? rule : undefined,
             }
     if (
@@ -251,6 +255,83 @@ export function Editor({ s, base, recurring, propose, request }: Props) {
           void submit(s ? 'edit' : 'publish')
         }}
       >
+        {!s && !propose && !request && (
+          <details>
+            <summary>Shift responsibilities · {duties.length}</summary>
+            <p>Each published occurrence gets its own tasks. Individual instances follow the roster.</p>
+            {duties.map((d, i) => {
+              const change = (v: Partial<typeof d>) =>
+                plan(duties.map((old, j) => (i === j ? { ...old, ...v } : old)))
+              return (
+                <div className="time-block time-stack" key={i}>
+                  <label>
+                    Task template
+                    <select
+                      value={d.library ?? ''}
+                      onChange={(e) =>
+                        change({
+                          library: e.target.value || undefined,
+                          title:
+                            data.tasks.templates.find((v) => v.id === e.target.value)?.spec.title ??
+                            d.title,
+                        })
+                      }
+                    >
+                      <option value="">Custom task</option>
+                      {data.tasks.templates
+                        .filter((v) => v.kind === 'Library')
+                        .map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.spec.title}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <label>
+                    Responsibility title
+                    <input
+                      required
+                      maxLength={120}
+                      value={d.title}
+                      onChange={(e) => change({ title: e.target.value })}
+                    />
+                  </label>
+                  <label className="tick">
+                    <input
+                      type="checkbox"
+                      checked={d.required}
+                      onChange={() => change({ required: !d.required })}
+                    />
+                    Required
+                  </label>
+                  <label className="tick">
+                    <input
+                      type="checkbox"
+                      checked={d.every}
+                      onChange={() => change({ every: !d.every })}
+                    />
+                    Each partner completes a separate copy
+                  </label>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={() => plan(duties.filter((v) => v !== d))}
+                  >
+                    Remove responsibility
+                  </button>
+                </div>
+              )
+            })}
+            <button
+              disabled={duties.length >= 8}
+              className="secondary"
+              type="button"
+              onClick={() => plan([...duties, { title: '', required: true, every: false }])}
+            >
+              Add responsibility
+            </button>
+          </details>
+        )}
         {field('title', propose ? 'Suggested title (optional)' : 'Shift title')}
         <div className="time-pair">
           {when('start', 'Shift start')}

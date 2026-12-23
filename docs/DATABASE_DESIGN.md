@@ -107,3 +107,23 @@ Deploy reviewed SQL using `npm run db:migrate` and `npm run test:db:migrate`. Ge
 | ChatCommand | Monotonic command sequence, account-scoped request ID, digest and result reference. The replay table contains no submitted text. |
 
 The existing TimeNotice key groups chat activity by recipient and room. Access is checked before delivery and before display. [Retention and private access](MESSAGING_PRIVACY.md) are separate from financial history. Keep the migration and stored messages if rolling the client back to 0.5.0. Stop writes first, preserve a private backup and prefer a forward correction. Do not drop the new records or run a development reset.
+
+## Tasks and historical integrity
+
+The additive [seventh migration](../apps/api/prisma/migrations/20261223060000_tasks/migration.sql) leaves prior tables and values intact. There is no conversion of existing activity text into tasks.
+
+| Relation | Purpose |
+| --- | --- |
+| TaskTemplate | Library definitions, series, per-person and shift plans with zone, cursor and version |
+| Task | One responsibility or occurrence with stable ID, business, optional shift, category, creator, lifecycle, timing, version, review flag and validated definition |
+| TaskAssignment | Current and ended responsibilities, claims and transfers with source and time |
+| TaskItem | Ordered required and optional items with worker, completion time and note |
+| TaskDependency | Explicit predecessor edge with original author and a reasoned waiver or removal |
+| TaskRecord | Typed contributions, attribution, assistance, delays, exceptions, handovers, submissions, verification and concerns with original and resolution fields |
+| TaskEvent | Immutable chronological actions and restricted revision snapshots for tasks and templates |
+| TaskMessage | Stable reference between an authorized post and task |
+| TaskSetting | Partner preference for optional task alerts |
+
+An occurrence is a task with a template and ordinal for calendar generation. Rosters use existing membership keys. Shift work, categories and optional activity references preserve context. Partial unique indexes enforce one current assignment per person and task, one active edge per pair and one open handover or verification per kind. PostgreSQL guards capacity, inserted edges, protected history and completed steps. Service versions, command replay rejection and transaction locking protect competing changes. Archived and cancelled records remain available.
+
+Apply with the [Windows upgrade steps](../README.md). If an upgrade fails, stop writes, preserve the database and inspect migration status. The prior application can ignore the additional tables for read-only diagnosis. Avoid older schedule or membership writes that would bypass reconciliation. Correct forward in an isolated copy before resuming. Never drop the new tables to undo an application update. See [inspection guidance](PGADMIN.md).

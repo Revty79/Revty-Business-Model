@@ -1,3 +1,5 @@
+import { reconcile } from '../tasks/creation.js'
+import { reminders } from '../tasks/store.js'
 import { messagingAccessEnded } from '../messages/access.js'
 import { depart } from '../schedule/store.js'
 import { scheduleReminders, stopFlag } from '../schedule/clock.js'
@@ -207,6 +209,7 @@ export async function sweep(tx: Tx) {
   if (!business) return
   const members = await team(tx, business.id)
   await scheduleReminders(tx, business.id, members, new Date())
+  await reminders(tx, business.id, members, new Date())
   const hours = await policy(tx, business.id)
   for (const s of sessions) await checkThresholds(tx, s, members, hours, new Date())
 }
@@ -266,6 +269,7 @@ export async function memberChanged(tx: Tx, user: Identity, id: string, accessEn
   if (off.count) await changeReviewer(c, m, false)
   if (accessEnded) {
     await depart(c, m)
+    await reconcile(c, id)
     await messagingAccessEnded(c, id)
     const s = await tx.workSession.findFirst({ where: { memberId: m.memberId, end: null } })
     if (s) await stop(c, await checkThresholds(tx, s, c.people, c.hours, c.now), true)

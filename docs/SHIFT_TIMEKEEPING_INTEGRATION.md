@@ -41,3 +41,7 @@ Shift lifecycle is displayed separately. A clock must link to the specific assig
 | No applicable work | Scheduled before start, Awaiting clock-in from start, Late — awaiting clock-in strictly after the configured tolerance and Needs review at or after the end. |
 
 Messaging, including the handover shortcut in the current shift panel, cannot change recorded time, the review history or accepted participation.
+
+## Tasks at handoff
+
+Task assignments never authorize a clock-in or create attendance. The open session shows relevant responsibilities. The summary can include completed activity text and an explanation of remaining work. [Handover acceptance](TASK_HANDOVERS.md) moves the outstanding responsibility only. Existing clock intervals, attendance and participation stay with the people who recorded them.

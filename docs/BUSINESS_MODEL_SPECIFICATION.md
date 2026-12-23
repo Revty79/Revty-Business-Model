@@ -1,6 +1,6 @@
 # Revty Business Model · Version 1.0 financial specification
 
-This is the authoritative specification for the simulation. Application 0.5.1 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
+This is the authoritative specification for the simulation. Application 0.6.0 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
 
 ## Permanent principles
 
@@ -80,3 +80,14 @@ All authenticated roles will eventually see business revenue, expenses, reserve 
 ## Internal coordination
 
 Messages, handovers, presence of a scheduled shift, read positions, acknowledgments, moderation decisions and provisional attendance labels have no financial weight. Only the timekeeping workflow can establish accepted working time. Discussion never transfers a position or consents to a pay change. Simulation inputs and compensation mathematics are unchanged.
+
+## Permanent principle for tasks
+
+Task management exists to establish clear responsibilities,
+document accomplishments, coordinate collective efforts and
+identify opportunities for improvement.
+
+Task records must never automatically alter compensation,
+accepted working time or financial participation.
+
+Every accepted working hour carries equal financial value. Neither title nor task difficulty changes that value. Helping, additional accomplishments, delays, incomplete duties and the partner’s explanation belong in the operational record. No task creates time, deductions, pay grades or productivity multipliers. The [review process](TASK_ACCOUNTABILITY.md) is separate from time corrections.

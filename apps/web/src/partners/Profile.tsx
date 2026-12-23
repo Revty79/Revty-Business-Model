@@ -285,6 +285,9 @@ export function PartnerProfile({ viewer, refresh }: Props) {
           <Avatar name={p.name} />
           <div>
             <h1>{p.name}</h1>
+            <Link className="text-btn" to={'/tasks/person/' + p.id}>
+              Team responsibilities
+            </Link>
             <p>
               {roleLabel[p.role]} · {statusLabel[p.status]}
               {p.title ? ' · ' + p.title : ''}

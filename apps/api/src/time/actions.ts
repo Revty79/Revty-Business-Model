@@ -1,3 +1,5 @@
+import { taskInput, perform } from '../tasks/actions.js'
+import { reconcile } from '../tasks/creation.js'
 import { scheduleAction, scheduleInput } from '../schedule/actions.js'
 import { associate, respondToEnd } from '../schedule/clock.js'
 import { z } from 'zod'
@@ -47,6 +49,7 @@ const instant = z.int().min(0).max(8640000000000000)
 const interval = z.strictObject({ start: instant, end: instant })
 const timing = interval.extend({ pauses: z.array(interval).max(200), summary })
 const command = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('task'), viewer: id, command: taskInput }),
   z.strictObject({ action: z.literal('schedule'), command: scheduleInput }),
   z.strictObject({
     action: z.literal('shiftEnd'),
@@ -140,8 +143,12 @@ function checked(t: z.infer<typeof timing>, c: Context): Snapshot {
 async function administrative(c: Context, x: Exclude<Input, { id: string }>) {
   const { tx, me, people, businessId, now } = c
   switch (x.action) {
+    case 'task':
+      requireRight(x.viewer === me.id)
+      return perform(c, x.command)
     case 'schedule':
-      return scheduleAction(c, x.command)
+      await scheduleAction(c, x.command)
+      return reconcile(c)
     case 'read':
       await tx.timeNotice.updateMany({
         where: { userId: me.id, id: x.noticeId, read: false },

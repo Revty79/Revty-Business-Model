@@ -75,6 +75,12 @@ it('upgrades a populated Pass 2 schema with no change to accounts, original invi
     )
     const old = await c.query('SELECT to_jsonb(s) FROM "Shift" s')
     await migrate('20261222050000_messaging')
+    await c.query(`INSERT INTO "ChatRoom" (id,"businessId",kind,title,canonical) SELECT gen_random_uuid(),id,'General','General','general' FROM "Business";
+    INSERT INTO "ChatMessage" (id,"roomId","authorId",kind,body) SELECT gen_random_uuid(),r.id,m."userId",'Text','Fictional team note' FROM "ChatRoom" r,"Membership" m`)
+    const posts = await c.query('SELECT to_jsonb(p) FROM "ChatMessage" p')
+    await migrate('20261223060000_tasks')
+    expect((await c.query('SELECT to_jsonb(p) FROM "ChatMessage" p')).rows).toEqual(posts.rows)
+    expect((await c.query('SELECT * FROM "Task"')).rowCount).toBe(0)
     expect((await c.query('SELECT to_jsonb(s) FROM "Shift" s')).rows).toEqual(old.rows)
     expect(await sessions()).toEqual(existing)
     expect(await original()).toEqual(before)

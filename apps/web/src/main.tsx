@@ -26,6 +26,7 @@ import { Partners } from './partners/Partners'
 import { PartnerProfile } from './partners/Profile'
 import { Avatar, Brand, Simulation, Theme } from './ui'
 
+const Tasks = lazy(() => import('./tasks/Tasks'))
 const Messages = lazy(() => import('./messages/Messages'))
 const Simulator = lazy(() => import('./simulator/Simulator'))
 
@@ -48,7 +49,7 @@ function Workspace({
     <NavLink
       key={path}
       to={path}
-      end={!['/partners', '/time', '/messages', '/schedule'].includes(path)}
+      end={!['/partners', '/time', '/messages', '/tasks', '/schedule'].includes(path)}
       className="nav-item"
       onClick={() => menu.current?.close()}
     >
@@ -133,6 +134,16 @@ function Workspace({
             </p>
           )}
           <Routes>
+            <Route
+              path="/tasks/:tab?/:id?"
+              element={
+                <TimeGate>
+                  <Suspense fallback={<p>Opening tasks…</p>}>
+                    <Tasks />
+                  </Suspense>
+                </TimeGate>
+              }
+            />
             <Route
               path="/messages/:room?/:id?"
               element={

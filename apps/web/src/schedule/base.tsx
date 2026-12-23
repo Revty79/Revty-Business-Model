@@ -309,6 +309,7 @@ export function Card({
   const [confirming, confirm] = useState(false),
     [invite, pick] = useState('')
   const mine = s.assignments.filter((a) => a.userId === me.id)
+  const duties = data.tasks.rows.filter((t) => t.shiftId === s.id && t.state !== 'Cancelled')
   const commitment = mine.find((a) => a.state === 'Claimed')
   const issues = eligibility(s, me.id, own, policy, now)
   const time = scheduled(own, { from: now, until: Infinity })
@@ -398,6 +399,18 @@ export function Card({
             Discuss this shift
           </Link>
         )}
+      {(duties.length > 0 || admin) && (
+        <div className="clock-row">
+          <Link className="text-btn" to={'/tasks/shift/' + s.id}>
+            Shift tasks · {duties.filter((t) => t.state === 'Completed').length} / {duties.length} done
+          </Link>
+          {admin && s.state === 'Published' && (
+            <Link className="text-btn" to={'/tasks/new/' + s.id}>
+              Add task
+            </Link>
+          )}
+        </div>
+      )}
       {s.priority === me.id && s.start > now && (
         <div className="time-tip">
           First offer to you. Open to everyone at start.

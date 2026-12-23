@@ -81,6 +81,7 @@ export type Entry = Span & {
 }
 export type Notice = {
   chat?: string
+  task?: string
   schedule?: boolean
   id: string
   sessionId: string | null
@@ -89,6 +90,7 @@ export type Notice = {
   read: boolean
 }
 export type TimeData = {
+  tasks: import('./tasks.js').TaskData
   schedule: ScheduleData
   now: number
   me: string

@@ -43,3 +43,7 @@ Use **Scheduling Settings** to adjust these rules. Save once and refresh after a
 ## Read the individual label
 
 Use the management attendance list and expand records to see each person's evidence and reviews. A live shift with nobody clocked in can still need coverage. Crossing the late threshold changes the individual label only. The end of an unattended shift triggers **Needs review**. Verify facts before recording a decision such as **Missed**. A chat message cannot record a decision or a time correction. Keep absence reasons in the existing private workflow. Use [shift discussion and announcements](TEAM_MESSAGING.md) for team-safe instructions.
+
+## Add shift responsibilities
+
+Use **Shift responsibilities** while creating an occurrence or a series. Choose custom work or a reusable task template. Select required or optional and one shared result or separate duties per claimant. Add named work after publication from the shift card. Check the completed count and **Task Management → Unassigned** after a roster change. Cancellation preserves completed work and closes outstanding duties. Review cancelled prerequisites and add replacement work explicitly if a shift is reopened. See [task management](TASK_MANAGEMENT.md).

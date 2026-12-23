@@ -1,3 +1,4 @@
+import { readTasks } from '../tasks/store.js'
 import { scopes, notices as chatEvent } from '../messages/access.js'
 import { readSchedule, millis } from '../schedule/store.js'
 import type { FastifyInstance } from 'fastify'
@@ -55,13 +56,13 @@ export async function readTime(c: Context): Promise<TimeData> {
     }
     return (id: string) => groups.get(id) ?? []
   }
-  const tasks = group(activities),
+  const bySession = group(activities),
     clock = group(events),
     cases = group(disputes),
     changes = group(requests)
   const records = base.map((r) => ({
     ...r,
-    activities: tasks(r.id),
+    activities: bySession(r.id),
     events: clock(r.id),
     disputes: cases(r.id),
     requests: changes(r.id),
@@ -200,13 +201,18 @@ export async function readTime(c: Context): Promise<TimeData> {
       status: m.status,
       reviewer: m.reviewer && (me.role === 'OWNER' || m.id === me.id),
     }))
+  const tasks = await readTasks(c)
   const allNotices = await tx.timeNotice.findMany({ where: { userId: me.id }, orderBy: { at: 'desc' } })
   const allowed = allNotices.some((n) => n.event.startsWith('chat/'))
     ? new Set((await scopes(c)).map((r) => chatEvent(r.room.id)))
     : new Set<string>()
   const notices = allNotices
+    .filter(
+      (n) => !n.event.startsWith('task/') || tasks.rows.some((t) => t.id === n.event.split('/')[1]),
+    )
     .filter((n) => !n.event.startsWith('chat/') || allowed.has(n.event))
     .map((n) => ({
+      task: n.event.startsWith('task/') ? n.event.split('/')[1] : undefined,
       chat: allowed.has(n.event)
         ? n.event.slice(5)
         : n.event.startsWith('moderation/')
@@ -221,6 +227,7 @@ export async function readTime(c: Context): Promise<TimeData> {
     }))
   const categories = await tx.workCategory.findMany({ orderBy: [{ builtIn: 'desc' }, { id: 'asc' }] })
   return {
+    tasks,
     schedule: await readSchedule(c),
     now: +now,
     me: me.id,

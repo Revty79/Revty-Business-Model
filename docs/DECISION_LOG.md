@@ -1,5 +1,13 @@
 # Decision log
 
+## 2026-12-23 · Responsibilities and accountability 0.6.0
+
+- Keep a shared result and individual instances distinct. A single contribution can reference an existing activity. Accepted participation remains exclusively under timekeeping.
+- Preserve one task across voluntary handovers. Require an affirmative recipient decision before changing responsibility. Team discussion is a separate optional communication.
+- Use explicit prerequisite edges and business-date matching across recurring series. A cancellation needs a management decision. Reopening invalidates readiness while retaining and flagging affected completed work.
+- Preserve immutable event snapshots alongside current state. Restrict management notes, concern contents and personal time notes separately. Keep team operational history visible to active members.
+- Reuse the scheduling calendar and time command transaction. Use a 60-date window, manually extended, one-hour reminders and opt-out opportunity broadcasts as provisional defaults. Preserve the roadmap and stop before 6A.
+
 ## 2026-12-22 · Team communication and attendance 0.5.1
 
 - Determine individual attendance from linked work, configured thresholds, assignment state and explicit review. Keep the shift lifecycle separate. Messages have no timekeeping, scheduling or financial authority.

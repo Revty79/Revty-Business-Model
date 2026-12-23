@@ -139,9 +139,14 @@ export function Thread({ room: r, target }: { room: Room; target?: number }) {
           <h2>{r.title}</h2>
           <small>{desc}</small>
           {r.shift && (
-            <Link to={'/schedule/shift/' + r.shift.id}>
-              {stamp(r.shift.start, inbox.zone)} · {r.shift.location} · Shift details
-            </Link>
+            <>
+              <Link className="text-btn" to={'/tasks/shift/' + r.shift.id}>
+                Shift tasks
+              </Link>
+              <Link to={'/schedule/shift/' + r.shift.id}>
+                {stamp(r.shift.start, inbox.zone)} · {r.shift.location} · Shift details
+              </Link>
+            </>
           )}
         </div>
         <button

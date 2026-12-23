@@ -55,6 +55,7 @@ export type Bulletin = {
   link: string
 }
 export type Post = {
+  task?: { id: string; title: string }
   id: string
   seq: number
   roomId: string

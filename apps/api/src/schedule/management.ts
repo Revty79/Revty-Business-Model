@@ -1,3 +1,5 @@
+import { attach, template, retime, type Duty } from '../tasks/creation.js'
+import { emptySpec } from '../../../../packages/shared/tasks.js'
 import { z } from 'zod'
 import {
   definition,
@@ -31,6 +33,17 @@ export const management = z.discriminatedUnion('op', [
     data: definition,
     publish: z.boolean(),
     rule: recurrence.optional(),
+    duties: z
+      .array(
+        z.strictObject({
+          title: z.string().trim().min(1).max(120),
+          required: z.boolean(),
+          every: z.boolean(),
+          library: z.uuid().optional(),
+        }),
+      )
+      .max(8)
+      .optional(),
   }),
   z.strictObject({
     op: z.literal('edit'),
@@ -96,6 +109,7 @@ async function seriesBatch(
   zone: string,
   id?: string,
   cursor = 0,
+  duties: Duty[] = [],
 ) {
   const batch = generate(anchor, rule, zone, cursor)
   const future = batch.shifts.filter((o) => o.data.start > +c.now)
@@ -103,7 +117,17 @@ async function seriesBatch(
   const series = id
     ? await c.tx.shiftSeries.update({ where: { id }, data: { cursor: batch.cursor } })
     : await c.tx.shiftSeries.create({ data: { anchor, zone, rule, cursor: batch.cursor } })
-  for (const o of future) await create(c, o.data, publish, series.id, o.ordinal)
+  if (!id && duties.length) {
+    const plan = await template(c, 'Shift series', emptySpec(anchor.categories[0]), null, series.id)
+    await c.tx.taskTemplate.update({ where: { id: plan.id }, data: { data: { duties } } })
+  } else if (id) {
+    const plan = await c.tx.taskTemplate.findFirst({ where: { seriesId: id, kind: 'Shift series' } })
+    if (plan) duties = (plan.data as { duties: Duty[] }).duties
+  }
+  for (const o of future) {
+    const shift = await create(c, o.data, publish, series.id, o.ordinal)
+    await attach(c, shift, o.data.categories[0], duties)
+  }
   const event = await record(
     c,
     'SERIES_GENERATED',
@@ -144,9 +168,10 @@ export async function manage(c: Context, x: Input) {
             x.rule.days.includes(zoned(x.data.start, zone).dayOfWeek),
           'Include the starting weekday.',
         )
-        return seriesBatch(c, x.data, x.rule, x.publish, zone)
+        return seriesBatch(c, x.data, x.rule, x.publish, zone, undefined, 0, x.duties)
       }
       const s = await create(c, x.data, x.publish)
+      await attach(c, s, x.data.categories[0], x.duties ?? [])
       if (x.publish) await announce(c, 1, s.title, s.id)
       return
     }
@@ -288,6 +313,7 @@ export async function manage(c: Context, x: Input) {
       where: { id: row.id },
       data: { ...(await validatedFields(c, d)), version: { increment: 1 } },
     })
+    await retime(c, row, after.end)
     await record(
       c,
       'SHIFT_CHANGED',

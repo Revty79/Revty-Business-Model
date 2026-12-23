@@ -1,4 +1,4 @@
-# Testing Revty 0.5.1
+# Testing Revty 0.6.0
 
 ## Run automated checks
 
@@ -90,3 +90,11 @@ Run destructive checks only on a disposable local copy with a fresh `.env`, its 
 3. [Message API cases](../tests/messages-api.ts) run after the membership, time and schedule journeys in the same disposable business. Check status, authority, admission, read cursors, reactions, revisions, moderation, notifications, concurrent requests, occurrence changes, expiration and protected evidence. Use the transaction-local UTC helper for direct timestamp fixtures. Wrong server time zone handling can make an expired record look valid.
 4. [Browser journeys](../tests/workspace.spec.ts) exercise General, drafts, replies, escaping, links and overflow at 360, 390, 430, 768, 1024 and 1440 pixels. Separate browser contexts cover delivery after a lost response, explicit retry, reconnect, read state, membership removal, renewed acknowledgment and scroll position. Inspect only shared fictional screenshots. Never attach private reports, test output containing messages or credentials.
 5. Recreate [Summit Studio](TEAM_MESSAGING.md#try-summit-studio-on-windows) only in the disposable test database. Use distinct browser profiles. Check the two private threads are absent for unrelated accounts, new group members cannot find older posts, and released participants cannot open the shift from a saved link. Check inspection metadata and permissions using the [pgAdmin steps](PGADMIN.md#inspect-messaging). End the demo before testing a repeat seed. The development workspace must never be reset for these tests.
+
+## Pass 6 acceptance
+
+1. Use the guarded commands above. Keep the demo stopped during the run. Check the real exit code for type checking, build, the combined suite, `npm.cmd run test:engine` and dependency audit. The previous 235 ordinary checks and randomized suite remain in place.
+2. [Calendar and status tests](../tests/tasks.test.ts) cover leap years, overnight deadlines, missing and repeated local times, weekday selection, bounds, dependency branches and overlapping overdue conditions. [Task API tests](../tests/tasks-api.ts) run within the shared test workspace after messaging. Check role loss, private drafts, reminders, claim and submission races, cycle prevention, waiver reasons, re-verification, transfers, clock-out, historical credit and shift changes.
+3. [Migration rehearsal](../tests/upgrade.test.ts) uses a rollback-only test schema. For a populated upgrade, start with an isolated seeded 0.5.1 test database. Before a suite resets it, compare every original table, membership history and monthly participation before and after `npm.cmd run test:db:migrate`. No new tasks should appear automatically. Keep row snapshots in memory. Repeat seeding on the disposable test fixture and check existing records remain unchanged.
+4. Browser journeys at 360, 390, 430, 768, 1024 and 1440 pixels create a task, check that a required step gates completion, confirm the saved state, finish and inspect the board. Check the manager and partner blocker journey. Examine ignored local screenshots and the accessibility checks at 390 and 1440. Use the [practice sequence](PASS_6_REPORT.md) for cross-role demonstrations.
+5. Check [inspection access](PGADMIN.md) after migrations. Verify all ten task views as the inspection role in both local databases and the development editor in development. Check read-only access and absence of raw grants, private content and secrets. Never test access on a production target.

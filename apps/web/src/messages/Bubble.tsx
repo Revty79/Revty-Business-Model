@@ -160,6 +160,11 @@ export function Bubble({
         <p>Message removed</p>
       ) : (
         <>
+          {p.task && (
+            <Link className="text-btn" to={'/tasks/item/' + p.task.id}>
+              Open task · {p.task.title}
+            </Link>
+          )}
           {p.kind === 'Handover' && <strong className="bulletin-label">Shift handover</strong>}
           {p.reply === false ? (
             <small>Original unavailable</small>

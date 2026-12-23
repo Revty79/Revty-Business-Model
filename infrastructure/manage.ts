@@ -142,6 +142,27 @@ CREATE OR REPLACE VIEW inspection."MonthlyParticipation" AS
  ), minutes AS (
  SELECT *,round(seconds/60) AS "acceptedMinutes" FROM shares)
  SELECT *,100*"acceptedMinutes"/nullif(sum("acceptedMinutes") OVER (PARTITION BY month),0) AS "confirmedPercent" FROM minutes;
+CREATE OR REPLACE VIEW inspection."TaskList" AS
+ SELECT t.id,t.title,t.kind,t.priority,c.name AS category,t.state,t.required,t.earliest,t.due,t."completedAt",t.review FROM "Task" t JOIN "WorkCategory" c ON c.id=t."categoryId" WHERE t.state<>'Draft';
+CREATE OR REPLACE VIEW inspection."TaskAssignments" AS
+ SELECT t.id,t.title,u.name,a.source,a.at,a."endedAt" FROM "TaskAssignment" a JOIN inspection."TaskList" t ON t.id=a."taskId" JOIN "User" u ON u.id=a."userId";
+CREATE OR REPLACE VIEW inspection."ShiftTasks" AS
+ SELECT t.id,t.title,s.title AS shift,s.id AS "shiftId",s.start,s."end",t.state FROM "Task" t JOIN "Shift" s ON s.id=t."shiftId" WHERE t.state<>'Draft';
+CREATE OR REPLACE VIEW inspection."TaskChecklist" AS
+ SELECT t.id,t.title,count(*) FILTER(WHERE i.required) AS required,count(i.at) FILTER(WHERE i.required) AS done,count(i.at) FILTER(WHERE NOT i.required) AS optional FROM "TaskItem" i JOIN inspection."TaskList" t ON t.id=i."taskId" GROUP BY t.id,t.title;
+CREATE OR REPLACE VIEW inspection."TaskDependencies" AS
+ SELECT t.id,t.title,p.title AS prerequisite,p.id AS "priorId",p.state AS progress,d.state AS requirement,d."decidedAt" FROM "TaskDependency" d JOIN inspection."TaskList" t ON t.id=d."taskId" JOIN inspection."TaskList" p ON p.id=d."priorId";
+CREATE OR REPLACE VIEW inspection."TaskContributors" AS
+ SELECT t.id,t.title,u.name AS actor,p.name AS recipient,r.kind,r.category,r.state,r.at,r."resolvedAt",d.name AS resolver FROM "TaskRecord" r JOIN inspection."TaskList" t ON t.id=r."taskId" JOIN "User" u ON u.id=r."actorId" LEFT JOIN "User" p ON p.id=r."recipientId" LEFT JOIN "User" d ON d.id=r."resolverId" WHERE r.kind IN ('Contribution','Attribution');
+CREATE OR REPLACE VIEW inspection."TaskObstacles" AS
+ SELECT t.id,t.title,u.name AS actor,p.name AS recipient,r.kind,r.category,r.state,r.at,r."resolvedAt",d.name AS resolver FROM "TaskRecord" r JOIN inspection."TaskList" t ON t.id=r."taskId" JOIN "User" u ON u.id=r."actorId" LEFT JOIN "User" p ON p.id=r."recipientId" LEFT JOIN "User" d ON d.id=r."resolverId" WHERE r.kind IN ('Block');
+CREATE OR REPLACE VIEW inspection."TaskHandovers" AS
+ SELECT t.id,t.title,u.name AS actor,p.name AS recipient,r.kind,r.category,r.state,r.at,r."resolvedAt",d.name AS resolver FROM "TaskRecord" r JOIN inspection."TaskList" t ON t.id=r."taskId" JOIN "User" u ON u.id=r."actorId" LEFT JOIN "User" p ON p.id=r."recipientId" LEFT JOIN "User" d ON d.id=r."resolverId" WHERE r.kind IN ('Handover');
+CREATE OR REPLACE VIEW inspection."TaskVerification" AS
+ SELECT t.id,t.title,u.name AS actor,p.name AS recipient,r.kind,r.category,r.state,r.at,r."resolvedAt",d.name AS resolver FROM "TaskRecord" r JOIN inspection."TaskList" t ON t.id=r."taskId" JOIN "User" u ON u.id=r."actorId" LEFT JOIN "User" p ON p.id=r."recipientId" LEFT JOIN "User" d ON d.id=r."resolverId" WHERE r.kind IN ('Verification','Exception');
+CREATE OR REPLACE VIEW inspection."TaskCompletion" AS
+ SELECT category,count(*) AS tasks,count(*) FILTER(WHERE state='Completed') AS completed,count(*) FILTER(WHERE state NOT IN ('Cancelled','Completed') AND due<now()) AS overdue FROM inspection."TaskList" GROUP BY category;
+GRANT SELECT ON inspection."TaskList",inspection."TaskAssignments",inspection."ShiftTasks",inspection."TaskChecklist",inspection."TaskDependencies",inspection."TaskContributors",inspection."TaskObstacles",inspection."TaskHandovers",inspection."TaskVerification",inspection."TaskCompletion" TO ${viewers};
 CREATE OR REPLACE VIEW inspection."ConversationCounts" AS
  SELECT kind,count(*) AS conversations FROM "ChatRoom" GROUP BY kind;
 CREATE OR REPLACE VIEW inspection."ConversationMetadata" AS

@@ -984,3 +984,62 @@ test('reading above the latest message holds position until the reader catches u
   })
   await device.close()
 })
+for (const width of [360, 390, 430, 768, 1024, 1440]) {
+  test(
+    'create, check a required step and complete one responsibility at ' + width + 'px',
+    async ({ page }) => {
+      await asMember(page, ownerSession, width, '/tasks')
+      await link(page, 'Create task').click()
+      const title = 'Prepare sample prints ' + width
+      await field(page, 'Task title').fill(title)
+      await page.getByRole('combobox', { name: 'Responsibility type' }).selectOption('Individual')
+      await page.locator('fieldset input').first().check()
+      await page.locator('summary').filter({ hasText: 'Checklist' }).click()
+      await button(page, 'Add step').click()
+      await field(page, 'Step 1').fill('Inspect the proof')
+      await button(page, 'Publish task').click()
+      await expect(page).toHaveURL(/tasks\/team/)
+      const card = page.locator('.task-card').filter({ hasText: title })
+      await expect(card).toBeVisible()
+      await expect(card.getByRole('button', { name: 'Complete task' })).toHaveCount(0)
+      await card.getByRole('checkbox').click()
+      await expect(card.getByRole('checkbox')).toBeChecked()
+      await expect(card.getByRole('button', { name: 'Complete task' })).toBeVisible()
+      await check(page)
+      if (width === 390 || width === 1440) {
+        await shot(page, 'tasks-' + width)
+        await accessible(page)
+      }
+      await card.getByRole('button', { name: 'Complete task' }).click()
+      await expect(card.locator('.task-state')).toHaveText('Completed')
+      await button(page, 'Board view').click()
+      await expect(page.locator('.task-board')).toBeVisible()
+      await check(page)
+    },
+  )
+}
+test('manager reviews operations and partner reports a blocker without management authority', async ({
+  page,
+  browser,
+}) => {
+  await asMember(page, managerSession, 1024, '/tasks/manage')
+  await page.locator('summary').filter({ hasText: 'Operational measurements' }).click()
+  await expect(page.getByText('Completion by category')).toBeVisible()
+  await link(page, 'Create task').click()
+  await field(page, 'Task title').fill('Package the sample cards')
+  await button(page, 'Publish task').click()
+  await expect(page).toHaveURL(/tasks\/team/)
+  const partner = await browser.newPage({ baseURL: process.env.APP_ORIGIN })
+  await asMember(partner, partnerSession, 360, '/tasks/available')
+  await expect(partner.locator('.task-mobile-nav option[value="manage"]')).toHaveCount(0)
+  await button(partner, 'Claim task').click()
+  await partner.getByRole('combobox', { name: 'Task areas' }).selectOption('mine')
+  await partner.locator('.task-link').filter({ hasText: 'Package the sample cards' }).click()
+  await partner.locator('summary').filter({ hasText: 'Report obstacle' }).click()
+  await partner.getByRole('combobox', { name: 'Cause' }).selectOption('Missing materials')
+  await partner.getByRole('textbox', { name: 'Explain and report obstacle' }).fill('Need recycled paper')
+  await button(partner, 'Explain and report obstacle').click()
+  await expect(partner.getByText('Other work you can do')).toBeVisible()
+  await check(partner)
+  await partner.close()
+})

@@ -37,3 +37,7 @@ Follow the [Windows demo steps and account map](TIMEKEEPING.md#try-summit-studio
 Choose **Discuss this shift** on My Schedule, an authorized team card or the shift detail. Current claimants and management can read earlier coordination for that occurrence. Released or exchanged partners lose assignment access. Check the date on recurring opportunities. Use **@** to request help or label a handover. Coverage requests in [Messages](TEAM_MESSAGING.md) leave your assignment in place. Use the existing release and exchange actions for a formal change.
 
 A shift marked **In progress** can have partners **Awaiting clock-in**. Check the individual label beside your name or expand attendance. See [how status is determined](SHIFT_TIMEKEEPING_INTEGRATION.md#individual-attendance).
+
+## Responsibilities for an occurrence
+
+Look for **Shift tasks** on schedule cards. A claim makes shift-wide and per-participant work available through [Tasks](TASK_MANAGEMENT.md). Release or exchange reconciles the roster while preserving completed responsibilities and authored contributions. Check personal assignments that need another person. A task claim cannot book a shift.

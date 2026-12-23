@@ -1,3 +1,4 @@
+import { SessionTasks, TaskRecap } from '../tasks/common'
 import { ShiftClock } from '../schedule/ShiftClock'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -162,6 +163,13 @@ export function Summary({ row }: { row: Entry }) {
       <p>
         Clock stopped at {stamp(row.end!, data.zone)}. Your recorded time is safe. {visibility}
       </p>
+      <TaskRecap
+        row={row}
+        append={(value) => {
+          setText((old) => (old + '\n' + value).trim().slice(0, 4000))
+          show(false)
+        }}
+      />
       {row.flag && <b>{row.flag} · Independent review required</b>}
       <label>
         Work summary
@@ -346,6 +354,7 @@ export function Clock() {
             <Activities row={row} />
           </>
         )}
+        <SessionTasks working={!!row} />
         {me.reviewer && (
           <Link className="text-btn" to="/time/review">
             Review owner time

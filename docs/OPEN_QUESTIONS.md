@@ -32,3 +32,11 @@ Pass 2 uses whole minutes, exact cents and largest remainder with stable identif
 - Confirm the 30-minute correction window, history on promotion and repeat direct access, shift history for later claimants, and group succession policy before wider use.
 - Who should independently resolve a case when no eligible manager exists? Until decided it remains flagged and open.
 - Review muted and quiet-hour behavior for urgent operational notices. No emergency or external delivery is provided. Assess device keyboards, accessibility, larger group costs and the privacy of membership metadata before broader testing.
+
+## Task policy after Pass 6
+
+- Should any published responsibility have a narrower audience than active business members? Until decided, use confidential management notes and private conversations for restricted details.
+- Which responsibilities should require independent review? The current default is automatic. Independent review excludes the submitting person. Should additional contributors also be excluded?
+- Review the one-hour deadline warning, 60-date extension window and optional broadcast preference. Should operational reminders or claiming limits become configurable?
+- How should managers escalate unresolved handovers or disputed attribution, and how long should operational history remain readily available? Current records are retained with explained decisions. No automated scoring or discipline is authorized.
+- Should a shift reopened after cancellation get a fresh set of duties? For now, review prior outcomes and attach needed replacements deliberately.

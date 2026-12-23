@@ -52,3 +52,7 @@ Stop automated tests and any previous demo first. From the project directory run
 | manager2@example.test · Zara | Check the welcome desk, compare the management conversation and review a shared report resolution. Managers cannot browse the private crew group or Avery and Iris’s direct conversation unless eligible. |
 
 See [verification and limits](PASS_5A_REPORT.md). Never use personal messages or real business data in the test workspace.
+
+## Coordinate a task
+
+Use **Discuss this task** to post a linked message in General or the associated shift discussion. A [handover](TASK_HANDOVERS.md) can optionally share remaining work there. Select **Open task** on an authorized post to inspect the current responsibility. Use Tasks to accept, verify or resolve it. A posted or edited message never makes that decision.
