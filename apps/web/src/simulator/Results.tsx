@@ -1,3 +1,4 @@
+import { HoursWarning } from './HoursWarning'
 import { useEffect, useRef, useState } from 'react'
 import {
   AlertTriangle,
@@ -332,7 +333,7 @@ function How({ r }: Values) {
     </details>
   )
 }
-export function Report({ input, r }: { input: Pick<Scenario, 'target'>; r: Results }) {
+export function Report({ input, r }: { input: Pick<Scenario, 'target' | 'month'>; r: Results }) {
   const owner = r.participants.find((p) => p.role === 'OWNER')!
   return (
     <div className="sim-stack">
@@ -375,6 +376,7 @@ export function Report({ input, r }: { input: Pick<Scenario, 'target'>; r: Resul
         <div className="pay-list">
           {r.participants.map((p) => (
             <article key={p.id}>
+              <HoursWarning month={input.month} minutes={p.minutes} />
               <div className="who">
                 <div>
                   <h3>{p.name}</h3>

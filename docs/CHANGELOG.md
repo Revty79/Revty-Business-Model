@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 · 2026-12-22 · Pass 3
+
+- Extended existing accounts with partner profiles, a searchable directory, responsibilities, lifecycle controls, confidential status reasons and readable membership history.
+- Added private role-bound invitation links, renewal and revocation, five-step onboarding, informational model acknowledgment and partner recommendations.
+- Added additive migration, restricted inspection views and a guarded fictional demo on the test database. Added one-command native startup.
+- Added per-person calendar warnings without changing engine 1.0.0, financial rules or saved calculations. See [Pass 3](PASS_3_REPORT.md).
+
 ## 0.2.0 · 2026-12-22 · Pass 2
 
 - Added versioned exact-cent simulation, whole-minute participation, deterministic rounding, reconciliation, health metrics and optional earnings targets.

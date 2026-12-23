@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { ProfileFields } from './partners/Profile'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Copy, UserPlus } from 'lucide-react'
-import { roleLabel, type Viewer, type Person, type Invite } from '../../../packages/shared'
-import { api, message } from './api'
+import { ArrowRight, UserPlus } from 'lucide-react'
+import { roleLabel, type Viewer } from '../../../packages/shared'
+import { api } from './api'
 import { Avatar, Form, Input, NewPassword } from './ui'
 
 interface Props {
@@ -24,16 +24,7 @@ export function Profile({ viewer, refresh }: Props) {
             </p>
           </div>
         </div>
-        <Form
-          label="Save profile"
-          success="Profile saved."
-          action={async (data) => {
-            await api('profile', data, 'PATCH')
-            await refresh()
-          }}
-        >
-          <Input label="Display name" id="name" auto="name" initial={viewer.name} />
-        </Form>
+        <ProfileFields viewer={viewer} refresh={refresh} />
       </section>
       <section className="panel form-panel">
         <h2>Change password</h2>
@@ -96,152 +87,6 @@ export function Administration({ viewer, refresh }: Props) {
         Manage partner access
         <ArrowRight size={18} />
       </Link>
-    </div>
-  )
-}
-
-function Invitation() {
-  const [invite, setInvite] = useState<Invite>()
-  const [copied, setCopied] = useState('')
-  return (
-    <section className="panel form-panel">
-      <h2>Invite a partner</h2>
-      <p>Create a private code for one email address. A new code replaces the previous one.</p>
-      <Form
-        label="Create invitation"
-        action={async (data) => {
-          setInvite(undefined)
-          setCopied('')
-          setInvite(await api<Invite>('invitations', data))
-        }}
-      >
-        <Input label="Partner email" id="email" type="email" />
-      </Form>
-      {invite && (
-        <div className="setup-tip block-tip" role="status">
-          <p>
-            Share this code privately. The partner can select “Join your team” on the sign-in page. The
-            code expires {new Date(invite.expiresAt).toLocaleString()} on this device.
-          </p>
-          <code>{invite.code}</code>
-          <div className="flex gap-3 flex-wrap">
-            <button
-              className="secondary"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(invite.code)
-                  setCopied('Copied')
-                } catch {
-                  setCopied('Select the code above to copy it.')
-                }
-              }}
-            >
-              <Copy size={16} />
-              Copy code
-            </button>
-            <button className="secondary" onClick={() => setInvite(undefined)}>
-              Dismiss
-            </button>
-          </div>
-          {copied}
-        </div>
-      )}
-    </section>
-  )
-}
-
-function Member({ person, viewer, refresh }: Props & { person: Person }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [confirm, setConfirm] = useState('')
-  const active = person.status === 'ACTIVE'
-  const role = person.role === 'MANAGER' ? 'PARTNER' : 'MANAGER'
-  const status = active ? 'INACTIVE' : 'ACTIVE'
-  const canManage =
-    person.role !== 'OWNER' &&
-    (viewer.role === 'OWNER' || (viewer.role === 'MANAGER' && person.role === 'PARTNER'))
-  async function update() {
-    setBusy(true)
-    setError('')
-    try {
-      await api('admin/partners/' + person.id, confirm === 'role' ? { role } : { status }, 'PATCH')
-      setConfirm('')
-      await refresh()
-    } catch (e) {
-      setError(message(e))
-    } finally {
-      setBusy(false)
-    }
-  }
-  const roleLabelText = role === 'PARTNER' ? 'Remove manager access' : 'Make manager'
-  const statusText = active ? 'Deactivate' : 'Activate'
-  return (
-    <li className="member">
-      <div className="flex items-center gap-3">
-        <Avatar name={person.name} />
-        <div>
-          <b>
-            {person.name}
-            {viewer.id === person.id ? ' (you)' : ''}
-          </b>
-          <p>
-            {roleLabel[person.role]} · {active ? 'Active' : 'Inactive'}
-          </p>
-        </div>
-      </div>
-      {canManage &&
-        (confirm ? (
-          <div className="confirm">
-            <p>
-              {confirm === 'role' ? roleLabelText : statusText} for {person.name}?
-            </p>
-            <button className="secondary" disabled={busy} onClick={() => setConfirm('')}>
-              Cancel
-            </button>
-            <button className="primary" disabled={busy} onClick={update}>
-              Confirm
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-wrap gap-x-3">
-            {viewer.role === 'OWNER' && (
-              <button className="text-btn" onClick={() => setConfirm('role')}>
-                {roleLabelText}
-              </button>
-            )}
-            <button
-              className={'text-btn ' + (active ? 'danger' : '')}
-              onClick={() => setConfirm('status')}
-            >
-              {statusText}
-            </button>
-          </div>
-        ))}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-    </li>
-  )
-}
-export function Partners({ viewer, refresh, people }: Props & { people: Person[] | null }) {
-  return (
-    <div className="page narrow">
-      <h1>Partners</h1>
-      <section className="panel form-panel">
-        <h2>{viewer.business.name}</h2>
-        {people ? (
-          <ul>
-            {people.map((p) => (
-              <Member key={p.id} person={p} viewer={viewer} refresh={refresh} />
-            ))}
-          </ul>
-        ) : (
-          <p>Loading partners…</p>
-        )}
-      </section>
-      {viewer.role !== 'PARTNER' && <Invitation />}
     </div>
   )
 }

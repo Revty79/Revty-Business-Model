@@ -32,6 +32,15 @@ Fastify applies the live owner guard and business scope to each route under `/ap
 
 Simulation entry IDs are local to a revision. Only the scenario business and author refer to operational identity. Future engines must retain access to earlier version rules and stored snapshots. Opening a snapshot shows its stored results. A new save uses the current engine.
 
+## Working partners
+
+React routes under `/partners` cover the directory, profile by user ID, invitations and recommendations. The shell loads a minimal roster. Individual details, invitation metadata and recommendations use scoped API responses. `/profile` edits the signed-in person. `/join` handles a private link or manually entered code. Protected writes acquire the existing advisory lock before checking the live actor.
+
+- [Partner routes](../apps/api/src/partners.ts) handle directory, profile, review, recommendations, positions, roles and lifecycle. User.status remains the single access state for this single-membership workspace. A read-only projection joins existing events to membership. Reasons are separate.
+- [Invitation routes](../apps/api/src/invitations.ts) authorize invitations and link rotation. POST preview verifies a token. Acceptance rechecks the invitation and normalized email, then creates the user, profile, membership, review, audit events and session together. The browser never assigns the accepted role.
+- [Shared contracts](../packages/shared/partners.ts) specify model and explanation versions and authority helpers. The [calendar helper](../packages/shared/month.ts) provides UI warnings only.
+- The local demo uses the test database, its own cookie name and port, a visible label, and the management lock. This prevents concurrent resets by the normal test runner. Use separate browser profiles when testing multiple people. Loopback ports are not independent cookie domains.
+
 ## Next boundaries
 
 Future operational periods and corrections require separate records and authorization. Follow the [specification](BUSINESS_MODEL_SPECIFICATION.md) and [open questions](OPEN_QUESTIONS.md). Future Ubuntu/Caddy integration, proxy trust, TLS and backup testing require separate work and authorization.

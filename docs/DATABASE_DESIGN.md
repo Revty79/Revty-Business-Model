@@ -6,11 +6,11 @@ PostgreSQL is authoritative. [Prisma schema](../apps/api/prisma/schema.prisma) a
 | --- | --- |
 | Business | UUID, name, creation time. Unique checked true singleton flag limits the installation to one business. |
 | BusinessSettings | Business UUID primary and foreign key. One settings row created with the business. IANA zone defaults to America/Denver and currency to USD. No editable allocation data. |
-| User | UUID, normalized unique email, display name, Argon2id password hash, AccountStatus (ACTIVE or INACTIVE), creation time. |
+| User | UUID, normalized unique email, display name, Argon2id password hash, AccountStatus (ACTIVE, INACTIVE or FORMER), creation time. |
 | Membership | UUID links business to one user. Unique user ID in this release. Role is OWNER, MANAGER or PARTNER. Partial unique index allows at most one OWNER per business. Application creation and mutation rules preserve the owner. |
 | Session | UUID, user ID, unique secret digest, creation and absolute expiration instants. User and expiration indexes. Revocation removes session rows. |
 | SetupGrant | Singleton ID 1, unique digest and expiry. Empty after successful owner setup. |
-| Invitation | UUID, business, inviter, unique normalized email, digest, creation, expiration and acceptance instants. Reissuing rotates the pending code in place. Audit events preserve issue and acceptance history. |
+| Invitation | UUID, business, inviter, unique normalized email, digest, creation, expiration and acceptance instants. A name, message, non-owner role and optional revocation timestamp support the link workflow. Explicit renewal rotates the code in place. Audit events preserve issue and acceptance history. |
 | AuditEvent | UUID, optional business and actor, action, target type and UUID when known, selected JSON changes and occurrence instant. Actor can be absent on failed login. Indexes support business/time and actor lookup. Database trigger rejects updates, deletes and truncation. |
 | Simulation | Scenario UUID, business and creating user, current name, positive latest revision, creation and update instants, optional archive instant. Indexed by business, archive and update time, and by author. |
 | SimulationRevision | Composite key of scenario UUID and positive revision number. Author, creation instant, engine version, input and result JSONB objects. Separate author/time index. An append-only trigger rejects update, delete and truncate. |
@@ -21,6 +21,20 @@ The snapshot keeps fictional people with stable IDs and integer minutes, decimal
 
 Use UTC instants in PostgreSQL `timestamptz(3)` and ISO 8601 over the API. Convert to the business zone for local dates. Future period records should preserve their zone, calendar bounds, currency and exact inputs. Current settings changes must never reinterpret a closed period. Restrictive foreign keys avoid cascading history loss.
 
+## Pass 3 additive upgrade
+
+The [partner migration](../apps/api/prisma/migrations/20261222020000_partners/migration.sql) adds FORMER to AccountStatus and extends Membership with title, current departure instant and onboarding completion. User.status is authoritative for the single membership. Restoration clears current departure and preserves the dated event. Existing rows retain IDs, roles, credentials, dates and links. Old invitations default to regular partner. The original accepted time and initial invitation creation time remain intact. Status precedence is accepted, revoked, expired, pending.
+
+| New object | Purpose |
+| --- | --- |
+| PartnerProfile | Optional one-to-one User extension with first and last name, skills, biography, contact preference and an explicit management-sharing flag. User.name remains the display name. |
+| Recommendation | Business and recommending user, prospective details, reason, notes, management notes, indexed status and optional unique invitation link. No account is created by submission. |
+| ModelAcknowledgment | Immutable timestamped review with a unique user, model version and explanation version combination. Missing rows mean no recorded review. |
+| StatusReason | Private append-only text keyed to the audit event. No reason is copied into the general audit payload. |
+| MembershipHistory | Read-only view over selected original audit events with actors and subjects. Includes older account, role and invitation history without manufacturing any timestamps. |
+
+The migration adds a subject index, invitation checks and append-only triggers. It contains no seed or data backfill. Check the isolated upgrade test first, stop the app, apply `npm run db:migrate` and rebuild. Do not roll back by dropping data. Preserve the updated schema and use a compatible forward fix if needed. Older clients do not understand departed users or versioned onboarding.
+
 ## Environment separation
 
 | Database | Local schema owner | Purpose |
@@ -29,7 +43,7 @@ Use UTC instants in PostgreSQL `timestamptz(3)` and ISO 8601 over the API. Conve
 | revty_test | revty_tester | Disposable data for automation and test inspection. |
 | revty_production | None configured | Name reserved for later. No live connection or automatic setup. |
 
-The generated bootstrap login owns the local databases and marks each with an installation identifier. The checked CLI provisions local roles, revokes public database access, deploys versioned application migrations and installs the local-only inspection views and grants. The development editor trigger is also part of this local provisioning. The application schema has ten tables plus Prisma's migration ledger. The separate inspection schema has no credential-bearing tables.
+The generated bootstrap login owns the local databases and marks each with an installation identifier. The checked CLI provisions local roles, revokes public database access, deploys versioned application migrations and installs the local-only inspection views and grants. The development editor trigger is also part of this local provisioning. The application schema has fourteen tables plus Prisma's migration ledger. The separate inspection schema has no credential-bearing tables.
 
 Resets operate only on the verified target's public and inspection schemas. They remove **all** records in those schemas including audit data, rebuild the schema and restore grants. These are operator-only local development tools. Never reset valued or historical data. An explicit development phrase is required. Tests use a different login, cannot connect to development and do not run the development reset.
 

@@ -1,7 +1,9 @@
+import { model } from '../packages/shared/partners.js'
 import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { test, expect, type Page, type BrowserContext } from '@playwright/test'
 let ownerSession: Awaited<ReturnType<BrowserContext['cookies']>>
+let managerSession: typeof ownerSession, partnerSession: typeof ownerSession
 import { AxeBuilder } from '@axe-core/playwright'
 
 const password = randomBytes(24).toString('hex')
@@ -64,25 +66,40 @@ test('sets up a single owner, signs in, invites two partners and signs out', asy
   await expect(page.getByRole('status')).toContainText('Account created')
   await login(page)
   await visit(page, 'Partners')
+  await link(page, 'Invite partner').click()
   for (const [name, address] of [
     ['Noah Chen', 'manager@example.test'],
     ['Avery Quinn', 'partner@example.test'],
   ]) {
+    await field(page, 'Prospective partner name').fill(name)
     await field(page, 'Partner email').fill(address)
     await button(page, 'Create invitation').click()
+    await page.getByText('Use a private code instead').click()
     const code = page.locator('.block-tip code')
     await expect(code).toBeVisible()
-    const res = await page.request.post('/api/accept', {
-      data: { invitation: await code.textContent(), name, email: address, password },
+    const guest = await page.context().browser()!.newContext({ baseURL: process.env.APP_ORIGIN })
+    const res = await guest.request.post('/api/accept', {
+      data: {
+        invitation: await code.textContent(),
+        name,
+        email: address,
+        password,
+        firstName: name.split(' ')[0],
+        lastName: name.split(' ')[1],
+        review: { ...model, agreed: true },
+      },
       headers: { 'X-Revty': '1', Origin: process.env.APP_ORIGIN! },
     })
     expect(res.status()).toBe(200)
+    await guest.close()
     await button(page, 'Dismiss').click()
   }
-  await page.reload()
+  await page.goto('/partners')
+  await page.getByText('Noah Chen', { exact: true }).click()
   await button(page, 'Make manager').first().click()
   await button(page, 'Confirm').click()
   await expect(page.getByText('Manager · Active')).toBeVisible()
+  await link(page, 'Back to directory').click()
   await shot(page, 'partners')
   await button(page, 'Sign out').click()
   await expect(button(page, 'Sign in')).toBeVisible()
@@ -180,9 +197,13 @@ test('protects administration for a manager and allows a private invitation', as
   await expect(page.getByRole('heading', { name: /Welcome back, Noah/ })).toBeVisible()
   await visit(page, 'Partners')
   await expect(button(page, 'Make manager')).toHaveCount(0)
+  managerSession = await page.context().cookies()
+  await link(page, 'Invite partner').click()
+  await field(page, 'Prospective partner name').fill('Jordan Reed')
   const address = 'guest@example.test'
   await field(page, 'Partner email').fill(address)
   await button(page, 'Create invitation').click()
+  await page.getByText('Use a private code instead').click()
   const code = await page.locator('.block-tip code').innerText()
   const guest = await browser.newPage({
     baseURL: process.env.APP_ORIGIN,
@@ -191,13 +212,23 @@ test('protects administration for a manager and allows a private invitation', as
   await guest.goto('/login')
   await link(guest, 'Join your team').click()
   await field(guest, 'Invitation code').fill(code)
-  await field(guest, 'Your name').fill('Jordan')
+  await button(guest, 'Check invitation').click()
+  await button(guest, 'Get started').click()
+  await field(guest, 'Display name').fill('Jordan')
   await field(guest, 'Email address').fill(address)
   await field(guest, 'New password').fill(password)
   await field(guest, 'Confirm password').fill(password)
+  await button(guest, 'Continue to model').click()
+  await button(guest, 'Continue to acknowledgment').click()
+  await guest.getByRole('checkbox').check()
   await button(guest, 'Accept invitation').click()
+  await button(guest, 'Open dashboard').click()
+  await expect(guest.getByRole('heading', { name: /Welcome back, Jordan/ })).toBeVisible()
+  await button(guest, 'More').click()
+  await button(guest, 'Sign out').click()
   await expect(button(guest, 'Sign in')).toBeVisible()
   await login(guest, address)
+  partnerSession = await guest.context().cookies()
   await visit(guest, 'Partners')
   await expect(button(guest, 'Create invitation')).toHaveCount(0)
   await expect(button(guest, 'Deactivate')).toHaveCount(0)
@@ -370,6 +401,214 @@ for (const width of [360, 390, 430, 768, 1024, 1440]) {
       await saved(page).click()
       await expect(page.getByRole('article')).toHaveCount(3)
       await check(page)
+    },
+  )
+}
+
+async function asMember(page: Page, cookies: typeof ownerSession, width = 1440, path = '/partners') {
+  await page.setViewportSize({ width, height: width < 600 ? 844 : 980 })
+  await page.context().addCookies(cookies)
+  await page.goto(path)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+}
+test('owner maintains a position, changes access and restores the same former partner', async ({
+  page,
+}) => {
+  await asMember(page, ownerSession)
+  await link(page, 'My history').click()
+  await button(page, 'Review model').click()
+  await page.getByRole('checkbox').check()
+  await button(page, 'Record my review').click()
+  await expect(page.getByText(/Reviewed .*Model 1.0/)).toBeVisible()
+  await link(page, 'Back to directory').click()
+  await field(page, 'Search partners').fill('Avery')
+  await expect(page.locator('.directory-person')).toHaveCount(1)
+  await page.locator('.directory-person').click()
+  await field(page, 'Position or responsibility').fill('Project specialist')
+  await button(page, 'Save position').click()
+  await expect(page.getByText('Position saved.')).toBeVisible()
+  await button(page, 'Record departure').click()
+  await field(page, 'Private management reason (optional)').fill('End of project')
+  await button(page, 'Confirm').click()
+  await expect(button(page, 'Restore partner')).toBeVisible()
+  await expect(page.getByText(/Private reason · End of project/)).toBeVisible()
+  await link(page, 'Back to directory').click()
+  await field(page, 'Filter partners').selectOption('FORMER')
+  await page.getByText('Avery Quinn', { exact: true }).click()
+  await button(page, 'Restore partner').click()
+  await button(page, 'Confirm').click()
+  await expect(page.getByText('Former partner restored', { exact: true })).toBeVisible()
+  await accessible(page)
+  await shot(page, 'partner-profile')
+})
+test('regular partner recommends someone and management converts, replaces and revokes a link', async ({
+  page,
+  browser,
+}) => {
+  await asMember(page, partnerSession, 390)
+  await link(page, 'Recommendations').click()
+  await field(page, 'Prospective partner name').fill('Jules Birch')
+  await field(page, 'Contact information (optional)').fill('jules@example.test')
+  await field(page, 'Why do you recommend them?').fill('Collaborated on an exhibition.')
+  await button(page, 'Submit recommendation').click()
+  await expect(page.getByText('Submitted', { exact: true })).toBeVisible()
+  await expect(button(page, 'Review')).toHaveCount(0)
+  await page.getByText('Jules Birch').scrollIntoViewIfNeeded()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await shot(page, 'partner-recommendation')
+  const manager = await browser.newPage({ baseURL: process.env.APP_ORIGIN })
+  await asMember(manager, managerSession, 390, '/partners/recommendations')
+  await button(manager, 'Review').click()
+  await field(manager, 'Private management notes').fill('Interview next week')
+  await button(manager, 'Confirm').click()
+  await expect(manager.getByText('Under review', { exact: true })).toBeVisible()
+  await link(manager, 'Invite').click()
+  await expect(field(manager, 'Partner email')).toHaveValue('jules@example.test')
+  await expect(field(manager, 'Prospective partner name')).toHaveValue('Jules Birch')
+  await expect(manager.getByRole('combobox', { name: 'Assigned role' })).toHaveCount(0)
+  await button(manager, 'Create invitation').click()
+  const original = await field(manager, 'Invitation link').inputValue()
+  await button(manager, 'Dismiss').click()
+  await button(manager, 'Replace link').click()
+  await button(manager, 'Confirm').click()
+  const replacement = await field(manager, 'Invitation link').inputValue()
+  expect(original !== replacement).toBe(true)
+  await button(manager, 'Dismiss').click()
+  await button(manager, 'Revoke').click()
+  await button(manager, 'Confirm').click()
+  await expect(manager.getByRole('article').getByText('Revoked', { exact: true })).toBeVisible()
+  await manager.close()
+  await page.reload()
+  await expect(page.getByText('Invited', { exact: true })).toBeVisible()
+  await expect(page.getByText(/Interview next week/)).toHaveCount(0)
+})
+test('warns on individual excess hours, recalculates, saves and reopens without changing money', async ({
+  page,
+}) => {
+  await simulator(page, 390)
+  await choose(page, 0)
+  await field(page, 'Month').fill('2023-02')
+  await field(page, 'Person 1 hours').fill('672')
+  await expect(page.locator('.excess-hours')).toHaveCount(0)
+  await field(page, 'Person 1 minutes').fill('1')
+  await expect(page.locator('.excess-hours')).toHaveCount(1)
+  await field(page, 'Month').fill('2024-02')
+  await expect(page.locator('.excess-hours')).toHaveCount(0)
+  await field(page, 'Person 1 hours').fill('697')
+  await field(page, 'Person 2 hours').fill('700')
+  await expect(page.locator('.excess-hours')).toHaveCount(2)
+  await field(page, 'Simulation name').fill('Calendar limits')
+  await button(page, 'Save').click()
+  await expect(page.getByText(/Saved “Calendar limits”/)).toBeVisible()
+  await page.reload()
+  await saved(page).click()
+  await page
+    .getByRole('article')
+    .filter({ hasText: 'Calendar limits' })
+    .getByRole('button', { name: 'Open' })
+    .click()
+  await button(page, 'Results').click()
+  await expect(page.getByText(/2 people exceed the 696/)).toBeVisible()
+  await expect(page.locator('.pay-list .excess-hours')).toHaveCount(2)
+  await expect(summary(page)).toContainText('$30,000.00')
+  await shot(page, 'simulator-hours-warning')
+  await button(page, 'Inputs').click()
+  await field(page, 'Month').fill('2024-03')
+  await expect(page.locator('.excess-hours')).toHaveCount(0)
+})
+
+for (const width of [360, 390, 430, 768, 1024, 1440]) {
+  test(
+    'partner and invitation workflows at ' + width + 'px for all roles',
+    async ({ page, browser }) => {
+      await asMember(page, ownerSession, width)
+      await field(page, 'Sort partners').selectOption('Name')
+      await expect(page.locator('.directory-person').first()).toContainText('Avery')
+      await field(page, 'Filter partners').selectOption('MANAGER')
+      await expect(page.locator('.directory-person')).toContainText(['Noah'])
+      await field(page, 'Filter partners').selectOption('ALL')
+      await check(page)
+      if ([390, 1440].includes(width)) {
+        await shot(page, 'directory-' + width)
+        await accessible(page)
+      }
+      await link(page, 'Invite partner').click()
+      const email = 'candidate' + width + '@example.test'
+      await field(page, 'Prospective partner name').fill('Robin River ' + width)
+      await field(page, 'Partner email').fill(email)
+      await field(page, 'Personal message (optional)').fill('Welcome to the team!')
+      if (width === 1440) {
+        await page.getByRole('combobox', { name: 'Assigned role' }).selectOption('MANAGER')
+        page.once('dialog', (d) => d.accept())
+      }
+      await check(page)
+      await button(page, 'Create invitation').click()
+      const url = await field(page, 'Invitation link').inputValue()
+      await check(page)
+      const newPage = async () =>
+        (
+          await browser.newContext({ baseURL: process.env.APP_ORIGIN, viewport: page.viewportSize()! })
+        ).newPage()
+      const guest = await newPage()
+      await guest.goto(url)
+      await expect(guest.getByText('Welcome to the team!')).toBeVisible()
+      expect(guest.url().endsWith('/join')).toBe(true)
+      await expect(
+        guest.getByText(width === 1440 ? 'Manager' : 'Partner', { exact: true }),
+      ).toBeVisible()
+      await check(guest)
+      await button(guest, 'Get started').click()
+      await field(guest, 'Email address').fill(email)
+      await field(guest, 'New password').fill(password)
+      await field(guest, 'Confirm password').fill(password)
+      await check(guest)
+      await button(guest, 'Continue to model').click()
+      await expect(guest.getByText(/10 of 100/)).toBeVisible()
+      await check(guest)
+      if (width === 390 || width === 1440) {
+        await shot(guest, 'onboarding-' + width)
+        await accessible(guest)
+      }
+      await button(guest, 'Continue to acknowledgment').click()
+      await button(guest, 'Accept invitation').click()
+      await expect(guest.getByRole('checkbox')).toBeVisible()
+      await guest.getByRole('checkbox').check()
+      await button(guest, 'Accept invitation').click()
+      await button(guest, 'Open dashboard').click()
+      await expect(guest.getByRole('heading', { name: /Welcome back, Robin/ })).toBeVisible()
+      await guest.context().close()
+      const manager = await newPage()
+      await asMember(manager, managerSession, width)
+      await manager.getByText('Avery Quinn', { exact: true }).click()
+      await expect(button(manager, 'Make manager')).toHaveCount(0)
+      await expect(button(manager, 'Record departure')).toHaveCount(0)
+      await button(manager, 'Deactivate').click()
+      await button(manager, 'Confirm').click()
+      await expect(button(manager, 'Activate')).toBeVisible()
+      await button(manager, 'Activate').click()
+      await button(manager, 'Confirm').click()
+      await expect(button(manager, 'Deactivate')).toBeVisible()
+      await check(manager)
+      await manager.context().close()
+      const partner = await newPage()
+      await asMember(partner, partnerSession, width)
+      await expect(link(partner, 'Invitations')).toHaveCount(0)
+      await link(partner, 'My history').click()
+      await expect(partner.getByText('Model reviewed')).toBeVisible()
+      await check(partner)
+      await link(partner, 'Edit my profile').click()
+      await field(partner, 'Skills').fill('Planning ' + width)
+      await button(partner, 'Save profile').click()
+      await expect(partner.getByText('Profile saved.')).toBeVisible()
+      await check(partner)
+      if (width === 390) {
+        await button(partner, 'Switch to dark mode').click()
+        await visit(partner, 'Partners')
+        await field(partner, 'Search partners').fill('Robin')
+        await accessible(partner)
+        await shot(partner, 'partner-dark')
+      }
+      await partner.context().close()
     },
   )
 }

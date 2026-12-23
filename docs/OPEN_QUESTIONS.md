@@ -17,5 +17,5 @@ Pass 2 uses whole minutes, exact cents and largest remainder with stable identif
 - How do currency or time zone changes take effect without reinterpreting existing periods?
 - Which financial details require redaction or aggregation? How does a departed partner verify the applicable month while inactive?
 - Which outcomes, comparison baselines, measurement intervals, privacy protections and research consent processes will be used?
-- What recovery process verifies a locked-out owner? What invitation delivery and revocation rules should apply if an inviter loses authority?
+- What recovery process verifies a locked-out owner? Pass 3 revokes outstanding links if the issuer loses authority. Before broader deployment, what verified delivery channel, contact retention policy and access review should apply? How should former partners receive their statements without reopening a login?
 - What recovery objectives, backup custody, retention start dates and longer retention requirements apply? Obtain a separate employment, tax and payroll review before any real-world use.

@@ -18,6 +18,7 @@ enum Role {
 enum AccountStatus {
   ACTIVE
   INACTIVE
+  FORMER
 }
 
 model SetupGrant {
@@ -27,15 +28,16 @@ model SetupGrant {
 }
 
 model Business {
-  id          String            @id @default(uuid()) @db.Uuid
-  singleton   Boolean           @unique @default(true)
-  name        String
-  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
-  settings    BusinessSettings?
-  members     Membership[]
-  invitations Invitation[]
-  events      AuditEvent[]
-  simulations Simulation[]
+  id              String            @id @default(uuid()) @db.Uuid
+  singleton       Boolean           @unique @default(true)
+  name            String
+  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
+  settings        BusinessSettings?
+  recommendations Recommendation[]
+  members         Membership[]
+  invitations     Invitation[]
+  events          AuditEvent[]
+  simulations     Simulation[]
 }
 
 model BusinessSettings {
@@ -47,13 +49,16 @@ model BusinessSettings {
 }
 
 model User {
-  id                  String               @id @default(uuid()) @db.Uuid
-  email               String               @unique
+  id                  String                @id @default(uuid()) @db.Uuid
+  email               String                @unique
   name                String
   passwordHash        String
-  status              AccountStatus        @default(ACTIVE)
-  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  status              AccountStatus         @default(ACTIVE)
+  createdAt           DateTime              @default(now()) @db.Timestamptz(3)
   membership          Membership?
+  profile             PartnerProfile?
+  recommendations     Recommendation[]
+  acknowledgments     ModelAcknowledgment[]
   sessions            Session[]
   invitations         Invitation[]
   events              AuditEvent[]
@@ -62,13 +67,16 @@ model User {
 }
 
 model Membership {
-  id         String   @id @default(uuid()) @db.Uuid
-  businessId String   @db.Uuid
-  userId     String   @unique @db.Uuid
-  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  user       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
-  role       Role     @default(PARTNER)
-  joinedAt   DateTime @default(now()) @db.Timestamptz(3)
+  id          String    @id @default(uuid()) @db.Uuid
+  businessId  String    @db.Uuid
+  userId      String    @unique @db.Uuid
+  business    Business  @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role        Role      @default(PARTNER)
+  title       String    @default("")
+  departedAt  DateTime? @db.Timestamptz(3)
+  onboardedAt DateTime? @db.Timestamptz(3)
+  joinedAt    DateTime  @default(now()) @db.Timestamptz(3)
 
   @@index([businessId, role])
 }
@@ -86,31 +94,37 @@ model Session {
 }
 
 model Invitation {
-  id         String    @id @default(uuid()) @db.Uuid
-  businessId String    @db.Uuid
-  business   Business  @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  invitedBy  String    @db.Uuid
-  actor      User      @relation(fields: [invitedBy], references: [id], onDelete: Restrict)
-  email      String    @unique
-  digest     String    @unique
-  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
-  expiresAt  DateTime  @db.Timestamptz(3)
-  acceptedAt DateTime? @db.Timestamptz(3)
+  id             String          @id @default(uuid()) @db.Uuid
+  businessId     String          @db.Uuid
+  business       Business        @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  invitedBy      String          @db.Uuid
+  actor          User            @relation(fields: [invitedBy], references: [id], onDelete: Restrict)
+  email          String          @unique
+  digest         String          @unique
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  expiresAt      DateTime        @db.Timestamptz(3)
+  name           String          @default("")
+  role           Role            @default(PARTNER)
+  message        String          @default("")
+  revokedAt      DateTime?       @db.Timestamptz(3)
+  recommendation Recommendation?
+  acceptedAt     DateTime?       @db.Timestamptz(3)
 
   @@index([businessId])
 }
 
 model AuditEvent {
-  id         String    @id @default(uuid()) @db.Uuid
-  businessId String?   @db.Uuid
-  business   Business? @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  actorId    String?   @db.Uuid
-  actor      User?     @relation(fields: [actorId], references: [id], onDelete: Restrict)
-  action     String
-  targetType String
-  targetId   String?   @db.Uuid
-  changes    Json
-  occurredAt DateTime  @default(now()) @db.Timestamptz(3)
+  id            String        @id @default(uuid()) @db.Uuid
+  businessId    String?       @db.Uuid
+  business      Business?     @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  actorId       String?       @db.Uuid
+  actor         User?         @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action        String
+  targetType    String
+  targetId      String?       @db.Uuid
+  changes       Json
+  privateReason StatusReason?
+  occurredAt    DateTime      @default(now()) @db.Timestamptz(3)
 
   @@index([businessId, occurredAt])
   @@index([actorId])
@@ -146,4 +160,62 @@ model SimulationRevision {
 
   @@id([simulationId, number])
   @@index([creatorId, createdAt])
+}
+
+model PartnerProfile {
+  userId              String  @id @db.Uuid
+  user                User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  firstName           String  @default("")
+  lastName            String  @default("")
+  skills              String  @default("")
+  bio                 String  @default("")
+  contactPreference   String  @default("")
+  shareWithManagement Boolean @default(false)
+}
+
+model StatusReason {
+  eventId String     @id @db.Uuid
+  event   AuditEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  reason  String
+}
+
+model ModelAcknowledgment {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @db.Uuid
+  user               User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  modelVersion       String
+  explanationVersion String
+  acknowledgedAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([userId, modelVersion, explanationVersion])
+}
+
+enum ReviewStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  INVITED
+  DECLINED
+  WITHDRAWN
+}
+
+model Recommendation {
+  id            String       @id @default(uuid()) @db.Uuid
+  businessId    String       @db.Uuid
+  business      Business     @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  recommenderId String       @db.Uuid
+  recommender   User         @relation(fields: [recommenderId], references: [id], onDelete: Restrict)
+  name          String
+  contact       String
+  skills        String
+  reason        String
+  notes         String
+  internalNotes String       @default("")
+  status        ReviewStatus @default(SUBMITTED)
+  invitationId  String?      @unique @db.Uuid
+  invitation    Invitation?  @relation(fields: [invitationId], references: [id], onDelete: Restrict)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@index([businessId, status, createdAt])
+  @@index([recommenderId])
 }

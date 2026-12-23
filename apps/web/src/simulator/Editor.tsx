@@ -1,3 +1,4 @@
+import { HoursWarning } from './HoursWarning'
 import { useState } from 'react'
 import {
   ArrowDownLeft,
@@ -284,6 +285,9 @@ function People({ d, change, r }: Props) {
             </div>
             {!validTime(p.hours, p.extra) && (
               <p className="danger">Enter whole hours and 0–59 minutes.</p>
+            )}
+            {validTime(p.hours, p.extra) && (
+              <HoursWarning month={d.month} minutes={Number(p.hours) * 60 + Number(p.extra)} />
             )}
             {result && (
               <small>

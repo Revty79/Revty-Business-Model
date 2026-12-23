@@ -1134,3 +1134,17 @@ dialog::backdrop {
     transition: none !important;
   }
 }
+.demo-label {
+  background: #373797;
+  color: white;
+  text-align: center;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  font-weight: 650;
+  margin-left: var(--rail);
+}
+@media (max-width: 980px) {
+  .demo-label {
+    margin-left: 0;
+  }
+}

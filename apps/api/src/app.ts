@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import Fastify, { type FastifyRequest } from 'fastify'
+import Fastify, { type FastifyRequest, type FastifyReply } from 'fastify'
 import cookie from '@fastify/cookie'
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
@@ -8,7 +8,6 @@ import { z } from 'zod'
 import { db, secure, settings } from './config.js'
 import { simulationRoutes } from './simulations.js'
 import {
-  addUser,
   audit,
   code,
   createBusiness,
@@ -27,14 +26,26 @@ import {
 } from './security.js'
 import type { Role, State } from '../../../packages/shared/index.js'
 
-const cookieName = secure ? '__Host-revty' : 'revty_session'
+const cookieName =
+  settings.NODE_ENV === 'test' ? 'revty_test_session' : secure ? '__Host-revty' : 'revty_session'
 const ttl = 12 * 3600
 const cookiePolicy = { httpOnly: true, secure, sameSite: 'strict', path: '/' } as const
 const profile = { name, email, password }
 const limited = { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }
 const denied = () => new Problem(403, 'You do not have access to this action.')
 const secret = (req: FastifyRequest) => req.cookies[cookieName]
-const admins: Role[] = ['OWNER', 'MANAGER']
+import { partnerRoutes } from './partners.js'
+import { invitationRoutes } from './invitations.js'
+
+async function signIn(tx: Tx, userId: string, businessId: string, raw: string) {
+  const session = await tx.session.create({
+    data: { digest: digest(raw), userId, expiresAt: new Date(Date.now() + ttl * 1000) },
+  })
+  await audit(tx, businessId, userId, 'LOGIN_SUCCEEDED', 'Session', session.id)
+}
+function setCookie(reply: FastifyReply, raw: string) {
+  reply.setCookie(cookieName, raw, { ...cookiePolicy, maxAge: ttl })
+}
 const owners: Role[] = ['OWNER']
 const zones = new Set([...Intl.supportedValuesOf('timeZone'), 'UTC'])
 const currencies = new Set(Intl.supportedValuesOf('currency'))
@@ -99,6 +110,7 @@ export async function buildApp(staticWeb = false) {
   app.get('/api/state', async (req): Promise<State> => {
     const session = await resolveSession(db, secret(req))
     return {
+      ...(settings.NODE_ENV === 'test' && process.env.REVTY_DEMO === '1' ? { demo: true } : {}),
       initialized: !!session || !!(await db.business.findFirst({ select: { id: true } })),
       user: session?.viewer ?? null,
     }
@@ -141,14 +153,11 @@ export async function buildApp(staticWeb = false) {
         return false
       }
       await tx.session.deleteMany({ where: { expiresAt: { lte: new Date() } } })
-      const session = await tx.session.create({
-        data: { digest: digest(raw), userId: latest.id, expiresAt: new Date(Date.now() + ttl * 1000) },
-      })
-      await audit(tx, businessId, latest.id, 'LOGIN_SUCCEEDED', 'Session', session.id)
+      await signIn(tx, latest.id, latest.membership.businessId, raw)
       return true
     })
     if (!success) throw new Problem(401, 'Email or password is incorrect, or the account is inactive.')
-    reply.setCookie(cookieName, raw, { ...cookiePolicy, maxAge: ttl })
+    setCookie(reply, raw)
     return { ok: true }
   })
   app.post('/api/logout', async (req, reply) => {
@@ -161,13 +170,6 @@ export async function buildApp(staticWeb = false) {
     reply.clearCookie(cookieName, cookiePolicy)
     return { ok: true }
   })
-  app.patch('/api/profile', async (req) =>
-    mutate(req, undefined, async (tx, { viewer, businessId }) => {
-      const data = z.strictObject({ name }).parse(req.body)
-      await tx.user.update({ where: { id: viewer.id }, data })
-      await audit(tx, businessId, viewer.id, 'PROFILE_CHANGED', 'User', viewer.id, { fields: ['name'] })
-    }),
-  )
   app.post('/api/password', limited, async (req, reply) => {
     const result = await mutate(req, undefined, async (tx, { viewer, businessId }) => {
       const input = z
@@ -188,58 +190,6 @@ export async function buildApp(staticWeb = false) {
     reply.clearCookie(cookieName, cookiePolicy)
     return result
   })
-  app.get('/api/partners', async (req) => {
-    const { businessId, viewer } = await requireIdentity(db, req)
-    const members = await db.membership.findMany({
-      where: { businessId, ...(viewer.role === 'PARTNER' ? { user: { status: 'ACTIVE' } } : {}) },
-      select: { role: true, user: { select: { name: true, id: true, status: true } } },
-      orderBy: [{ role: 'asc' }, { joinedAt: 'asc' }],
-    })
-    return members.map(({ role, user }) => ({ ...user, role }))
-  })
-  app.patch('/api/admin/partners/:id', async (req) =>
-    mutate(req, admins, async (tx, { businessId, viewer }) => {
-      const { id } = z.object({ id: z.uuid() }).parse(req.params)
-      const input = z
-        .union([
-          z.strictObject({ role: z.enum(['PARTNER', 'MANAGER']) }),
-          z.strictObject({ status: z.enum(['ACTIVE', 'INACTIVE']) }),
-        ])
-        .parse(req.body)
-      const target = await tx.membership.findFirst({
-        where: { userId: id, businessId },
-        include: { user: { select: { status: true } } },
-      })
-      if (
-        !target ||
-        target.role === 'OWNER' ||
-        viewer.id === id ||
-        (viewer.role === 'MANAGER' && (target.role !== 'PARTNER' || 'role' in input))
-      )
-        throw denied()
-      if ('role' in input) {
-        if (input.role === target.role) return
-        await tx.membership.update({ where: { id: target.id }, data: input })
-        await audit(tx, businessId, viewer.id, 'ROLE_CHANGED', 'Membership', target.id, {
-          from: target.role,
-          to: input.role,
-        })
-      } else {
-        if (input.status === target.user.status) return
-        await tx.user.update({ where: { id }, data: input })
-        if (input.status === 'INACTIVE') await tx.session.deleteMany({ where: { userId: id } })
-        await audit(
-          tx,
-          businessId,
-          viewer.id,
-          input.status === 'ACTIVE' ? 'ACCOUNT_ACTIVATED' : 'ACCOUNT_DEACTIVATED',
-          'User',
-          id,
-          { from: target.user.status, to: input.status },
-        )
-      }
-    }),
-  )
   app.patch('/api/admin/settings', async (req) =>
     mutate(req, owners, async (tx, { viewer, businessId }) => {
       const input = z
@@ -262,50 +212,8 @@ export async function buildApp(staticWeb = false) {
       })
     }),
   )
-  app.post('/api/invitations', limited, async (req) =>
-    write(async (tx) => {
-      const { businessId, viewer } = await requireIdentity(tx, req, admins)
-      const input = z.strictObject({ email }).parse(req.body)
-      if (await tx.user.findUnique({ where: input }))
-        throw new Problem(409, 'That email is already registered.')
-      const raw = token()
-      const data = {
-        businessId,
-        invitedBy: viewer.id,
-        digest: digest(raw),
-        createdAt: new Date(),
-        expiresAt: new Date(Date.now() + 48 * 3600_000),
-      }
-      const invite = await tx.invitation.upsert({
-        where: input,
-        create: { ...data, ...input },
-        update: data,
-      })
-      await audit(tx, businessId, viewer.id, 'INVITATION_CREATED', 'Invitation', invite.id, {
-        expiresAt: data.expiresAt.toISOString(),
-      })
-      return { code: raw, expiresAt: data.expiresAt.toISOString() }
-    }),
-  )
-  app.post('/api/accept', limited, async (req) => {
-    const { invitation, ...person } = z.strictObject({ ...profile, invitation: code }).parse(req.body)
-    await write(async (tx) => {
-      const invite = await tx.invitation.findFirst({
-        where: {
-          email: person.email,
-          digest: digest(invitation),
-          acceptedAt: null,
-          expiresAt: { gt: new Date() },
-        },
-      })
-      if (!invite)
-        throw new Problem(400, 'Check your email and invitation code, or ask for a new invitation.')
-      const userId = await addUser(tx, invite.businessId, person, 'PARTNER')
-      await tx.invitation.update({ where: { id: invite.id }, data: { acceptedAt: new Date() } })
-      await audit(tx, invite.businessId, userId, 'INVITATION_ACCEPTED', 'Invitation', invite.id)
-    })
-    return { ok: true }
-  })
+  partnerRoutes(app, requireIdentity)
+  invitationRoutes(app, requireIdentity, signIn, setCookie)
   simulationRoutes(app, (tx, req) => requireIdentity(tx, req, owners))
   if (staticWeb) {
     await app.register(serve, { root: resolve('apps/web/dist') })

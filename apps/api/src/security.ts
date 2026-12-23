@@ -52,7 +52,10 @@ export async function audit(
   targetId: string | null,
   changes: Prisma.InputJsonObject = {},
 ) {
-  await tx.auditEvent.create({ data: { businessId, actorId, action, targetType, targetId, changes } })
+  return tx.auditEvent.create({
+    data: { businessId, actorId, action, targetType, targetId, changes, occurredAt: new Date() },
+    select: { id: true },
+  })
 }
 export async function issueKey() {
   const key = token()
@@ -106,7 +109,13 @@ export async function resolveSession(tx: Tx, secret?: string) {
           email: true,
           status: true,
           membership: {
-            select: { role: true, businessId: true, business: { include: { settings: true } } },
+            select: {
+              role: true,
+              joinedAt: true,
+              title: true,
+              businessId: true,
+              business: { include: { settings: true } },
+            },
           },
         },
       },
@@ -122,6 +131,8 @@ export async function resolveSession(tx: Tx, secret?: string) {
     viewer: {
       ...person,
       role: membership.role,
+      joinedAt: membership.joinedAt.toISOString(),
+      title: membership.title,
       business: { name: membership.business.name, timezone, currency },
     },
   }

@@ -1,3 +1,4 @@
+import { HoursSummary } from './HoursWarning'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ArrowLeftRight,
@@ -312,6 +313,7 @@ export default function Simulator({ timezone }: { timezone: string }) {
               </p>
             )}
             <Headline r={results} view={view === 'Inputs' ? () => go('Results') : undefined} />
+            <HoursSummary draft={d} />
             {view === 'Inputs' ? (
               <div className="sim-layout">
                 <fieldset className="editor" disabled={locked}>

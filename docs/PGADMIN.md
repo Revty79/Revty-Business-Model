@@ -37,6 +37,23 @@ ORDER BY role, name;
 
 - To export, open the desired table's **All Rows** grid, check any filters and row limits, and select **Download as CSV** in the results toolbar. Store exports privately outside Git. A filtered result contains only the returned rows.
 
+## Inspect partner management
+
+1. Keep existing server definitions. Start the private database with `npm.cmd run db:start`. Open the installed pgAdmin 4. Choose **Test | READ ONLY | revty_test** for fictional data, or **Development | READ ONLY | revty_development** for your workspace. Verify the label and use Query Tool to run `SELECT current_database(), current_user;`. The read-only user is **revty_inspect**.
+2. Right-click the database and choose **Refresh** after an upgrade or demo reset. Expand **Schemas → inspection → Views**. Right-click a view and choose **View/Edit Data → All Rows**. The read-only role cannot change the rows.
+3. Open **Partners** to see names, roles, dates, titles and current statuses. Copy a partner’s **id**. Open **MembershipHistory** and filter **userId** by that ID. The history includes time, actor, action and relevant transitions. A shared event can appear in multiple people’s histories. Filter by **userId** before counting events for one person.
+4. Open **Invitations** for role, inviter ID, expiry, acceptance, revocation and calculated status. Open **Recommendations** for the recommending user ID, status, dates and invitation ID. Match **invitationId** to **Invitations.id**. Contact details, messages, notes and tokens stay hidden.
+5. Open **Acknowledgments**. Match **userId**. The **onboardedAt** column indicates completed onboarding. **acknowledgedAt**, **modelVersion** and **explanationVersion** describe an actual review. Blank dates mean there is no record. An existing account can voluntarily acknowledge without onboarding again.
+6. To check counts, open Query Tool for your selected database and run the query. A fresh [demo](PARTNER_MANAGEMENT.md#start-a-fictional-demonstration-on-windows) gives eight active, one inactive and one former. Refresh the grid after changing someone’s status in Revty.
+
+```sql
+SELECT current_database() AS environment, status, count(*) AS people
+FROM inspection."Partners"
+GROUP BY status ORDER BY status;
+```
+
+Keep edits inside Revty. There is no direct access through these inspection logins to raw profiles, recommendation details, management reasons, acknowledgments, accounts, setup keys, invitation tokens or sessions. Close grid transactions before recreating a disposable demo.
+
 ## Find a simulator month
 
 Keep existing Windows server definitions. Start the native database with `npm.cmd run db:start` and open the installed pgAdmin 4. For a workspace upgraded from Pass 1, apply pending migrations with the [local commands](../README.md#local-management-commands) once. Refresh the database tree. No import is needed for existing connections.

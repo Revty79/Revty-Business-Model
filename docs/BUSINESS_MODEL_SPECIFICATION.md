@@ -1,6 +1,6 @@
 # Revty Business Model · Version 1.0 financial specification
 
-This is the authoritative specification for the simulation. Application 0.2.0 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
+This is the authoritative specification for the simulation. Application 0.3.0 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
 
 ## Permanent principles
 
@@ -49,10 +49,16 @@ Allocate cents by largest remainder both across the three shares and among worke
 
 **Provisional pending owner review.** If nobody works in a profitable month, keep the normal ownership and reserve shares and identify the entire worker share as undistributed. It stays separate, with no rollover. Dollar amounts can still reconcile while hourly rates and participation percentages are undefined. See the [formulas](FINANCIAL_ENGINE.md) for details.
 
+## Partner lifecycle and informational review
+
+Every role has identical labor weight. Acknowledgment records review of the current simulation model and explanation. It does not grant authority, change compensation or waive rights. A calendar-hour warning on a hypothetical person uses 24 hours for each day of the chosen month. It never caps time or changes the mathematics.
+
+Suspension, departure and restoration preserve accepted working time and prior history. In a future close, a person departing mid-month remains eligible for their applicable simulated distribution for accepted work. Future statements must be deliverable through an authorized process even when the original login is disabled. No operational close or delivery is implemented.
+
 ## History and transparency
 
 Closed financial periods remain locked. Historical corrections must remain traceable. Retain financial records for **at least seven years**. Calculations must be reproducible from preserved inputs and rules using exact decimals or integer minor units. Never use binary floating point for authoritative money calculations.
 
-All authenticated roles will eventually see business revenue, expenses, reserve activity, participation, working hours and compensation calculations. Exclude credentials, authentication secrets, banking credentials and unrelated private personal information. Report adverse outcomes alongside favorable ones.
+All authenticated roles will eventually see business revenue, expenses, reserve activity, participation, working hours and compensation calculations. Exclude credentials, authentication secrets, banking credentials and unrelated private personal information. This includes owner distributions, combined and individual hours, participation percentages, individual calculations and business financial history. It excludes the owner’s private hypothetical library. Report adverse outcomes alongside favorable ones.
 
 [Open questions](OPEN_QUESTIONS.md) are deliberately unresolved. Do not infer financial rules from implementation defaults or from a graph in the interface.

@@ -72,6 +72,10 @@ Each complete 100-cent block adds exactly 70 worker cents because the remainders
 
 For 500 hours, $20,000 of expenses and a $42 target the required pool is $21,000 and required revenue is $50,000. Keeping sales and costs fixed and doubling hours reduces the average to $21. A target never guarantees earnings.
 
+## Calendar advisory in application 0.3.0
+
+The independent [calendar helper](../packages/shared/month.ts) counts days using the UTC calendar and multiplies by 24 nominal hours. Each participant warns only when their own minutes exceed that count times 60. This ignores daylight saving changes, sums no other person's time and mutates no inputs, stored results or engine rules. The web client derives warnings for saved and new scenarios.
+
 ## Reproduction
 
 A saved revision includes the validated input with stable IDs, full results and engine version. Opening it reads those stored results. Preserve prior engine versions and tests when changing rules. Compare by value, since PostgreSQL JSONB may reorder object keys. See [the tests](TESTING.md) and [examples](../packages/shared/examples.ts).

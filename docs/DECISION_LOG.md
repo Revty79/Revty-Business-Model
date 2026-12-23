@@ -1,5 +1,14 @@
 # Decision log
 
+## 2026-12-22 · Partner management 0.3.0
+
+- One business and one membership per account allow the existing account status to represent access and membership. Add FORMER, retain the original join date and use the append-only history for past departures. Owner restoration restores the retained role. No deletion or automatic inactivity.
+- Use a history view over original audit events with separately protected management reasons. Contact preferences default to private. Regular partners continue to see active profiles only. Management access to a regular partner never confers elevation rights.
+- Make duplicate invitations explicit conflicts. Use the same invitation ID with a rotated secret on renewal, including replacements after revocation. Revoke pending links on loss of issuing authority. Keep one role-bound invitation per normalized email. Only the owner can invite managers.
+- Accept a current, informational model 1.0 and explanation 1.0 review during onboarding. Never synthesize earlier reviews. The existing account’s review is voluntary. Recommending someone creates no membership.
+- Keep the demo behind a confirmation on the verified disposable test profile. Use a separate cookie and port. The native startup shortcut starts the private cluster before the application.
+- Calculate nominal monthly hours independently of financial results. Allow stress tests with warnings and preserve exact cents and prior revisions.
+
 ## 2026-12-22 · Simulator 0.2.0
 
 - Engine 1.0.0 shares immutable percentages, input validation and exact arithmetic between live preview and authoritative server saves. Keep the rules version independent of the application version.

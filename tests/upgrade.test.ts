@@ -1,0 +1,51 @@
+import { it, expect } from 'vitest'
+import pg from 'pg'
+import { readFileSync } from 'node:fs'
+import { localProfile, verifyIdentity, identitySQL } from '../infrastructure/local-db.js'
+
+it('upgrades a populated Pass 2 schema with no change to accounts, original invitation, history or revisions', async () => {
+  const p = localProfile('test', true)
+  const c = new pg.Client({ connectionString: p.url })
+  const migrate = (folder: string) =>
+    c.query(
+      readFileSync('apps/api/prisma/migrations/' + folder + '/migration.sql', 'utf8')
+        .replace(/^BEGIN;\s*/, '')
+        .replace(/COMMIT;\s*$/, ''),
+    )
+  await c.connect()
+  try {
+    verifyIdentity(p, (await c.query(identitySQL)).rows[0])
+    await c.query('BEGIN; CREATE SCHEMA upgrade_fixture; SET LOCAL search_path TO upgrade_fixture')
+    await migrate('20261222000000_foundation')
+    await migrate('20261222010000_simulations')
+    await c.query(`
+    INSERT INTO "Business" (id,name) VALUES (gen_random_uuid(),'Fictional studio');
+    INSERT INTO "User" (id,name,email,"passwordHash") VALUES(gen_random_uuid(),'Studio owner','owner@example.test',gen_random_uuid()::text);
+    INSERT INTO "Membership" (id,"businessId","userId",role) SELECT gen_random_uuid(),b.id,u.id,'OWNER' FROM "Business" b,"User" u;
+    INSERT INTO "Invitation" (id,"businessId","invitedBy",email,digest,"expiresAt") SELECT gen_random_uuid(),"businessId","userId",'guest@example.test',gen_random_uuid()::text,now()+interval '1 day' FROM "Membership";
+    INSERT INTO "AuditEvent" (id,"businessId","actorId",action,"targetType","targetId",changes) SELECT gen_random_uuid(),"businessId","userId",'ACCOUNT_CREATED','User',"userId",'{}' FROM "Membership";
+    INSERT INTO "Simulation" (id,"businessId","creatorId",name,"updatedAt") SELECT gen_random_uuid(),"businessId","userId",'Original',now() FROM "Membership";
+    INSERT INTO "SimulationRevision" ("simulationId",number,"creatorId","engineVersion",input,results) SELECT id,1,"creatorId",'1.0.0','{}','{"version":"1.0.0"}' FROM "Simulation";
+  `)
+    const original = async () =>
+      (
+        await c.query(`SELECT to_jsonb(u) u, m.id,m.role,m."joinedAt",m."userId",m."businessId",
+   i.id invitation,i.digest,i."expiresAt",to_jsonb(a) a,to_jsonb(s) s,to_jsonb(r) r
+   FROM "User" u,"Membership" m,"Invitation" i,"AuditEvent" a,"Simulation" s,"SimulationRevision" r`)
+      ).rows
+    const before = await original()
+    await migrate('20261222020000_partners')
+    expect(await original()).toEqual(before)
+    expect((await c.query('SELECT role FROM "Invitation"')).rows).toEqual([{ role: 'PARTNER' }])
+    expect((await c.query('SELECT "onboardedAt" FROM "Membership"')).rows).toEqual([
+      { onboardedAt: null },
+    ])
+    expect((await c.query('SELECT action FROM "MembershipHistory"')).rows).toEqual([
+      { action: 'ACCOUNT_CREATED' },
+    ])
+    expect((await c.query('SELECT * FROM "ModelAcknowledgment"')).rows).toEqual([])
+  } finally {
+    await c.query('ROLLBACK')
+    await c.end()
+  }
+})

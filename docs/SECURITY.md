@@ -5,7 +5,9 @@ This is a local simulation. No banking, payroll, money movement, third-party aut
 ## Authentication
 
 - The terminal command issues a random 32-byte bootstrap key, valid for 15 minutes. Reissuing replaces it. A transaction checks that no business exists, consumes the grant and creates the owner, settings and audit history. No API issues a bootstrap key. The database constrains singleton creation and owner uniqueness. Protect terminal and database access.
-- Owner and manager invitations create regular partners only. A 32-byte code is returned once and must be delivered privately. It is bound to the submitted normalized email, expires in 48 hours and is consumed on success. Replacement invalidates the earlier code. There is no outbound email or independent proof of mailbox control.
+- Management invites regular partners. Only the owner can issue or renew a manager invitation. Login activation always takes the stored role. One email has one invitation record. Only explicit renewal or replacement rotates its 32-byte random code. A fresh link expires after 48 hours. Revocation, acceptance or loss of the issuer’s management access invalidates a pending link.
+- The link carries its code in a URL fragment. The signed-out client clears the fragment and sends a POST body to preview. Preview discloses the intended name, message, business and role to the token holder. No invited email or digest is returned. Do not include secrets in messages. A link and matching email do not prove mailbox control. No external delivery occurs.
+- Single-use acceptance and explicit current-version review are validated inside the locked workflow. The user, profile, membership, acknowledgment, acceptance, audit and sign-in commit together. Demo and automated test cookies use a distinct name from development.
 - Passwords accept 12–128 characters. Argon2id uses a library-generated salt, 64 MiB, three iterations and one lane. Invalid credentials, unknown users and inactive users get the same message. Unknown accounts use a dummy hash. Password changes require the current password and revoke all sessions.
 - Session secrets are random 32-byte opaque values. Only SHA-256 digests of session, invitation and setup secrets are stored. The session cookie is host-only, HttpOnly, SameSite Strict and expires after 12 hours. The server enforces the same absolute lifetime. HTTPS uses Secure and the __Host- prefix. Local HTTP is limited to the configured loopback origin. Logout deletes the session. Expired rows are pruned on successful login.
 - Fastify enforces exact origin, JSON and a custom request header on mutations. Cross-origin access is not enabled. Helmet sets security headers on the compiled application. API responses use no-store. The default body limit is 16 KiB. Only the scenario save route accepts up to 1 MiB for its bounded lists. Login, setup, password change, invitation and acceptance have in-memory throttling of 10 requests per minute per IP per route. Limits reset on restart. No forwarded IP is trusted.
@@ -18,12 +20,18 @@ This is a local simulation. No banking, payroll, money movement, third-party aut
 | Invite a partner, see inactive members | Yes | Yes | No |
 | Activate or deactivate a regular partner | Yes | Yes | No |
 | Activate or deactivate a manager | Yes | No | No |
+| Issue a manager invitation | Yes | No | No |
+| Maintain business positions | All | Regular partners | No |
+| Record departure or restore a former partner | Yes | No | No |
+| Edit own personal profile and submit or withdraw own open recommendation | Yes | Yes | Yes |
+| Review recommendations and convert open ones | Yes | Regular invitations only | No |
+| Read membership history | All | Self and regular partners | Self |
 | Grant or revoke manager authority | Yes | No | No |
 | Administration page and business settings | Yes | No | No |
 | Read, compare and manage hypothetical scenarios | Yes | No | No |
 | Change ownership, own status or foundational percentages | No | No | No |
 
-The server reloads session, membership and account status. Deactivation deletes all sessions in the same transaction. Role changes take effect on the next protected request. A manager cannot target another manager or the owner. The roster excludes email and credentials. Business settings accept name, supported currency and time zone only. Future financial transparency must exclude credentials, secrets and unrelated private personal details.
+The server reloads session, membership and account status. Deactivation or departure deletes all sessions in the same transaction. Role changes take effect on the next protected request. A manager cannot target another manager or the owner. The roster excludes email and credentials. Business settings accept name, supported currency and time zone only. Future financial transparency must exclude credentials, secrets and unrelated private personal details.
 
 ## Audit and operational limits
 
@@ -34,6 +42,8 @@ The bootstrap login owns the local databases. Development and test use separate 
 The application checks the live owner and business on every simulation request. Only inputs can be submitted for calculation. Saved revisions are append-only. Audit entries identify the action and scenario without copying user notes or results. Local database inspection permissions allow reading those snapshots, including notes. Use fictional names and keep sensitive information out of free text.
 
 The optional pgAdmin service publishes only on 127.0.0.1. The inspection role sees selected tables and redacted views. The editor has those reads in development plus business-name updates recorded by a database trigger. No database account password is embedded in the imported server definitions. Keep the local configuration private, including all inspection credentials. Before hosting, separate migrator and restricted runtime privileges, restrict database ingress, require HTTPS, evaluate proxy-aware rate limits, establish safe account recovery and verify invite delivery and revocation policy. Never reuse a development database or seed credentials for hosting.
+
+Private profile contact preferences require opt-in and the authority to manage that person. Email remains restricted to the signed-in account. Management can see prospective invitation addresses until acceptance. Regular partners see active profiles only. Recommendation authors can see their own submissions. Internal review notes are restricted to management. Management status reasons are stored separately. No free-text contact fields, invitation links, tokens, passwords or management reasons belong in membership audit changes. Operational roles cannot rewrite existing audit events or acknowledgments through the app.
 
 Future financial records must remain available for **at least seven years**. Preserve original inputs, accepted participation, decisions, versioned calculations and correction links. Plan encrypted scheduled backups, separate off-device copies, protected key custody, access logging, monitoring and regular isolated restore drills. Verify record counts, relationship integrity, audit continuity and exact recomputation. A persistent volume and a successful restart do not establish backup recovery. No automated backup or recovery service is installed.
 

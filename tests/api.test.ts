@@ -1,3 +1,5 @@
+import { model } from '../packages/shared/partners.js'
+const review = { ...model, agreed: true }
 import { beforeAll, afterAll, describe, expect, it } from 'vitest'
 import { buildApp } from '../apps/api/src/app.js'
 import { db, settings } from '../apps/api/src/config.js'
@@ -27,7 +29,7 @@ const input = (who: string) => ({ email: who + '@example.test', password })
 function request(path: string, body?: Record<string, unknown>, cookie = '', ip = '127.0.0.1') {
   return app.inject({
     url: '/api/' + path,
-    method: !body ? 'GET' : /^(admin|profile)/.test(path) ? 'PATCH' : 'POST',
+    method: !body ? 'GET' : /^(admin|profile|recommendations\/)/.test(path) ? 'PATCH' : 'POST',
     payload: body,
     remoteAddress: ip,
     headers: { origin: settings.APP_ORIGIN, 'x-revty': '1', cookie },
@@ -37,16 +39,23 @@ async function login(who: string) {
   const result = await request('login', input(who))
   expect(result.statusCode).toBe(200)
   expect(result.cookies[0]).toMatchObject({ httpOnly: true, sameSite: 'Strict', maxAge: 43200 })
-  return 'revty_session=' + result.cookies[0].value
+  return result.cookies[0].name + '=' + result.cookies[0].value
 }
 async function invite(who: string, cookie: string) {
   const { email } = input(who)
-  const response = await request('invitations', { email }, cookie)
+  const response = await request('invitations', { email, name: who }, cookie)
   expect(response.statusCode).toBe(200)
   return response.json().code as string
 }
 async function accept(who: string, invitation: string) {
-  return request('accept', { ...input(who), name: who, invitation })
+  return request('accept', {
+    ...input(who),
+    name: who,
+    firstName: who,
+    lastName: 'Example',
+    review,
+    invitation,
+  })
 }
 const list = async () => (await request('partners', undefined, ownerCookie)).json() as Person[]
 beforeAll(async () => {
@@ -122,8 +131,21 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
             ['OWNER', 'MANAGER', 'PARTNER'].map((role) => rows.filter((x) => x.role === role).length),
           ).toEqual([1, 2, 7])
           expect(rows.filter((x) => x.status === 'INACTIVE')).toHaveLength(1)
-          expect(await tx.invitation.count()).toBe(2)
-          expect(await tx.auditEvent.count()).toBe(20)
+          expect(rows.filter((x) => x.status === 'FORMER')).toHaveLength(1)
+          expect(rows.filter((x) => x.status === 'ACTIVE')).toHaveLength(8)
+          expect(await tx.invitation.count()).toBe(4)
+          expect(await tx.auditEvent.count()).toBe(35)
+          expect(await tx.recommendation.count()).toBe(5)
+          expect(await tx.modelAcknowledgment.count()).toBe(1)
+          const invites = await tx.$queryRaw<
+            { status: string }[]
+          >`SELECT status FROM inspection."Invitations"`
+          expect(invites.map((r) => r.status).sort()).toEqual([
+            'Accepted',
+            'Expired',
+            'Pending',
+            'Revoked',
+          ])
           expect(await tx.simulation.count()).toBe(examples.length)
           expect(await tx.simulationRevision.count()).toBe(examples.length)
           const first = await tx.user.findMany({ orderBy: { id: 'asc' } })
@@ -198,7 +220,14 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
   })
   it('invalidates old invitations and binds acceptance to the invited email', async () => {
     const old = await invite('manager', ownerCookie)
-    inviteCode = await invite('manager', ownerCookie)
+    const pending = (await request('invitations', undefined, ownerCookie)).json()[0]
+    expect(
+      (await request('invitations', { email: input('manager').email, name: 'manager' }, ownerCookie))
+        .statusCode,
+    ).toBe(409)
+    inviteCode = (
+      await request('invitations/' + pending.id + '/change', { action: 'renew' }, ownerCookie)
+    ).json().code
     expect((await accept('manager', old)).statusCode).toBe(400)
     expect((await accept('other', inviteCode)).statusCode).toBe(400)
     expect((await accept('manager', inviteCode)).statusCode).toBe(200)
@@ -243,6 +272,241 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
       expect((await request('admin/partners/' + id, { status: 'INACTIVE' }, cookie)).statusCode).toBe(
         403,
       )
+  })
+  const privateText = 'confidential review detail'
+  const notes = 'manager-only contact'
+  const details = (id: string, cookie: string) => request('partners/' + id, undefined, cookie)
+  const admin = (id: string, fields: Record<string, string>, cookie: string) =>
+    request('admin/partners/' + id, fields, cookie)
+  let third = '',
+    otherId = '',
+    otherCookie = '',
+    candidateId = ''
+  it('accepts only explicit versioned acknowledgment and one concurrent owner-issued manager invitation', async () => {
+    const fields = {
+      ...input('other'),
+      name: 'Other',
+      role: 'MANAGER',
+      message: 'Welcome to the studio',
+    }
+    const { password: _, ...data } = fields
+    expect((await request('invitations', data, managerCookie)).statusCode).toBe(403)
+    expect(
+      (await request('invitations', { name: 'Existing', email: input('owner').email }, ownerCookie))
+        .statusCode,
+    ).toBe(409)
+    const grant = (await request('invitations', data, ownerCookie)).json()
+    third = grant.code
+    expect(
+      (await request('invitations/' + grant.id + '/change', { action: 'renew' }, managerCookie))
+        .statusCode,
+    ).toBe(403)
+    const info = await request('invitation-preview', { invitation: third })
+    expect(info.json()).toEqual({
+      business: 'Summit Studio',
+      role: 'MANAGER',
+      name: 'Other',
+      message: data.message,
+    })
+    const signup = {
+      ...input('other'),
+      name: 'Jordan',
+      firstName: 'Jo',
+      lastName: 'Gray',
+      invitation: third,
+    }
+    for (const extra of [
+      {},
+      { review: { ...review, agreed: false } },
+      { review: { ...review, modelVersion: 'old' } },
+      { review, role: 'OWNER' },
+    ])
+      expect((await request('accept', { ...signup, ...extra })).statusCode).toBe(400)
+    const both = await Promise.all(
+      [0, 1].map(() => request('accept', { ...signup, review }, undefined, '127.0.0.6')),
+    )
+    expect(both.map((r) => r.statusCode).sort()).toEqual([200, 400])
+    const cookie = both.find((r) => r.statusCode === 200)!.cookies[0]
+    otherCookie = cookie.name + '=' + cookie.value
+    const me = (await request('state', undefined, otherCookie)).json().user
+    otherId = me.id
+    expect(me.role).toBe('MANAGER')
+    expect((await details(otherId, otherCookie)).json()).toMatchObject({
+      firstName: 'Jo',
+      lastName: 'Gray',
+      onboardedAt: expect.any(String),
+      acknowledgedAt: expect.any(String),
+    })
+    expect(await db.modelAcknowledgment.findFirst({ where: { userId: me.id } })).toMatchObject(model)
+    expect(
+      (await request('invitations/' + grant.id + '/change', { action: 'renew' }, ownerCookie))
+        .statusCode,
+    ).toBe(409)
+  })
+  it('enforces expiration, revocation and renewal while keeping invite and login details private', async () => {
+    const body = { name: 'Prospect', email: 'expired@example.test' }
+    const grant = (await request('invitations', body, ownerCookie)).json()
+    const path = 'invitations/' + grant.id + '/change'
+    await db.invitation.update({ where: { id: grant.id }, data: { expiresAt: new Date(0) } })
+    expect((await request('invitation-preview', { invitation: grant.code })).statusCode).toBe(400)
+    const signup = {
+      ...body,
+      invitation: grant.code,
+      password,
+      firstName: 'Anonymous',
+      lastName: 'Person',
+      review,
+    }
+    expect((await request('accept', signup, undefined, '127.0.0.7')).statusCode).toBe(400)
+    expect((await request(path, { action: 'renew' }, partnerCookie)).statusCode).toBe(403)
+    const renewed = (await request(path, { action: 'renew' }, managerCookie)).json()
+    expect(renewed.code).not.toBe(grant.code)
+    expect((await request(path, { action: 'revoke' }, managerCookie)).statusCode).toBe(200)
+    expect(
+      (await request('accept', { ...signup, invitation: renewed.code }, undefined, '127.0.0.7'))
+        .statusCode,
+    ).toBe(400)
+    expect((await request('invitations', undefined, partnerCookie)).statusCode).toBe(403)
+    const listing = await request('invitations', undefined, ownerCookie)
+    for (const secret of [third, renewed.code, grant.code, 'digest', 'manager@example.test'])
+      expect(listing.body).not.toContain(secret)
+  })
+  it('keeps private profile fields opt-in and separates responsibilities from personal information', async () => {
+    const data = {
+      name: 'Avery',
+      firstName: 'Avery',
+      lastName: 'Quinn',
+      bio: 'Studio partner',
+      skills: 'Art',
+      contactPreference: notes,
+      shareWithManagement: false,
+    }
+    expect((await request('profile', data, partnerCookie)).statusCode).toBe(200)
+    expect((await details(partnerId, ownerCookie)).body).not.toContain(notes)
+    expect((await details(partnerId, partnerCookie)).json()).toMatchObject(data)
+    await request('profile', { ...data, shareWithManagement: true }, partnerCookie)
+    expect((await details(partnerId, managerCookie)).json().contactPreference).toBe(notes)
+    expect((await request('partners', undefined, partnerCookie)).body).not.toContain(notes)
+    expect((await details(managerId, partnerCookie)).body).not.toMatch(
+      /email|credential|history|password|contactPreference|digest/i,
+    )
+    expect((await admin(partnerId, { title: 'Production' }, managerCookie)).statusCode).toBe(200)
+    expect((await admin(otherId, { title: 'Changed' }, managerCookie)).statusCode).toBe(403)
+    expect((await admin(partnerId, { name: 'Other' }, ownerCookie)).statusCode).toBe(400)
+    expect((await request('profile', { ...data, title: 'Owner' }, partnerCookie)).statusCode).toBe(400)
+    expect((await details(partnerId, ownerCookie)).json().title).toBe('Production')
+  })
+  it('records a voluntary existing account review once with append-only protection', async () => {
+    const me = (await request('state', undefined, ownerCookie)).json().user
+    expect((await details(me.id, ownerCookie)).json().acknowledgedAt).toBeNull()
+    for (let i = 0; i < 2; i++)
+      expect((await request('acknowledge', review, ownerCookie)).statusCode).toBe(200)
+    expect(await db.modelAcknowledgment.count({ where: { userId: me.id } })).toBe(1)
+    await expect(db.modelAcknowledgment.deleteMany()).rejects.toThrow()
+    expect((await details(me.id, ownerCookie)).json().onboardedAt).toBeNull()
+  })
+  const proposal = {
+    name: 'Drew Hill',
+    contact: 'drew@example.test',
+    skills: 'Design',
+    reason: 'Worked together',
+  }
+  it('restricts reviews, protects unrelated recommendations and lets the author withdraw', async () => {
+    expect((await request('recommendations', proposal)).statusCode).toBe(401)
+    const own = { ...proposal, name: 'Fin Lee', contact: 'fin@example.test' }
+    const id = (await request('recommendations', own, managerCookie)).json().id
+    const path = 'recommendations/' + id
+    expect((await request('recommendations', undefined, partnerCookie)).json()).toEqual([])
+    expect((await request(path, { status: 'WITHDRAWN' }, partnerCookie)).statusCode).toBe(403)
+    expect((await request(path, { status: 'WITHDRAWN' }, managerCookie)).statusCode).toBe(200)
+    expect((await request(path, { status: 'DECLINED' }, ownerCookie)).statusCode).toBe(409)
+    const second = (await request('recommendations', proposal, partnerCookie)).json().id
+    expect(
+      (await request('recommendations/' + second, { status: 'DECLINED' }, ownerCookie)).statusCode,
+    ).toBe(200)
+  })
+  it('converts an open recommendation once and never creates an account during review', async () => {
+    const count = await db.user.count()
+    candidateId = (await request('recommendations', proposal, partnerCookie)).json().id
+    const path = 'recommendations/' + candidateId
+    const progress = { status: 'UNDER_REVIEW', internalNotes: privateText }
+    expect((await request(path, progress, partnerCookie)).statusCode).toBe(403)
+    expect((await request(path, progress, managerCookie)).statusCode).toBe(200)
+    expect((await request('recommendations', undefined, partnerCookie)).body).not.toContain(privateText)
+    const payload = { recommendationId: candidateId, name: proposal.name, email: proposal.contact }
+    const result = await request('invitations', payload, managerCookie)
+    expect(result.statusCode).toBe(200)
+    expect(
+      (
+        await request(
+          'invitations',
+          { ...payload, email: 'copy@example.test' },
+          ownerCookie,
+          '127.0.0.6',
+        )
+      ).statusCode,
+    ).toBe(409)
+    expect((await request(path, { status: 'WITHDRAWN' }, partnerCookie)).statusCode).toBe(409)
+    expect(await db.user.count()).toBe(count)
+    expect(await db.recommendation.findUnique({ where: { id: candidateId } })).toMatchObject({
+      status: 'INVITED',
+      invitationId: result.json().id,
+      recommenderId: partnerId,
+    })
+  })
+  it('limits departure and restoration to the owner, preserves identity and invalidates sessions', async () => {
+    const old = await db.membership.findUniqueOrThrow({ where: { userId: partnerId } })
+    expect((await admin(otherId, { status: 'INACTIVE' }, managerCookie)).statusCode).toBe(403)
+    expect((await admin(partnerId, { status: 'FORMER' }, managerCookie)).statusCode).toBe(403)
+    expect(
+      (await admin(partnerId, { status: 'FORMER', reason: privateText }, ownerCookie)).statusCode,
+    ).toBe(200)
+    expect((await details(partnerId, ownerCookie)).json().departedAt).toBeTruthy()
+    expect((await request('state', undefined, partnerCookie)).json().user).toBeNull()
+    expect((await request('login', input('partner'), undefined, '127.0.0.5')).statusCode).toBe(401)
+    expect((await admin(partnerId, { status: 'ACTIVE' }, managerCookie)).statusCode).toBe(403)
+    expect((await admin(partnerId, { status: 'ACTIVE' }, ownerCookie)).statusCode).toBe(200)
+    expect((await request('partners', undefined, partnerCookie)).statusCode).toBe(401)
+    expect(await db.membership.findUnique({ where: { userId: partnerId } })).toMatchObject({
+      id: old.id,
+      joinedAt: old.joinedAt,
+      departedAt: null,
+    })
+    const restored = await request('login', input('partner'), undefined, '127.0.0.5')
+    partnerCookie = restored.cookies[0].name + '=' + restored.cookies[0].value
+  })
+  it('projects a scoped timeline with actors, protects reasons and redacts inspection views', async () => {
+    const adminView = await details(partnerId, ownerCookie)
+    const personal = await details(partnerId, partnerCookie)
+    expect(adminView.body).toContain(privateText)
+    expect(personal.body).not.toContain(privateText)
+    const history = personal.json().history
+    expect(history.map((x: { action: string }) => x.action)).toEqual(
+      expect.arrayContaining([
+        'ACCOUNT_CREATED',
+        'INVITATION_CREATED',
+        'INVITATION_ACCEPTED',
+        'RESPONSIBILITY_CHANGED',
+        'MODEL_ACKNOWLEDGED',
+        'ONBOARDING_COMPLETED',
+        'PARTNER_DEPARTED',
+        'PARTNER_RESTORED',
+        'RECOMMENDATION_CHANGED',
+      ]),
+    )
+    expect(history.every((x: { actor: string; occurredAt: string }) => x.actor && x.occurredAt)).toBe(
+      true,
+    )
+    const auditText = JSON.stringify(await db.auditEvent.findMany())
+    for (const secret of [third, privateText, notes, proposal.contact])
+      expect(auditText).not.toContain(secret)
+    const views = await db.$queryRaw<
+      { table_name: string; column_name: string }[]
+    >`SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='inspection'`
+    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 9 }))
+    expect(views.map((r) => r.column_name).join(' ')).not.toMatch(
+      /email|contact|digest|notes|password|reason|token/i,
+    )
   })
   let scenarioId = ''
   it('recalculates a saved scenario server-side with no account or membership changes', async () => {
@@ -392,6 +656,31 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
     expect(
       (await request('admin/partners/' + partnerId, { status: 'INACTIVE' }, managerCookie)).statusCode,
     ).toBe(403)
+  })
+  it('withdraws pending links when authority ends and refreshes scoped review visibility', async () => {
+    const recommendation = await db.recommendation.findUniqueOrThrow({ where: { id: candidateId } })
+    const id = recommendation.invitationId!
+    expect((await db.invitation.findUniqueOrThrow({ where: { id } })).revokedAt).not.toBeNull()
+    expect(
+      (await request('invitations/' + id + '/change', { action: 'renew' }, managerCookie)).statusCode,
+    ).toBe(403)
+    const visible = await request('recommendations', undefined, managerCookie)
+    expect(visible.json()).toEqual([
+      expect.objectContaining({
+        recommenderId: managerId,
+        status: 'WITHDRAWN',
+        contact: 'fin@example.test',
+      }),
+    ])
+    expect(visible.json()[0]).not.toHaveProperty('internalNotes')
+    expect(visible.body).not.toContain(proposal.contact)
+    expect(visible.body).not.toContain(candidateId)
+    const result = (await details(managerId, managerCookie)).json()
+    expect(result.history.map((h: { action: string }) => h.action)).toContain('ROLE_CHANGED')
+    expect((await admin(otherId, { status: 'INACTIVE' }, ownerCookie)).statusCode).toBe(200)
+    expect((await request('partners', undefined, otherCookie)).statusCode).toBe(401)
+    expect((await admin(otherId, { status: 'ACTIVE' }, ownerCookie)).statusCode).toBe(200)
+    expect((await request('partners', undefined, otherCookie)).statusCode).toBe(401)
   })
   it('limits profile writes and invalidates every session on password change', async () => {
     const second = await login('partner')

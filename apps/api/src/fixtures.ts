@@ -1,3 +1,4 @@
+import { model } from '../../../packages/shared/partners.js'
 import type { Role } from '../generated/client.js'
 import { examples } from '../../../packages/shared/examples.js'
 import { calculate, engineVersion } from '../../../packages/shared/finance.js'
@@ -28,7 +29,7 @@ export const roster = names.map((name, i) => {
     name,
     email: alias + '@example.test',
     role,
-    status: i === 9 ? ('INACTIVE' as const) : ('ACTIVE' as const),
+    status: i === 8 ? ('FORMER' as const) : i === 9 ? ('INACTIVE' as const) : ('ACTIVE' as const),
   }
 })
 
@@ -91,7 +92,33 @@ export async function seedFoundation(tx: Tx) {
         ...data,
         createdAt: joinedAt,
         passwordHash: await hashPassword(password),
-        membership: { create: { id: membershipId, businessId, role, joinedAt } },
+        profile: {
+          create: {
+            firstName: person.name.split(' ')[0],
+            lastName: person.name.split(' ')[1],
+            skills: i % 2 ? 'Design, prototyping' : 'Planning, quality review',
+          },
+        },
+        membership: {
+          create: {
+            id: membershipId,
+            businessId,
+            role,
+            joinedAt,
+            title: [
+              'Studio lead',
+              'Operations',
+              'Creative lead',
+              'Illustrator',
+              'Research',
+              'Production',
+              'Designer',
+              '',
+              '',
+              'Coordinator',
+            ][i],
+          },
+        },
       },
     })
     credentials.push({ email: data.email, password, status: data.status })
@@ -110,6 +137,7 @@ export async function seedFoundation(tx: Tx) {
           data: {
             id: invitationId,
             email,
+            name: index === 0 ? roster[3].name : 'Dana Moss',
             businessId,
             invitedBy: owner,
             digest: digest(token()),
@@ -128,6 +156,70 @@ export async function seedFoundation(tx: Tx) {
   await event(null, 'LOGIN_FAILED', 'User', roster[4].id)
   await event(roster[4].id, 'LOGIN_SUCCEEDED', 'Session', id(60))
   await event(roster[4].id, 'LOGOUT', 'Session', id(60))
+  await tx.membership.update({ where: { userId: roster[8].id }, data: { departedAt: instant(seq + 1) } })
+  await event(owner, 'PARTNER_DEPARTED', 'User', roster[8].id, { from: 'ACTIVE', to: 'FORMER' })
+  await tx.modelAcknowledgment.create({
+    data: { id: id(70), userId: roster[3].id, ...model, acknowledgedAt: instant(seq + 1) },
+  })
+  await event(roster[3].id, 'MODEL_ACKNOWLEDGED', 'User', roster[3].id, model)
+  await tx.membership.update({
+    where: { userId: roster[3].id },
+    data: { onboardedAt: instant(seq + 1) },
+  })
+  await event(roster[3].id, 'ONBOARDING_COMPLETED', 'User', roster[3].id, model)
+  for (const [i, name] of ['Milo Lake', 'Piper Hill'].entries()) {
+    // Fixed expiry keeps a pending example reproducible. Replace its link for a fresh 48-hour invitation.
+    const expiresAt = i ? instant(seq + 2881) : new Date('2099-01-01T00:00:00Z')
+    await tx.invitation.create({
+      data: {
+        id: id(52 + i),
+        businessId,
+        name,
+        email: i ? 'revoked@example.test' : 'milo@example.test',
+        invitedBy: owner,
+        createdAt: instant(seq + 1),
+        expiresAt,
+        digest: digest(token()),
+        revokedAt: i ? instant(seq + 2) : null,
+      },
+    })
+    await event(owner, 'INVITATION_CREATED', 'Invitation', id(52 + i), {
+      expiresAt: expiresAt.toISOString(),
+    })
+    if (i) await event(owner, 'INVITATION_REVOKED', 'Invitation', id(52 + i))
+  }
+  for (const [i, status] of (
+    ['SUBMITTED', 'UNDER_REVIEW', 'INVITED', 'DECLINED', 'WITHDRAWN'] as const
+  ).entries()) {
+    const user = roster[i % 2 ? 4 : 3].id
+    const candidate = ['Sky Linden', 'Ren Park', 'Milo Lake', 'Lane Ford', 'Nico Dawn'][i]
+    await tx.recommendation.create({
+      data: {
+        id: id(80 + i),
+        businessId,
+        recommenderId: user,
+        status,
+        name: candidate,
+        contact: candidate.split(' ')[0].toLowerCase() + '@example.test',
+        skills: 'Illustration',
+        reason: 'We worked together on a community poster project.',
+        notes: 'Available for a conversation.',
+        internalNotes: status === 'UNDER_REVIEW' ? 'Review portfolio with studio lead.' : '',
+        createdAt: instant(seq + 1),
+        updatedAt: instant(seq + (i ? 2 : 1)),
+        invitationId: i === 2 ? id(52) : null,
+      },
+    })
+    await event(user, 'RECOMMENDATION_SUBMITTED', 'Recommendation', id(80 + i))
+    if (i)
+      await event(
+        status === 'WITHDRAWN' ? user : owner,
+        'RECOMMENDATION_CHANGED',
+        'Recommendation',
+        id(80 + i),
+        { from: 'SUBMITTED', to: status },
+      )
+  }
   for (const [i, input] of examples.entries()) {
     const createdAt = instant(60 + i)
     await tx.simulation.create({

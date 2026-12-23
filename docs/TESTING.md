@@ -1,4 +1,4 @@
-# Testing Revty 0.2.0
+# Testing Revty 0.3.0
 
 ## Run automated checks
 
@@ -34,9 +34,17 @@ Run `npm.cmd run test:engine` from PowerShell. [Unit cases](../tests/finance.tes
 
 Screenshots are saved in `.local/screenshots`. Inspect for cropping, unreadable labels, contrast and navigation overlap. Browser emulation and axe checks do not establish physical device behavior or full accessibility conformance.
 
+## Pass 3 acceptance
+
+- [Upgrade test](../tests/upgrade.test.ts) applies the real SQL in a scratch schema on verified revty_test, inserts representative pre-upgrade rows, performs the additive upgrade, checks preserved values and missing historical acknowledgments and rolls back. It runs alongside the fresh database suite.
+- [API cases](../tests/api.test.ts) cover the authority matrix, invitation rotation, duplicate and expiry handling, concurrent single-use acceptance, acknowledgments, profile isolation, recommendation access, private notes, timeline visibility, session revocation and restoration. Earlier invite cases now supply the required name and explicit review, and use the dedicated replacement action.
+- [Calendar cases](../tests/month.test.ts) check 28–31 days, leap centuries, exact minute limits and independent participants. The unchanged arithmetic and randomized suites still run. [Browser tests](../tests/workspace.spec.ts) verify warning removal and saved stress cases.
+- Owner, manager, partner and invitee workflows run at 360, 390, 430, 768, 1024 and 1440 pixels. Selected light and dark axe checks cover directory, profile and onboarding. Earlier setup and invitation journeys now use the new onboarding and management controls.
+- To evaluate manually use the [demo guide](PARTNER_MANAGEMENT.md#start-a-fictional-demonstration-on-windows). Canceling the prompt must leave the database alone. During a demo a second test management command must be rejected by the database lock. Stop the demo with Ctrl+C before running automation.
+
 ## Fictional scenario
 
-The [fixture module](../apps/api/src/fixtures.ts) fixes the clock, IDs, names, account statuses and event order. Expected contents are one Summit Studio business, ten memberships (one owner, two managers and seven partners), nine active users and one inactive user, one accepted and one expired invitation, and twenty representative audit events. A fresh seed also creates eight scenarios with one versioned revision each, 30 simulated participants, eight revenue entries, seven expenses and 30 individual results. Simulated people are separate from the ten accounts. No working session is created by seeding. Passwords, salts and invitation secrets are freshly generated. Repeating the seed is a no-op on an intact seeded workspace. Other existing workspaces are refused.
+The [fixture module](../apps/api/src/fixtures.ts) fixes the clock, IDs, names, account statuses and event order. Expected contents are one Summit Studio business, ten memberships (one owner, two managers and seven partners), eight active users, one inactive and one former, four invitation states, five recommendation states, one completed onboarding with model acknowledgment and 35 representative audit events. The pending fixture uses a fixed future expiry for reproducibility. Replacing its link starts the usual 48-hour window. A fresh seed also creates eight scenarios with one versioned revision each, 30 simulated participants, eight revenue entries, seven expenses and 30 individual results. Simulated people are separate from the ten accounts. No working session is created by seeding. Passwords, salts and invitation secrets are freshly generated. Repeating the seed is a no-op on an intact seeded workspace. Other existing workspaces are refused.
 
 After automated tests, use `npm run test:db:reset` followed by `npm run test:db:seed` to restore the demonstration data in test. Use [pgAdmin](PGADMIN.md) to check the roster and current database. Run `npm run db:seed` only for an empty fictional development workspace. Keep passwords private. Do not record them in test artifacts.
 
@@ -58,4 +66,4 @@ Run destructive checks only on a disposable local copy with a fresh `.env`, its 
 - On a failed guard, check generated credentials and the exact 127.0.0.1 URLs, including ports and database names. Review inherited NODE_ENV and DATABASE_URL. Do not loosen the guard.
 - Close pgAdmin transactions and other test runners before resets. If the browser server cannot bind, choose a free TEST_PORT and rerun.
 - If a clean seed is refused, check for an existing business or outstanding setup grant. Use a fresh isolated test copy when data must be preserved.
-- See [Pass 2](PASS_2_REPORT.md) and [Pass 1](PASS_1_REPORT.md) for executed results, earlier failed checks and remaining verification.
+- See [Pass 3](PASS_3_REPORT.md), [Pass 2](PASS_2_REPORT.md) and [Pass 1](PASS_1_REPORT.md) for executed results, earlier failed checks and remaining verification.

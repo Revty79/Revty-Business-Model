@@ -21,6 +21,10 @@ Sign in as the owner. Select **Simulator** on Home or in the sidebar. On a phone
 - Use the copy button to duplicate a person and the trash button to remove one. The owner must stay. To change owners, choose **Owner** for someone else. The two people swap roles. Copying an owner creates an ordinary partner.
 - The results change as you type. If a value is incomplete or invalid, correct it to resume calculations. On longer pages a compact summary stays at the top while you edit. **Results** shows the full breakdown.
 
+## Hours beyond a calendar month
+
+Try entering 673 hours in February 2023. You will see a warning beside that person and a count above the results because February has 672 hours that year. Change to February 2024 and it clears because leap day raises the limit to 696. A single extra minute above the limit triggers a warning. Hours across different people can overlap. You can still calculate, save and reopen the scenario.
+
 ## Understand the results
 
 **Profitable** means sales exceed operating expenses. **Break-even** means sales just cover costs. **Operating loss** means costs exceed sales. The shortfall shows how much more income is needed to cover them. The margin shows what percentage of revenue is left. An expense percentage above 100% of revenue means costs exceed revenue.

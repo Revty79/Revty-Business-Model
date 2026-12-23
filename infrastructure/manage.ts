@@ -1,3 +1,6 @@
+import { pathToFileURL } from 'node:url'
+import { existsSync } from 'node:fs'
+import { createServer } from 'node:net'
 import pg from 'pg'
 import { spawnSync } from 'node:child_process'
 import { createInterface } from 'node:readline/promises'
@@ -6,8 +9,8 @@ import { identitySQL, localProfile, verifyIdentity, type Profile } from './local
 const [target, action, mode] = process.argv.slice(2)
 if (target !== 'test' && target !== 'development') throw Error('Invalid database target')
 if (
-  !['init', 'migrate', 'reset', 'seed', 'run'].includes(action) ||
-  (action === 'run' && target !== 'test')
+  !['init', 'migrate', 'reset', 'seed', 'run', 'demo'].includes(action) ||
+  (['run', 'demo'].includes(action) && target !== 'test')
 )
   throw Error('Invalid action')
 const p = localProfile(target)
@@ -83,9 +86,17 @@ async function grantInspection(client: pg.Client) {
   const viewers = target === 'development' ? 'revty_inspect,revty_editor' : 'revty_inspect'
   await client.query(`CREATE SCHEMA IF NOT EXISTS inspection;
  CREATE OR REPLACE VIEW inspection."Partners" AS
-   SELECT u.id,u.name,u.status,m.role,m."businessId",m."joinedAt" FROM "User" u JOIN "Membership" m ON m."userId"=u.id;
+   SELECT u.id,u.name,u.status,m.role,m."businessId",m."joinedAt",m.title,m."departedAt",m."onboardedAt" FROM "User" u JOIN "Membership" m ON m."userId"=u.id;
  CREATE OR REPLACE VIEW inspection."Invitations" AS
-   SELECT id,"businessId","invitedBy","createdAt","expiresAt","acceptedAt" FROM "Invitation";
+   SELECT id,"businessId","invitedBy","createdAt","expiresAt","acceptedAt",role,"revokedAt",
+   CASE WHEN "acceptedAt" IS NOT NULL THEN 'Accepted' WHEN "revokedAt" IS NOT NULL THEN 'Revoked'
+        WHEN "expiresAt"<=now() THEN 'Expired' ELSE 'Pending' END AS status FROM "Invitation";
+ CREATE OR REPLACE VIEW inspection."MembershipHistory" AS SELECT * FROM "MembershipHistory";
+ CREATE OR REPLACE VIEW inspection."Recommendations" AS
+   SELECT id,"businessId","recommenderId",status,"createdAt","updatedAt","invitationId" FROM "Recommendation";
+ CREATE OR REPLACE VIEW inspection."Acknowledgments" AS
+   SELECT m."userId",m."onboardedAt",a."modelVersion",a."explanationVersion",a."acknowledgedAt"
+   FROM "Membership" m LEFT JOIN "ModelAcknowledgment" a ON a."userId"=m."userId";
  GRANT USAGE ON SCHEMA public,inspection TO ${viewers};
  CREATE OR REPLACE VIEW inspection."SimulatedParticipants" AS
    SELECT r."simulationId",r.number,p.* FROM "SimulationRevision" r CROSS JOIN LATERAL
@@ -101,7 +112,7 @@ async function grantInspection(client: pg.Client) {
      p.ownership AS ownership_cents,p.combined AS combined_cents,p.participation AS participation_bps
    FROM "SimulationRevision" r CROSS JOIN LATERAL jsonb_to_recordset(r.results->'participants')
    AS p(id text,name text,role text,minutes integer,labor numeric,ownership numeric,combined numeric,participation numeric);
- GRANT SELECT ON "Business","BusinessSettings","Membership","AuditEvent",inspection."Partners",inspection."Invitations",
+ GRANT SELECT ON inspection."MembershipHistory",inspection."Recommendations",inspection."Acknowledgments","Business","BusinessSettings","Membership","AuditEvent",inspection."Partners",inspection."Invitations",
    "Simulation","SimulationRevision",inspection."SimulatedParticipants",inspection."SimulatedRevenue",
    inspection."SimulatedExpenses",inspection."SimulatedDistributions" TO ${viewers};`)
   if (target === 'development') {
@@ -159,7 +170,59 @@ async function execute() {
     await verify(client, p)
     if (!(await client.query('SELECT pg_try_advisory_lock(431703) AS acquired')).rows[0].acquired)
       throw Error('Database management already in progress.')
-    if (action === 'run') {
+    if (action === 'demo') {
+      const port = Number(process.env.TEST_PORT ?? 4397)
+      if (
+        !Number.isInteger(port) ||
+        port < 1024 ||
+        port > 65535 ||
+        [process.env.APP_PORT, process.env.API_PORT, process.env.DB_PORT].map(Number).includes(port)
+      )
+        throw Error('Refused. Choose a separate TEST_PORT.')
+      if (!existsSync('dist/apps/api/src/server.js') || !existsSync('apps/web/dist/index.html'))
+        throw Error('Refused. Run npm run build before starting the demo.')
+      await new Promise<void>((resolve, reject) => {
+        const server = createServer()
+        server.once('error', () =>
+          reject(
+            new Error('Refused. Demo port in use. Stop any other demo or choose a different TEST_PORT.'),
+          ),
+        )
+        server.listen(port, '127.0.0.1', () => server.close(() => resolve()))
+      })
+      const prompt = createInterface({ input: process.stdin, output: process.stdout })
+      try {
+        if (
+          (await prompt.question(
+            'Replace disposable revty_test with fictional demo records? Type DEMO revty_test to proceed: ',
+          )) !== 'DEMO revty_test'
+        )
+          throw Error('Refused. Demo cancelled. No data changed.')
+      } finally {
+        prompt.close()
+      }
+      await verify(client, p)
+      await reset(client)
+      await migrate(client)
+      run(['--import', 'tsx', 'apps/api/src/seed.ts'])
+      console.log(
+        'Fictional test workspace only. Keep this terminal open. Press Ctrl+C to stop the demo.',
+      )
+      // Keep the server and management lock in one process through Ctrl+C.
+      Object.assign(process.env, {
+        DATABASE_URL: p.url,
+        NODE_ENV: 'test',
+        REVTY_DEMO: '1',
+        APP_PORT: String(port),
+        APP_ORIGIN: 'http://127.0.0.1:' + port,
+        BIND_HOST: '127.0.0.1',
+      })
+      await import(pathToFileURL('dist/apps/api/src/server.js').href)
+      await new Promise<void>((resolve) => {
+        process.once('SIGINT', () => resolve())
+        process.once('SIGTERM', () => resolve())
+      })
+    } else if (action === 'run') {
       if (!['all', 'api', 'browser'].includes(mode)) throw Error('Invalid test suite')
       const testPort = process.env.TEST_PORT ?? '4397'
       const testEnv = {

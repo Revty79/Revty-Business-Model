@@ -75,7 +75,7 @@ export function Input({
           autoComplete={auto ?? 'off'}
           required
           minLength={auto === 'new-password' ? 12 : 1}
-          maxLength={type === 'email' ? 254 : hidden ? 128 : 80}
+          maxLength={id === 'invitation' ? 1024 : type === 'email' ? 254 : hidden ? 128 : 80}
           aria-describedby={hint ? id + '-help' : undefined}
           className={hidden ? 'secret' : ''}
         />

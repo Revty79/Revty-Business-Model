@@ -17,7 +17,9 @@ import { roleLabel, version, type State, type Person, type Viewer } from '../../
 import { api, message } from './api'
 import { Access } from './Access'
 import { Dashboard, destinations, modules, Pending } from './Dashboard'
-import { Administration, Partners, Profile } from './Manage'
+import { Administration, Profile } from './Manage'
+import { Partners } from './partners/Partners'
+import { PartnerProfile } from './partners/Profile'
 import { Avatar, Brand, Simulation, Theme } from './ui'
 
 const Simulator = lazy(() => import('./simulator/Simulator'))
@@ -38,7 +40,13 @@ function Workspace({
   const owner = viewer.role === 'OWNER'
   const links = destinations.filter((d) => owner || !['/administration', '/simulator'].includes(d.path))
   const nav = links.map(({ label, Icon, path }) => (
-    <NavLink key={path} to={path} end className="nav-item" onClick={() => menu.current?.close()}>
+    <NavLink
+      key={path}
+      to={path}
+      end={path !== '/partners'}
+      className="nav-item"
+      onClick={() => menu.current?.close()}
+    >
       <Icon size={21} />
       {label}
     </NavLink>
@@ -76,7 +84,8 @@ function Workspace({
     menu.current?.close()
     window.scrollTo(0, 0)
     document.title =
-      (links.find((l) => l.path === pathname)?.label ?? 'My profile') + ' · Revty Business Model'
+      (links.find((l) => l.path === pathname || pathname.startsWith(l.path + '/'))?.label ??
+        'My profile') + ' · Revty Business Model'
   }, [pathname])
   return (
     <>
@@ -117,9 +126,38 @@ function Workspace({
             </p>
           )}
           <Routes>
+            <Route
+              path="/join"
+              element={
+                <section className="panel page">
+                  <h1>Already signed in</h1>
+                  <p>
+                    To join as a different person, open your private invitation link in a private browser
+                    window. Or sign out and reopen the link.
+                  </p>
+                  <Link className="text-btn" to="/">
+                    Back to Home
+                  </Link>
+                </section>
+              }
+            />
             <Route path="/" element={<Dashboard viewer={viewer} people={people} />} />
             <Route path="/profile" element={<Profile {...props} />} />
-            <Route path="/partners" element={<Partners {...props} people={people} />} />
+            {[
+              '/partners',
+              '/partners/recommendations',
+              ...(owner || viewer.role === 'MANAGER' ? ['/partners/invitations'] : []),
+            ].map((path) => (
+              <Route
+                key={path}
+                path={path}
+                element={<Partners key={viewer.role + path} {...props} people={people} />}
+              />
+            ))}
+            <Route
+              path="/partners/:id"
+              element={<PartnerProfile key={viewer.role + pathname} {...props} />}
+            />
             {owner && <Route path="/administration" element={<Administration {...props} />} />}
             {owner && (
               <Route
@@ -226,10 +264,19 @@ function App() {
         )}
       </main>
     )
-  return state.user ? (
-    <Workspace key={state.user.id} viewer={state.user} people={people} refresh={refresh} />
-  ) : (
-    <Access initialized={state.initialized} refresh={refresh} />
+  return (
+    <>
+      {state.demo && (
+        <div className="demo-label" role="status">
+          Fictional demo · revty_test · Changes are temporary
+        </div>
+      )}
+      {state.user ? (
+        <Workspace key={state.user.id} viewer={state.user} people={people} refresh={refresh} />
+      ) : (
+        <Access initialized={state.initialized} refresh={refresh} />
+      )}
+    </>
   )
 }
 document.documentElement.classList.toggle('dark', localStorage.getItem('appearance') === 'dark')

@@ -1,12 +1,23 @@
-# Revty Business Model · 0.2.0
+# Revty Business Model · 0.3.0
 
-Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. Pass 2 adds an owner-only simulator with live financial results, eight fictional months, comparisons and saved revisions. All amounts are hypothetical USD. No payroll or payments occur.
+Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. Pass 2 adds an owner-only simulator with live financial results, eight fictional months, comparisons and saved revisions. Pass 3 adds partner profiles, directory filters, membership history, recommendations, invitation links, onboarding and advisory monthly hour checks. All amounts are hypothetical USD. No payroll or payments occur.
 
 Start with the [master plan](docs/MASTER_DEVELOPMENT_PLAN.md), [business specification](docs/BUSINESS_MODEL_SPECIFICATION.md) and [open questions](docs/OPEN_QUESTIONS.md). See [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [security](docs/SECURITY.md), [testing](docs/TESTING.md), [pgAdmin guide](docs/PGADMIN.md), [decisions](docs/DECISION_LOG.md), [changes](docs/CHANGELOG.md) and [Pass 1 report](docs/PASS_1_REPORT.md). See the [Pass 2 report](docs/PASS_2_REPORT.md), [owner’s simulator guide](docs/SIMULATOR_GUIDE.md) and [calculation rules](docs/FINANCIAL_ENGINE.md).
 
-## Try the simulator on an existing Windows installation
+## Run the current Windows workspace
 
-Keep the existing database, owner, credentials and pgAdmin connections. From this folder, start the native cluster with `npm.cmd run db:start`. When upgrading a 0.1.0 installation, stop the application, install dependencies using `npm.cmd ci`, run `npm.cmd run db:migrate` and `npm.cmd run build` once. An already upgraded workspace needs only the database and app started. No reset, seed, new owner key or Docker is needed.
+```powershell
+Set-Location -LiteralPath 'D:\Revty Business Model'
+npm.cmd run local:start
+```
+
+This starts the native private database and compiled app. Leave that terminal open. Visit [Revty](http://127.0.0.1:4317) with your existing owner login. Choose **Partners** to manage people. For an isolated demonstration open a second PowerShell terminal here, run `npm.cmd run demo`, and follow the [demo instructions](docs/PARTNER_MANAGEMENT.md#start-a-fictional-demonstration-on-windows). The demo replaces only disposable test data after explicit confirmation.
+
+Read [partner management](docs/PARTNER_MANAGEMENT.md), [inviting and joining](docs/PARTNER_ONBOARDING.md) and the [Pass 3 delivery report](docs/PASS_3_REPORT.md).
+
+## Upgrade or try the simulator on an existing Windows installation
+
+Keep the existing database, owner, credentials and pgAdmin connections. From this folder, start the native cluster with `npm.cmd run db:start`. When upgrading a 0.1.0 or 0.2.0 installation, stop the application, install dependencies using `npm.cmd ci`, run `npm.cmd run db:migrate`, `npm.cmd run test:db:migrate` and `npm.cmd run build` once. An already upgraded workspace needs only the database and app started. No reset, seed, new owner key or Docker is needed.
 
 Run `npm.cmd start` and sign in as the owner at [Revty](http://127.0.0.1:4317). Open **Simulator** (under **More** on mobile), choose **Load example → Standard profitable month** and open **Results**. Try **Compare** with the two participation examples to see what happens when hours double. Use **Save** to keep a copy.
 
@@ -57,11 +68,11 @@ The helper looks in `C:\Program Files\PostgreSQL\18\bin` or `/usr/lib/postgresql
 4. Use that email and password to **Sign in**. Keep the password safe. Password recovery is not implemented.
 5. Open **My profile** to change your name or password. A password change signs you out everywhere. **Administration** lets the owner adjust business name, time zone and currency. To sign out, use the sidebar, or **More** on mobile.
 
-The **Partners** page lets an owner or manager create a private invitation code for one email address. Deliver it privately. The recipient selects **Join your team** on the sign-in screen, then supplies the code, matching email, name and password. No messages are sent by the app. Only the owner can make a partner a manager.
+Under **Partners**, an owner or manager can invite a regular partner. Only the owner can invite or promote a manager. Copy the one-time link privately. Revty sends no messages. To test locally, open the link in a separate signed-out browser profile on this computer. Follow the [five onboarding steps](docs/PARTNER_ONBOARDING.md).
 
 ### Development data instead of a first owner
 
-On an empty development database, run `npm run db:seed` after the build **before** issuing an owner key. It creates Summit Studio, an owner, two managers, seven partners (one inactive), two historical invitations, twenty audit events and eight saved fictional months. The terminal prints unique random passwords once. Sign in using an active entry such as `owner@example.test`, `manager1@example.test` or `partner1@example.test`. Repeating the command preserves the original accounts and credentials. No default password exists.
+On an empty development database, run `npm run db:seed` after the build **before** issuing an owner key. It creates Summit Studio, an owner, two managers, seven regular partners (one inactive and one former), four invitations, five recommendations, thirty-five audit events and eight saved fictional months. The terminal prints unique random passwords once. Sign in using an active entry such as `owner@example.test`, `manager1@example.test` or `partner1@example.test`. Repeating the command preserves the original accounts and credentials. No default password exists.
 
 This fixture cannot be layered on an existing business or pending owner setup. Use a separate local checkout with its own private cluster for a second workspace. Reset only if you intend to erase the entire development workspace.
 
@@ -86,6 +97,8 @@ Open the same [local URL](http://127.0.0.1:4317) and follow the owner steps. For
 
 | Command | Effect |
 | --- | --- |
+| `npm run local:start` | Start the native cluster and compiled app together. |
+| `npm run demo` | Confirm replacement of revty_test, seed a fictional team and start the separate demo on port 4397. |
 | `npm run db:start` / `npm run db:stop` | Start or stop only the native project cluster. |
 | `npm run db:init` | Provision and migrate revty_development. |
 | `npm run test:db:init` | Provision and migrate revty_test. |
@@ -95,7 +108,7 @@ Open the same [local URL](http://127.0.0.1:4317) and follow the owner steps. For
 | `npm run db:seed` / `npm run test:db:seed` | Populate an empty development or test workspace. |
 | `npm run db:reset` | **Destructive.** Stop the app first. Requires typing `RESET revty_development`. Recreates the local schemas and reapplies migrations. |
 | `npm run test:db:reset` | Erase and remigrate revty_test only, without a confirmation prompt. |
-| `npm run dev` | Run Vite and Fastify with file watching after generating the client. Ctrl+C stops both. |
+| `npm run dev` | Start the database separately first. Run Vite and Fastify with file watching after generating the client. Ctrl+C stops both. |
 | `npm run build` / `npm start` | Compile the API and web app, then serve the compiled output. |
 
 `revty_production` is reserved for a separately authorized future environment. No production URL, instance, pgAdmin entry or initialization command is supplied.
