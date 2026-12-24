@@ -1,4 +1,4 @@
-# Revty Business Model · 0.6.1
+# Revty Business Model · 0.6.2
 
 Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. Pass 2 adds an owner-only simulator with live financial results, eight fictional months, comparisons and saved revisions. Pass 3 adds partner profiles, directory filters, membership history, recommendations, invitation links, onboarding and advisory monthly hour checks. Pass 4 adds a home clock, activities, summaries, manual time, independent reviews, concerns, team participation and notifications. Pass 5 adds voluntary scheduling, recurring opportunities, exchanges, requests and attendance review. Pass 5A adds internal messaging and separates individual attendance from the shift’s scheduled window. Pass 6 adds individual and team responsibilities, voluntary claims, dependencies, verification and handovers. All amounts are hypothetical USD. No payroll or payments occur.
 
@@ -12,6 +12,12 @@ npm.cmd run local:start
 ```
 
 This starts the native private database and compiled app. Leave that terminal open. Visit [Revty](http://127.0.0.1:4317) with your existing owner login. Use **Clock In** on Home to begin actual session recording in this local workspace. Choose **Time** for history, team activity, participation and reviews. Choose **Partners** to manage people. For an isolated demonstration open a second PowerShell terminal here, run `npm.cmd run demo`, and follow the [demo instructions](docs/PARTNER_MANAGEMENT.md#start-a-fictional-demonstration-on-windows). The demo replaces only disposable test data after explicit confirmation.
+
+## Ideas & Decisions in 0.6.2
+
+Open **Ideas & Decisions** on Home or in More. Submit a [named suggestion](docs/PARTNER_SUGGESTIONS.md), develop a [proposal](docs/BUSINESS_PROPOSALS.md) with other partners, review a [confidential advisory ballot](docs/ADVISORY_VOTING.md) and follow the [owner decision and implementation](docs/BUSINESS_DECISIONS.md). Voting is optional. The app protects individual choices from other participants. Privileged database administrators can inspect them and small groups may infer them. All financial estimates are informational.
+
+Try **Decisions → Replace the drying cabinet** in the disposable demo. Check both revisions, read the discussion, then compare the vote, independent decision, dependent tasks and reported costs. Use **Advisory votes** for an open example. See the [Pass 6B report](docs/PASS_6B_REPORT.md) for verification and limitations.
 
 ## Knowledge and peer learning in 0.6.1
 
@@ -33,9 +39,9 @@ Open **Messages** from the sidebar or speech bubble. Use General for team update
 
 For two-person testing, run `npm.cmd run demo` in a second terminal. It asks before replacing **revty_test**. Use two browser profiles and follow the [Summit Studio walkthrough](docs/TEAM_MESSAGING.md#try-summit-studio-on-windows). Read [privacy and retention](docs/MESSAGING_PRIVACY.md), [reporting](docs/MESSAGING_MODERATION.md) and the [0.5.1 report](docs/PASS_5A_REPORT.md). Local application access controls protect private threads. There is no end-to-end encryption.
 
-## Upgrade to 0.6.1 and try scheduling
+## Upgrade to 0.6.2 and try scheduling
 
-Read [Choosing shifts](docs/SCHEDULING.md), [Managing shifts and provisional defaults](docs/SHIFT_MANAGEMENT.md), [Connecting shifts to the clock](docs/SHIFT_TIMEKEEPING_INTEGRATION.md) and the [Pass 5 report](docs/PASS_5_REPORT.md). The existing local development workspace keeps its data. To upgrade from 0.4.0, 0.5.0, 0.5.1 or 0.6.0, stop the app and demo and run these commands from the project directory in PowerShell.
+Read [Choosing shifts](docs/SCHEDULING.md), [Managing shifts and provisional defaults](docs/SHIFT_MANAGEMENT.md), [Connecting shifts to the clock](docs/SHIFT_TIMEKEEPING_INTEGRATION.md) and the [Pass 5 report](docs/PASS_5_REPORT.md). The existing local development workspace keeps its data. To upgrade from 0.4.0, 0.5.0, 0.5.1, 0.6.0 or 0.6.1, stop the app and demo and run these commands from the project directory in PowerShell.
 
 ```powershell
 npm.cmd run db:start

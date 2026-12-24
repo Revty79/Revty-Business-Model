@@ -1,6 +1,7 @@
 import { Clock } from './time/Clock'
 import { TimeGate } from './time/state'
 import {
+  Lightbulb,
   BookOpen,
   ArrowRight,
   ArrowUpRight,
@@ -66,6 +67,7 @@ export const destinations = [
   ...modules.slice(0, 3),
   { path: '/partners', label: 'Partners', Icon: UsersRound },
   { path: '/tasks', label: 'Tasks', Icon: ClipboardList },
+  { path: '/ideas', label: 'Ideas & Decisions', Icon: Lightbulb },
   { path: '/training', label: 'Training', Icon: BookOpen },
   { path: '/messages', label: 'Messages', Icon: MessageSquare },
   modules[3],

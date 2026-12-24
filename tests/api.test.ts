@@ -1,3 +1,4 @@
+import { ideaTests } from './ideas-api.js'
 import { trainingTests } from './learning-api.js'
 import { taskTests } from './tasks-api.js'
 import { seedTasks } from '../apps/api/src/tasks/fixtures.js'
@@ -540,7 +541,7 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
     const views = await db.$queryRaw<
       { table_name: string; column_name: string }[]
     >`SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='inspection'`
-    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 58 }))
+    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 67 }))
     expect(views.map((r) => r.column_name).join(' ')).not.toMatch(
       /email|contact|digest|notes|password|reason|token/i,
     )
@@ -788,3 +789,4 @@ scheduleTests(() => app)
 messageTests(() => app)
 taskTests(() => app)
 trainingTests(() => app)
+ideaTests(() => app)

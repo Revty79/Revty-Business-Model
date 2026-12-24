@@ -372,3 +372,14 @@ export function procedureSteps(d: Content) {
         .filter((x) => x.text),
     )
 }
+export function availablePosition(
+  gates: Record<string, Gate[]>,
+  task: { id: string; shiftId: string | null; people: string[] },
+  user: string,
+) {
+  const independent = (g: Gate) => g.allowed && !['Observation', 'Practical assessment'].includes(g.mode)
+  if (task.shiftId && gates[task.shiftId] && !gates[task.shiftId].some((g) => g.mine && independent(g)))
+    return false
+  const seats = gates[task.id]
+  return !seats || seats.some((g) => (task.people.includes(user) ? g.mine : g.open) && independent(g))
+}

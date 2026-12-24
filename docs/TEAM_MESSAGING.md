@@ -56,3 +56,7 @@ See [verification and limits](PASS_5A_REPORT.md). Never use personal messages or
 ## Coordinate a task
 
 Use **Discuss this task** to post a linked message in General or the associated shift discussion. A [handover](TASK_HANDOVERS.md) can optionally share remaining work there. Select **Open task** on an authorized post to inspect the current responsibility. Use Tasks to accept, verify or resolve it. A posted or edited message never makes that decision.
+
+## Business discussions
+
+Open a published suggestion or proposal and choose **Open discussion**. One team thread follows the record across revisions. Choose an optional topic before typing or use ordinary replies, mentions and reports. Use **View idea and decisions** to return. Discussion is visible to active partners. Private rooms remain separate. Reactions and comments do not cast votes.

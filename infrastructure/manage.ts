@@ -163,6 +163,35 @@ CREATE OR REPLACE VIEW inspection."TaskVerification" AS
 CREATE OR REPLACE VIEW inspection."TaskCompletion" AS
  SELECT category,count(*) AS tasks,count(*) FILTER(WHERE state='Completed') AS completed,count(*) FILTER(WHERE state NOT IN ('Cancelled','Completed') AND due<now()) AS overdue FROM inspection."TaskList" GROUP BY category;
 GRANT SELECT ON inspection."TaskList",inspection."TaskAssignments",inspection."ShiftTasks",inspection."TaskChecklist",inspection."TaskDependencies",inspection."TaskContributors",inspection."TaskObstacles",inspection."TaskHandovers",inspection."TaskVerification",inspection."TaskCompletion" TO ${viewers};
+CREATE OR REPLACE VIEW inspection."Suggestions" AS
+ SELECT i.id,u.name AS author,i."submittedAt",i.state,r.number,r.data->>'title' AS title,r.data->>'categoryName' AS category
+ FROM "Idea" i JOIN "User" u ON u.id=i."authorId" JOIN "IdeaRevision" r ON r."ideaId"=i.id
+ WHERE i.kind='Suggestion' AND r.published;
+CREATE OR REPLACE VIEW inspection."ProposalVersions" AS
+ SELECT i.id,u.name AS author,i."submittedAt",i.state,r.id AS revision,r.number,r.data->>'title' AS title,r.data->>'templateName' AS template,r.at
+ FROM "Idea" i JOIN "User" u ON u.id=i."authorId" JOIN "IdeaRevision" r ON r."ideaId"=i.id
+ WHERE i.kind='Proposal' AND r.published;
+CREATE OR REPLACE VIEW inspection."Contributions" AS
+ SELECT e."ideaId",e.number,e.kind,e.state,u.name AS actor,e.at
+ FROM "IdeaEvent" e JOIN "User" u ON e."actorId"=u.id JOIN "Idea" i ON i.id=e."ideaId"
+ WHERE i."submittedAt" IS NOT NULL AND e.scope='Team';
+CREATE OR REPLACE VIEW inspection."BallotStatus" AS
+ SELECT b.id,p.title,p.id AS proposal,p.number,b.title AS ballot,b.opens,b.closes,b.ended,b.state
+ FROM "AdvisoryBallot" b JOIN inspection."ProposalVersions" p ON p.revision=b."revisionId";
+CREATE OR REPLACE VIEW inspection."EligibilityCounts" AS
+ SELECT b.id,b.title,count(e."userId") AS eligible FROM inspection."BallotStatus" b
+ LEFT JOIN "Elector" e ON b.id=e."ballotId" WHERE b.state<>'Scheduled' GROUP BY b.id,b.title;
+CREATE OR REPLACE VIEW inspection."BallotResults" AS
+ SELECT b.id,b.title,q.label,(b.result->'counts'->>(q.position-1)::int)::int AS votes,(b.result->>'total')::int AS cast_count,
+ (b.result->>'absent')::int AS nonparticipation,(b.result->>'eligible')::int AS eligible
+ FROM "AdvisoryBallot" b CROSS JOIN LATERAL unnest(b.choices) WITH ORDINALITY q(label,position) WHERE b.state='Closed';
+CREATE OR REPLACE VIEW inspection."OwnerDecisions" AS
+ SELECT "ideaId",number,state,actor,at FROM inspection."Contributions" WHERE kind='Decision';
+CREATE OR REPLACE VIEW inspection."ImplementationProgress" AS
+ SELECT a."ideaId",a.number,a."taskId",t.title,t.state FROM "IdeaTask" a JOIN "Task" t ON t.id=a."taskId" WHERE t.state<>'Draft';
+CREATE OR REPLACE VIEW inspection."HistoricalOutcomes" AS
+ SELECT "ideaId",number,state,actor,at FROM inspection."Contributions" WHERE kind='Outcome';
+GRANT SELECT ON inspection."Suggestions",inspection."ProposalVersions",inspection."Contributions",inspection."BallotStatus",inspection."BallotResults",inspection."EligibilityCounts",inspection."OwnerDecisions",inspection."ImplementationProgress",inspection."HistoricalOutcomes" TO ${viewers};
 CREATE OR REPLACE VIEW inspection."KnowledgeCategories" AS
  SELECT unnest(ARRAY['Getting Started','General Operations','Administration','Customer Service','Safety','Equipment','Training','Business Policies','Troubleshooting','Frequently Asked Questions','Other']) AS name,false AS retired
  UNION ALL SELECT name,retired FROM "LearningCategory";

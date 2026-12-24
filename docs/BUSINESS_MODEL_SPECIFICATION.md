@@ -1,6 +1,6 @@
 # Revty Business Model · Governing business specification
 
-This is the authoritative specification for the simulation. Application 0.6.1 implements the original monthly reference in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
+This is the authoritative specification for the simulation. Application 0.6.2 implements the original monthly reference in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
 
 ## Owner revision adopted 24 December 2026
 
@@ -118,3 +118,7 @@ Future development agents must distinguish between
 - Optional interventions that could influence the results.
 
 Optional experimental interventions require explicit owner authorization before implementation or activation.
+
+## Partner advice and authority
+
+All active working partners may originate improvements, collaborate, discuss and offer voluntary advice. The opening roster gives each person one equal effective selection, regardless of role or participation. Ownership records an explained [independent decision](BUSINESS_DECISIONS.md). Advice confers no financial interest, compensation, spending power or priority. A model proposal can be recorded but has no configuration effect. The original simulator and [future revision](FINANCIAL_MODEL_REVISION.md) retain their existing boundaries.

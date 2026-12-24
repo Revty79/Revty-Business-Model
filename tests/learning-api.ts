@@ -607,6 +607,33 @@ export function trainingTests(current: () => FastifyInstance) {
       expect(gate.allowed).toBe(false)
       expect(!!gate.mine).toBe(claim.statusCode === 200)
     })
+    it('flags inactive originals and never reassigns them when reopening all work', async () => {
+      const read = await shift(),
+        shiftId = (await read()).id
+      await sched(a, { op: 'claim', ...ref(await read()) })
+      const t = await create({ shiftId })
+      await sched(owner, { op: 'cancel', ...ref(await read()) })
+      const url = '/api/admin/partners/' + a.id
+      await post(owner, url, { status: 'INACTIVE' })
+      try {
+        const all = (await info()).restoration[shiftId]
+        expect(all.find((v) => v.id === t.id)?.issues).toContain('Inactive partner')
+        await sched(owner, {
+          op: 'reopen',
+          ...ref(await read()),
+          restoration: {
+            mode: 'All',
+            ids: [],
+            reason: '',
+            versions: Object.fromEntries(all.map((r) => [r.id, r.version])),
+          },
+        })
+        expect((await get(t.id)).people).toEqual([])
+      } finally {
+        await post(owner, url, { status: 'ACTIVE' })
+        a = await account('manager')
+      }
+    })
     it('rechecks revoked qualifications at reopening and preserves past validity evidence', async () => {
       const read = await shift(),
         shiftId = (await read()).id

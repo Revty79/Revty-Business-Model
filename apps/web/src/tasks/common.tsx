@@ -1,3 +1,4 @@
+import { availablePosition } from '../../../../packages/shared/learning'
 import { WorkInfo } from '../training/Work'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -50,6 +51,7 @@ export function useTasks() {
     now,
     current,
     eligible,
+    canWork: (t: Task) => eligible(t) && availablePosition(data.training.gates, t, me.id),
     name,
     when: (n: number) => stamp(n, data.zone),
   }
@@ -62,25 +64,23 @@ export const ready = (t: Task, now: number) =>
   (!t.earliest || t.earliest <= now) &&
   !['Draft', 'Awaiting verification'].includes(t.state)
 export function Quick({ t }: { t: Task }) {
-  const { work, me, busy, now, eligible, data } = useTasks()
+  const { work, me, busy, now, eligible, canWork, data } = useTasks()
   const [slot, pick] = useState(0),
     gates = data.training.gates[t.id]
   const [note, change] = useState('')
   const mine = t.people.includes(me.id)
   if (!ready(t, now)) return null
-  if (
-    mine &&
-    gates?.some(
-      (g) => g.mine && (!g.allowed || ['Observation', 'Practical assessment'].includes(g.mode)),
-    )
-  )
-    return <p>Check position requirements before continuing.</p>
+  if (mine && !canWork(t)) return <p>Check position requirements before continuing.</p>
   if (!mine)
     return t.kind === 'Available' && eligible(t) && t.people.length < t.capacity ? (
       <>
         <WorkInfo d={t} slot={slot} pick={pick} selectOnly />
         <button
-          disabled={busy || (!!gates && !gates.some((g) => g.allowed && g.open))}
+          disabled={
+            busy ||
+            (!!gates && !gates.some((g) => (!slot || g.slot === slot) && g.allowed && g.open)) ||
+            (!!t.shiftId && !availablePosition(data.training.gates, { ...t, id: '' }, me.id))
+          }
           className="primary"
           onClick={() => work(t, 'claim', { slot: slot || undefined })}
         >
@@ -271,14 +271,14 @@ export function TaskRecap({ row, append }: { row: Entry; append: (s: string) => 
   )
 }
 export function SessionTasks({ working }: { working: boolean }) {
-  const { me, rows, now, current, eligible } = useTasks()
+  const { me, rows, now, current, canWork } = useTasks()
   const active = rows.filter((t) => !closed(t) && t.state !== 'Draft' && t.people.includes(me.id))
   const relevant = active.filter(
     (t) => current.some((s) => s.id === t.shiftId) || (!t.shiftId && (!t.earliest || t.earliest <= now)),
   )
   const opportunities = rows.filter(
     (t) =>
-      eligible(t) &&
+      canWork(t) &&
       ready(t, now) &&
       t.kind === 'Available' &&
       t.people.length < t.capacity &&

@@ -93,6 +93,7 @@ export async function inbox(c: Context, revision: string, summary = false) {
       return {
         id: r.id,
         kind: r.kind,
+        idea: r.kind === 'Idea' ? r.canonical?.split('/')[1] : undefined,
         title,
         description: r.description,
         creator: r.creatorId ? name(c, r.creatorId) : '',

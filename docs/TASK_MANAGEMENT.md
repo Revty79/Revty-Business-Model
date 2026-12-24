@@ -49,3 +49,7 @@ Start with **Aspen · Produce customer order** and its three prerequisites. Reso
 ## Pass 6A update
 
 Choose a published procedure when creating a task and copy its checks if needed. For narrowly necessary qualifications, see [position eligibility](SHIFT_ELIGIBILITY.md). A cancelled occurrence now supports [optional responsibility restoration](TASK_RESTORATION.md) with fresh claims.
+
+## Proposal implementation
+
+**Propose a change** on published tasks opens an editor with the task linked. Approved plans can generate voluntary drafts once. Review the steps in order, publish each prerequisite first and use existing assignment and claim controls. See [business decisions](BUSINESS_DECISIONS.md). Suggested alternatives check eligible task and shift positions. Reopening requires reassignment when an original partner is inactive.

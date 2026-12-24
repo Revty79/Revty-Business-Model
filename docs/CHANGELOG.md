@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2 · 2026-12-24
+
+- Added named suggestions, guided proposals, collaboration, team discussions, exact informational estimates and confidential, equally weighted advisory ballots.
+- Added independent owner decisions, implementation plans, confirmed voluntary task drafts, dependencies, reported outcomes and searchable history.
+- Added ten tables, two migrations, nine restricted views and 119 days of fictional activity. Preserved the active engine and previous records.
+- Checked task and shift eligibility for recommended alternatives and covered reopening after an original partner becomes inactive. See the [Pass 6B report](PASS_6B_REPORT.md).
+
 ## 0.6.1 · 2026-12-24
 
 - Added searchable knowledge, procedures, peer training, versioned courses, assessments and independent qualification verification.

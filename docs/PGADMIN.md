@@ -177,3 +177,33 @@ SELECT * FROM inspection."TaskRestorations" ORDER BY at DESC;
 ```
 
 Try a course and a reopening in the demo, then refresh the query. Some views start empty until that activity occurs. Recorded summaries are separate from the live eligibility decision, which also checks dates, prerequisites, slots and supervisors. Raw revisions, answers, credential references and private notes remain inaccessible to both inspection roles. Do not export private evidence.
+
+## Inspect ideas and decisions in 0.6.2
+
+Connect locally with the inspection account. Confirm the label in the browser tree and run `SELECT current_database(), current_user;` before inspecting records. For the fictional walkthrough select **revty_test**. Expand **Schemas → inspection → Views**, refresh after migrations or demo restart, and choose **View/Edit Data → All Rows**. These views are read-only for both ordinary inspection and development editing accounts.
+
+| View | What to examine |
+| --- | --- |
+| Suggestions | Published suggestion versions, categories, authors and submission dates |
+| ProposalVersions | Revision IDs, template labels, titles and dates |
+| Contributions | Team events with actor, version, state and date |
+| BallotStatus | Proposal version, ballot, schedule, end and status |
+| EligibilityCounts | Number on each captured roster |
+| BallotResults | One row per closed choice, votes, cast, absent and eligible |
+| OwnerDecisions | Decision history by version and owner |
+| ImplementationProgress | Linked published tasks and status |
+| HistoricalOutcomes | Report events by version, state, actor and date |
+
+Use **Query Tool** to check aggregates without opening individual records. Each closed ballot should return true in both check columns. Choice counts include explicit abstentions. A zero-turnout ballot has zero cast and all eligible people absent.
+
+```sql
+SELECT r.id, max(r.title) AS ballot,
+       sum(r.votes) = max(r.cast_count) AS cast_reconciles,
+       max(r.cast_count) + max(r.nonparticipation) = max(e.eligible)
+         AND max(r.eligible) = max(e.eligible) AS roster_reconciles
+FROM inspection."BallotResults" r
+JOIN inspection."EligibilityCounts" e USING (id)
+GROUP BY r.id;
+```
+
+This verifies internal arithmetic against the separately counted roster. It cannot independently reconstruct ballots from restricted selections. A privileged test check also compared grouped counts for every closed choice, returning only mismatches. Do not grant raw tables to reproduce that check. No private notes, private messages, draft text, individual voting choices or voter lists belong in these views. Use the application for explanations and manual narratives.

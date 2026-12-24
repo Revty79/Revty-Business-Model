@@ -407,6 +407,12 @@ export async function perform(c: Context, x: Command) {
     permit(admin)
     check(t.state === 'Draft')
     check(
+      !(await tx.taskDependency.count({
+        where: { taskId: t.id, state: 'Required', prior: { state: 'Draft' } },
+      })),
+      'Publish prerequisite drafts first.',
+    )
+    check(
       !t.shiftId || (await crew(c, t.shiftId)).users.length > 0 || t.kind !== 'Individual',
       'Reassign this task first.',
     )

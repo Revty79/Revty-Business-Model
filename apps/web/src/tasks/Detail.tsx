@@ -372,7 +372,7 @@ function Block({ t }: { t: Task }) {
   )
 }
 export function Detail({ t }: { t: Task }) {
-  const { work, name, when, admin, me, now, data, rows, eligible, busy, current } = useTasks()
+  const { work, name, when, admin, me, now, data, rows, canWork, eligible, busy, current } = useTasks()
   const [user, pick] = useState('')
   const mine = t.people.includes(me.id),
     live = !closed(t) && t.state !== 'Draft',
@@ -390,7 +390,7 @@ export function Detail({ t }: { t: Task }) {
     .filter(
       (v) =>
         t.id !== v.id &&
-        eligible(v) &&
+        canWork(v) &&
         ready(v, now) &&
         (v.people.includes(me.id) ||
           open(v, 'Help').length ||
@@ -409,6 +409,18 @@ export function Detail({ t }: { t: Task }) {
     <article className="panel time-stack">
       <State t={t} />
       <h2>{t.title}</h2>
+      {t.state !== 'Draft' && (
+        <Link className="text-btn" to={'/ideas/new/Proposal?task=' + t.id}>
+          Propose a change
+        </Link>
+      )}
+      {data.ideas.rows
+        .filter((i) => i.tasks.includes(t.id))
+        .map((i) => (
+          <Link key={i.id} className="text-btn" to={'/ideas/view/' + i.id}>
+            Implementation · {i.history[0].data.title}
+          </Link>
+        ))}
       <small>
         {t.kind} · {data.categories.find((c) => c.id === t.categoryId)?.name} · {t.review} verification ·{' '}
         {name(t.creatorId)} · {when(t.createdAt)}

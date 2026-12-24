@@ -19,3 +19,7 @@ Legitimate teaching, learning, meetings and instruction are eligible working act
 Preserve voluntary behavior, financial transparency and evidence of failure as carefully as evidence of success. Record measurement separately from intervention. Operational assistance may support coordination, safety, education, communication and accurate records. Do not introduce motivational mechanisms to improve observed participation or productivity. A separate owner decision is required for any [controlled intervention](FUTURE_EXPERIMENTAL_INTERVENTIONS.md). See the [baseline review](BASELINE_MODEL_REVIEW.md).
 
 The [financial revision](FINANCIAL_MODEL_REVISION.md) changes the long-term allocation rules. The [current simulator](FINANCIAL_ENGINE.md) continues to reproduce the original reference model. The owner has authorized documentation only for the financial revision in Pass 6A.
+
+## Ideas and decisions
+
+Every active working partner has equal access to [suggestions](PARTNER_SUGGESTIONS.md) and [proposals](BUSINESS_PROPOSALS.md). Time worked, credentials, tenure, prior ideas and authority have no influence on ballot weight. Advising, abstaining, disagreeing or choosing silence creates no entitlement or penalty. No recognition program or pressure campaign accompanies the pilot. Ownership remains responsible for its own documented decisions and for retaining unfavorable evidence.

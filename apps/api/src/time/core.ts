@@ -1,3 +1,4 @@
+import { settle } from '../ideas/ballots.js'
 import { learningReminders } from '../training/review.js'
 import { reconcile } from '../tasks/creation.js'
 import { reminders } from '../tasks/store.js'
@@ -209,6 +210,7 @@ export async function sweep(tx: Tx) {
   const business = await tx.business.findFirst()
   if (!business) return
   const members = await team(tx, business.id)
+  await settle(tx, business.id)
   await scheduleReminders(tx, business.id, members, new Date())
   await reminders(tx, business.id, members, new Date())
   const hours = await policy(tx, business.id)

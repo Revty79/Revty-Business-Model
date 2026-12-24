@@ -28,3 +28,7 @@ There is **no automatic purge**. The financial retention rule does not set a lif
 ## Task references
 
 A task link does not grant admission to a shift room or a private conversation. Chat access and task visibility are checked separately. Only the explicitly shared message or remaining-work text goes to the discussion. Task descriptions and ordinary handover details are team-visible. Keep restricted information in the appropriate private channel. See [task accountability](TASK_ACCOUNTABILITY.md).
+
+## Idea rooms
+
+A published idea's canonical discussion is team-visible. Referencing an idea never changes a private conversation's audience. Do not copy private information into team fields. Discussion reports follow existing messaging policy. Separate business-content reports and management notes are kept outside the shared register. [Voting confidentiality](ADVISORY_VOTING.md) applies only to the ballot workflow.

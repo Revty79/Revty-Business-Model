@@ -1,3 +1,5 @@
+import { settle } from '../ideas/ballots.js'
+import { readIdeas } from '../ideas/store.js'
 import { readLearning } from '../training/review.js'
 import { readTasks } from '../tasks/store.js'
 import { scopes, notices as chatEvent } from '../messages/access.js'
@@ -9,6 +11,7 @@ import { execute } from './actions.js'
 import {
   context,
   sweep,
+  timeZone,
   canEdit,
   canOverride,
   candidates,
@@ -213,6 +216,7 @@ export async function readTime(c: Context): Promise<TimeData> {
     )
     .filter((n) => !n.event.startsWith('chat/') || allowed.has(n.event))
     .map((n) => ({
+      idea: n.event.startsWith('idea/') ? n.event.split('/')[1] : undefined,
       training: n.event.startsWith('training/'),
       task: n.event.startsWith('task/') ? n.event.split('/')[1] : undefined,
       chat: allowed.has(n.event)
@@ -230,6 +234,7 @@ export async function readTime(c: Context): Promise<TimeData> {
   const categories = await tx.workCategory.findMany({ orderBy: [{ builtIn: 'desc' }, { id: 'asc' }] })
   const schedule = await readSchedule(c)
   return {
+    ideas: await readIdeas(c, tasks),
     training: await readLearning(c, schedule, tasks),
     tasks,
     schedule,
@@ -251,6 +256,10 @@ export function timeRoutes(app: FastifyInstance, guard: Guard) {
       const user = await guard(tx, req)
       const since = req.headers['x-revty-revision']
       if (!since) await sweep(tx)
+      else {
+        await timeZone(tx)
+        await settle(tx, user.businessId)
+      }
       // Every action, role edit and reminder changes this signal. The client still
       // receives server time on a cache hit, including across device clock changes.
       const [version] = await tx.$queryRaw<{ revision: string }[]>`

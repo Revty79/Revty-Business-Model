@@ -1,3 +1,4 @@
+import { idea, ideaInput } from '../ideas/actions.js'
 import { learningInput, learn } from '../training/actions.js'
 import { taskInput, perform } from '../tasks/actions.js'
 import { reconcile } from '../tasks/creation.js'
@@ -50,6 +51,7 @@ const instant = z.int().min(0).max(8640000000000000)
 const interval = z.strictObject({ start: instant, end: instant })
 const timing = interval.extend({ pauses: z.array(interval).max(200), summary })
 const command = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('idea'), viewer: id, command: ideaInput }),
   z.strictObject({ action: z.literal('learn'), viewer: id, command: learningInput }),
   z.strictObject({ action: z.literal('task'), viewer: id, command: taskInput }),
   z.strictObject({ action: z.literal('schedule'), command: scheduleInput }),
@@ -145,6 +147,9 @@ function checked(t: z.infer<typeof timing>, c: Context): Snapshot {
 async function administrative(c: Context, x: Exclude<Input, { id: string }>) {
   const { tx, me, people, businessId, now } = c
   switch (x.action) {
+    case 'idea':
+      requireRight(x.viewer === me.id)
+      return idea(c, x.command)
     case 'learn':
       requireRight(x.viewer === me.id)
       return learn(c, x.command)

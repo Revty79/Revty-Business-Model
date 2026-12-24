@@ -112,8 +112,9 @@ export function Thread({ room: r, target }: { room: Room; target?: number }) {
   }
   const ordered = page?.posts.slice().reverse() ?? []
   const firstUnread = ordered.find((p) => p.seq > r.readThrough && p.authorId !== inbox.me && !p.removed)
-  const desc =
-    r.kind === 'General'
+  const desc = r.idea
+    ? 'Team discussion · comments are separate from advisory votes'
+    : r.kind === 'General'
       ? 'Visible to all active partners'
       : r.kind === 'Direct'
         ? 'Private · Two participants'
@@ -137,6 +138,11 @@ export function Thread({ room: r, target }: { room: Room; target?: number }) {
         </Link>
         <div>
           <h2>{r.title}</h2>
+          {r.idea && (
+            <Link className="text-btn" to={'/ideas/view/' + r.idea}>
+              View idea and decisions
+            </Link>
+          )}
           <small>{desc}</small>
           {r.shift && (
             <>
@@ -278,6 +284,28 @@ export function Thread({ room: r, target }: { room: Room; target?: number }) {
             </div>
           ) : (
             <div className="composer">
+              {r.idea && (
+                <select
+                  aria-label="Discussion topic"
+                  value=""
+                  disabled={!!draft.body}
+                  onChange={(e) => quick(e.target.value + ' · ')}
+                >
+                  <option disabled value="">
+                    Optional topic
+                  </option>
+                  {[
+                    'Support',
+                    'Concern',
+                    'Question',
+                    'Alternative',
+                    'Additional information',
+                    'Suggested revision',
+                  ].map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              )}
               {draft.reply && (
                 <div className="chat-strip">
                   <b>Replying to {draft.reply.name}</b>

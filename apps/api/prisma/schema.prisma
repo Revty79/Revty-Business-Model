@@ -28,6 +28,8 @@ model SetupGrant {
 }
 
 model Business {
+  ideas                Idea[]
+  ideaOptions          IdeaOption[]
   learningCategories   LearningCategory[]
   learningItems        LearningItem[]
   learningRecords      LearningRecord[]
@@ -83,6 +85,13 @@ model User {
 }
 
 model Membership {
+  authoredIdeas         Idea[]
+  ideaRevisions         IdeaRevision[]
+  ideaEvents            IdeaEvent[]
+  ideaPreference        IdeaPreference?
+  ballots               AdvisoryBallot[]
+  eligible              Elector[]
+  eligibilityChanges    EligibilityChange[]
   writtenLessons        LearningRevision[]
   learningHistory       LearningRecord[]     @relation("Learner")
   learningActions       LearningRecord[]     @relation("Instructor")
@@ -587,6 +596,7 @@ model ScheduleEvent {
 
 // Text communication. Membership.userId is a stable, unique account reference.
 model ChatRoom {
+  idea                Idea?
   roomChatMember      ChatMember[]      @relation("ChatMemberroom")
   roomChatMemberEvent ChatMemberEvent[] @relation("ChatMemberEventroom")
   roomChatMessage     ChatMessage[]     @relation("ChatMessageroom")
@@ -806,6 +816,7 @@ model TaskTemplate {
 }
 
 model Task {
+  ideaLinks           IdeaTask[]
   taskTaskAssignment  TaskAssignment[] @relation("TaskAssignmenttask")
   taskTaskItem        TaskItem[]       @relation("TaskItemtask")
   taskTaskDependency  TaskDependency[] @relation("TaskDependencytask")
@@ -1023,4 +1034,141 @@ model LearningRecord {
   @@index([userId, revisionId, kind])
   @@index([workId, kind])
   @@index([businessId, sequence])
+}
+
+model Idea {
+  id          String         @id @default(uuid()) @db.Uuid
+  businessId  String         @db.Uuid
+  business    Business       @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  authorId    String         @db.Uuid
+  author      Membership     @relation(fields: [authorId], references: [userId], onDelete: Restrict)
+  kind        String
+  state       String
+  version     Int            @default(1)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  submittedAt DateTime?      @db.Timestamptz(3)
+  roomId      String?        @unique @db.Uuid
+  room        ChatRoom?      @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  revisions   IdeaRevision[]
+  events      IdeaEvent[]
+  tasks       IdeaTask[]
+
+  @@index([businessId, state])
+}
+
+model IdeaRevision {
+  id        String           @id @default(uuid()) @db.Uuid
+  ideaId    String           @db.Uuid
+  idea      Idea             @relation(fields: [ideaId], references: [id], onDelete: Restrict)
+  number    Int
+  authorId  String           @db.Uuid
+  author    Membership       @relation(fields: [authorId], references: [userId], onDelete: Restrict)
+  at        DateTime         @default(now()) @db.Timestamptz(3)
+  published Boolean
+  reason    String
+  data      Json
+  ballots   AdvisoryBallot[]
+
+  @@unique([ideaId, number])
+}
+
+model IdeaEvent {
+  id       String     @id @default(uuid()) @db.Uuid
+  sequence Int        @unique @default(autoincrement())
+  ideaId   String     @db.Uuid
+  idea     Idea       @relation(fields: [ideaId], references: [id], onDelete: Restrict)
+  actorId  String     @db.Uuid
+  actor    Membership @relation(fields: [actorId], references: [userId], onDelete: Restrict)
+  number   Int
+  kind     String
+  state    String
+  at       DateTime   @default(now()) @db.Timestamptz(3)
+  text     String     @default("")
+  scope    String     @default("Team")
+  data     Json       @default("{}")
+
+  @@index([ideaId, sequence])
+}
+
+model IdeaOption {
+  id         String   @id @default(uuid()) @db.Uuid
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  kind       String
+  name       String
+  archived   Boolean  @default(false)
+  version    Int      @default(1)
+  data       Json
+
+  @@unique([businessId, kind, name])
+}
+
+model IdeaPreference {
+  userId  String     @id @db.Uuid
+  member  Membership @relation(fields: [userId], references: [userId], onDelete: Restrict)
+  enabled Boolean    @default(true)
+}
+
+model IdeaTask {
+  ideaId     String  @db.Uuid
+  idea       Idea    @relation(fields: [ideaId], references: [id], onDelete: Restrict)
+  taskId     String  @db.Uuid
+  task       Task    @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  generation String?
+  number     Int
+
+  @@id([ideaId, taskId])
+  @@unique([ideaId, generation])
+}
+
+model AdvisoryBallot {
+  id          String       @id @default(uuid()) @db.Uuid
+  revisionId  String       @db.Uuid
+  revision    IdeaRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  actorId     String       @db.Uuid
+  actor       Membership   @relation(fields: [actorId], references: [userId], onDelete: Restrict)
+  title       String
+  explanation String
+  supporting  String
+  choices     String[]
+  format      String
+  opens       DateTime     @db.Timestamptz(3)
+  closes      DateTime     @db.Timestamptz(3)
+  state       String
+  ended       DateTime?    @db.Timestamptz(3)
+  result      Json?
+  electorate  Elector[]
+
+  @@index([state, opens, closes])
+}
+
+model Elector {
+  ballotId  String         @db.Uuid
+  ballot    AdvisoryBallot @relation(fields: [ballotId], references: [id], onDelete: Restrict)
+  userId    String         @db.Uuid
+  member    Membership     @relation(fields: [userId], references: [userId], onDelete: Restrict)
+  selection Selection?
+
+  @@id([ballotId, userId])
+}
+
+model Selection {
+  ballotId String   @db.Uuid
+  userId   String   @db.Uuid
+  elector  Elector  @relation(fields: [ballotId, userId], references: [ballotId, userId], onDelete: Restrict)
+  choice   Int
+  version  Int      @default(1)
+  at       DateTime @db.Timestamptz(3)
+
+  @@id([ballotId, userId])
+}
+
+model EligibilityChange {
+  id     Int           @id @default(autoincrement())
+  userId String        @db.Uuid
+  member Membership    @relation(fields: [userId], references: [userId], onDelete: Restrict)
+  before AccountStatus?
+  at     DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, at])
 }

@@ -1075,3 +1075,72 @@ test('ordinary partners have no training administration or promotions', async ({
   await page.goto('/training/manage')
   await expect(page.locator('.learn-page')).toContainText('Content unavailable')
 })
+for (const width of [360, 390, 430, 768, 1024, 1440])
+  test('named suggestion and discussion at ' + width + 'px', async ({ page }) => {
+    await asMember(page, partnerSession, width, '/ideas')
+    const title = 'Organize sample returns ' + width
+    await link(page, 'New suggestion').click()
+    await field(page, 'Title').fill(title)
+    await field(page, 'Description').fill('Keep signed proofs separate from returns.')
+    await check(page)
+    await button(page, 'Submit suggestion').click()
+    await expect(page.getByText('Submitted to the team under your name.')).toBeVisible()
+    await field(page, 'Search').fill(title)
+    await check(page)
+    if (width === 390 || width === 1440) {
+      await shot(page, 'ideas-' + width)
+      await accessible(page)
+    }
+    await link(page, title).click()
+    await expect(page.locator('.idea-page')).not.toContainText(
+      /Management review|Record owner decision|leaderboard|badges/i,
+    )
+    await check(page)
+    await link(page, 'Open discussion').click()
+    await expect(link(page, 'View idea and decisions')).toBeVisible()
+    await check(page)
+  })
+test('advisory result and a separate independent decision', async ({ page }) => {
+  await asMember(page, ownerSession, 390, '/ideas/new/Proposal')
+  const title = 'Compare supply plans'
+  await field(page, 'Title').fill(title)
+  await field(page, 'Executive summary').fill('Reduce packaging waste')
+  await page.locator('summary').filter({ hasText: 'Financial assumptions' }).click()
+  for (const [label, value] of [
+    ['Initial cost', '5000'],
+    ['Monthly operating expense', '800'],
+    ['Additional monthly revenue', '2000'],
+    ['Monthly expense savings', '300'],
+  ])
+    await field(page, label + ' ($)').fill(value)
+  await expect(page.getByText('3.33 months')).toBeVisible()
+  await button(page, 'Submit proposal').click()
+  await link(page, title).click()
+  await page.locator('summary').filter({ hasText: 'Prepare advisory ballot' }).click()
+  await field(page, 'Close at').fill('2090-01-01T10:00')
+  await field(page, 'Ballot explanation').fill('Compare ongoing costs')
+  await button(page, 'Open ballot now').click()
+  await page.getByRole('radio', { name: 'Support' }).check()
+  await button(page, 'Record my vote').click()
+  await expect(button(page, 'Change my vote')).toBeVisible()
+  await button(page, 'Switch to dark mode').click()
+  await page.getByRole('radio', { name: 'Support' }).scrollIntoViewIfNeeded()
+  await shot(page, 'ideas-dark')
+  await check(page)
+  await accessible(page)
+  await button(page, 'Switch to light mode').click()
+  await page.locator('summary').filter({ hasText: 'Close ballot early' }).click()
+  await page
+    .locator('details[open]')
+    .filter({ has: button(page, 'Close ballot early') })
+    .getByLabel('Explanation', { exact: true })
+    .fill('End test window')
+  await button(page, 'Close ballot early').click()
+  await expect(page.getByText('Advisory result', { exact: true })).toBeVisible()
+  await page.locator('summary').filter({ hasText: 'Record owner decision' }).click()
+  await page.getByRole('combobox', { name: 'Decision', exact: true }).selectOption('Decline')
+  await field(page, 'Decision explanation').fill('Supplier withdrew the quoted terms.')
+  await button(page, 'Record owner decision').click()
+  await expect(page.getByRole('heading', { name: /Owner decision · Decline/ }).first()).toBeVisible()
+  await check(page)
+})

@@ -27,3 +27,9 @@ A denotes an established business rule. B denotes necessary operational infrastr
 | 6A | Discretionary assignments, excessive prerequisites and preferred labels | D | Review the operational reason, impact on access and renewal burden. Preferred criteria never block a claim. |
 
 Preserve evidence of participation, hours, training, coverage, delays, task completion, cooperation and departures. Revenue, sustainability, compensation stability, retention and business success or failure need longitudinal evidence from later authorized work. Fictional fixtures and projected amounts cannot establish real outcomes. Record exposure to controls, missing data, negative results and changes of policy. Never convert an observation into automatic reward, punishment or pressure.
+
+## Pass 6B review
+
+The owner retains final authority. Equal access, optional participation, one vote per opening member and a separate decision record are baseline requirements. Private drafts, access checks, consent, moderation, notices and draft task links are operational infrastructure. Submission timestamps, named contributions, aggregate participation, decisions, implementation progress and reported outcomes are observational evidence. Preserve silence, abstention, disagreement and failed implementation equally. The [measurement guide](BUSINESS_DECISIONS.md) explains how to avoid conflating these categories.
+
+No incentives, points, promotional reminders, public nonvoter list, hours weighting, spending, automatic scheduling, pay adjustments or qualification changes were introduced. Projected cash change is separate from partner hours. Interventions and comparative interpretation remain outside this pass.

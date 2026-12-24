@@ -1,0 +1,86 @@
+.idea-page .clock-row {
+  flex-wrap: wrap;
+}
+.idea-page .panel {
+  scroll-margin-top: 105px;
+}
+.idea-page .idea-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.idea-radio,
+.idea-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.idea-page label.idea-radio {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  display: flex;
+  cursor: pointer;
+  min-height: 54px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.idea-page .idea-radio:has(:checked) {
+  background: var(--brand-tint);
+  border-color: var(--brand);
+}
+.idea-page .idea-radio input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--brand);
+  flex-shrink: 0;
+}
+.idea-page progress {
+  width: 100%;
+  accent-color: var(--brand);
+  height: 12px;
+}
+.idea-stats span {
+  flex: 1 1 130px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.idea-stats b {
+  display: block;
+  font-size: 1.24rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand);
+}
+.idea-page .learn-link {
+  overflow-wrap: anywhere;
+}
+.idea-page .panel summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.idea-page .learn-well:empty {
+  display: none;
+}
+.idea-page details[open] > summary {
+  margin-bottom: 12px;
+}
+.idea-page .learn-card h3 a:hover {
+  text-decoration: underline;
+}
+.idea-page .learn-card h3 {
+  line-height: 1.32;
+}
+@media (min-width: 681px) {
+  .idea-page .learn-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .idea-page .learn-nav:has(a:nth-child(9)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .idea-page .learn-nav a {
+    padding: 9px 4px;
+  }
+}

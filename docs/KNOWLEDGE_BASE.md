@@ -18,3 +18,7 @@ Owners and managers use **Training Management**. Add or retire custom categories
 Save a draft, submit for pending review or publish. Existing published content remains in use until a newer published version becomes effective. Document the reason for revisions. Indicate a clarification, procedure update, required acknowledgment or retraining. Use **Revision history** to compare versions or restore an earlier one as a new draft. An archive hides the item from ordinary browsing and retains historical records. Restrict internal instructions to management when appropriate.
 
 In a shift or task editor, expand **Procedure and operational requirements**. Choose the approved procedure. A new task can copy the ordered steps and checks into an editable checklist. Review and remove duplicates before publication. The pinned source and existing checks survive later publications. Related materials can also be linked to work categories, templates and individual work. Treat these additional references as current guidance. They do not automatically impose a work restriction.
+
+## Improvement proposals
+
+Use **Propose a change** on a current team-visible item to start a proposal referencing that exact version. Restricted material cannot be selected. Approved plans can reference a shared procedure and justified qualification requirements. Review subsequent version changes before using the task. Proposal activity grants no qualification and creates no time record.

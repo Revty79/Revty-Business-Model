@@ -355,6 +355,9 @@ export function Clock() {
           </>
         )}
         <SessionTasks working={!!row} />
+        <Link className="text-btn" to="/ideas">
+          Ideas &amp; Decisions
+        </Link>
         <Link className="text-btn" to="/training">
           Training and instructions
         </Link>

@@ -100,3 +100,11 @@ Future development agents must distinguish between
 - Optional interventions that could influence the results.
 
 Optional experimental interventions require explicit owner authorization before implementation or activation.
+
+## 2026-12-24 · Pass 6B pilot
+
+- Use named submissions, private drafts, versioned coauthor changes after acceptance and one team discussion per publication. Links keep both original authors visible.
+- Freeze revisions from scheduling until termination. Use one replaceable, equally weighted selection per opening member. Preserve valid votes on exit. Capture arrivals and status changes on the database clock because legacy local join timestamps can be offset. Reconstruct delayed openings without changing existing records.
+- Keep confidential choices out of ordinary views. Publish sealed counts with explicit denominators, no quorum and no automatic outcome. Keep a separate owner decision with reasons, referenced votes and recommendations.
+- Generate one ordered set of unassigned drafts only after coordinator consent and management confirmation. Require publication of dependencies first. Record manual outcomes including failure and corrections without overwriting history.
+- Preserve the financial simulator. Proposed model changes require separate future authority. No later pass was opened.

@@ -2,7 +2,7 @@ import { ReviewerSettings } from './time/TimeSettings'
 import { TimeGate } from './time/state'
 import { ProfileFields } from './partners/Profile'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, UserPlus } from 'lucide-react'
+import { ArrowRight, UserPlus, Lightbulb } from 'lucide-react'
 import { roleLabel, type Viewer } from '../../../packages/shared'
 import { api } from './api'
 import { Avatar, Form, Input, NewPassword } from './ui'
@@ -87,6 +87,11 @@ export function Administration({ viewer, refresh }: Props) {
       <TimeGate>
         <ReviewerSettings />
       </TimeGate>
+      <Link className="panel manage-link" to="/ideas/manage">
+        <Lightbulb size={21} />
+        Review ideas and decisions
+        <ArrowRight size={18} />
+      </Link>
       <Link className="panel manage-link" to="/partners">
         <UserPlus size={21} />
         Manage partner access

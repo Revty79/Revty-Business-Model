@@ -439,6 +439,11 @@ export function Reader({ v }: { v: Revision }) {
         </small>
       </div>
       <h2>{d.title}</h2>
+      {current && !d.restricted && (
+        <Link className="learn-link" to={'/ideas/new/Proposal?material=' + v.id}>
+          Propose a change
+        </Link>
+      )}
       <p>{d.description}</p>
       <small>
         By {name(v.authorId)} · Revised {when(v.at)} · Effective {when(v.effective)}{' '}

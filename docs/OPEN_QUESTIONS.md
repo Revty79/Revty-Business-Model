@@ -48,3 +48,10 @@ Pass 2 uses whole minutes, exact cents and largest remainder with stable identif
 - How will previously retained funds carry forward and become eligible, and what evidence closes commitments? Which [wage protection approach](ANNUAL_SURPLUS_DISTRIBUTION.md) applies? Compensation guarantees remain a separate decision. None applies to the proof of concept.
 - Which duties need independent or external evidence, what constitutes sufficient proof, who can verify the initial reviewer, and how long should private assessments and peer coordination records be retained?
 - Review limits, assignment reasons, preferred labels, reminders and participation displays for unintended influence in the [baseline review](BASELINE_MODEL_REVIEW.md).
+
+## Owner review after Pass 6B
+
+- Is application-level confidentiality with visible small-group totals appropriate for the intended pilot? Decide retention, privileged support access and any future disclosure thresholds before wider use.
+- Review the fixed opening roster, restored access on reactivation, early closing with reasons and the cancellation-only route for deadline replacement. Decide whether withdrawal or revision rights need a separate transfer process after an author's departure.
+- Decide how sensitive shared submissions should be restricted during investigation, how to handle reports involving management and who can review a disputed disposition. Current moderation preserves original content with an appended record.
+- Review the single generated task sequence and how to label later changes to approved scope. Decide how future verified operating records may be compared with manual observations. No financial integration is active.

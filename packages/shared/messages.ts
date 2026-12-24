@@ -12,6 +12,7 @@ export type Person = { id: string; name: string; admin: boolean }
 export type Preferences = { pinned: boolean; archived: boolean; alerts: string }
 export type Quiet = { quietStart: number | null; quietEnd: number | null; announcements: boolean }
 export type Room = Preferences & {
+  idea?: string
   id: string
   title: string
   kind: string
