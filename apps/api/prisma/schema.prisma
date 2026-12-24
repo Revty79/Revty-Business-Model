@@ -28,15 +28,18 @@ model SetupGrant {
 }
 
 model Business {
-  businessTaskTemplate TaskTemplate[]    @relation("TaskTemplatebusiness")
-  businessTask         Task[]            @relation("Taskbusiness")
-  businessChatRoom     ChatRoom[]        @relation("ChatRoombusiness")
+  learningCategories   LearningCategory[]
+  learningItems        LearningItem[]
+  learningRecords      LearningRecord[]
+  businessTaskTemplate TaskTemplate[]     @relation("TaskTemplatebusiness")
+  businessTask         Task[]             @relation("Taskbusiness")
+  businessChatRoom     ChatRoom[]         @relation("ChatRoombusiness")
   schedulePolicy       SchedulePolicy?
   timePolicy           TimePolicy?
-  id                   String            @id @default(uuid()) @db.Uuid
-  singleton            Boolean           @unique @default(true)
+  id                   String             @id @default(uuid()) @db.Uuid
+  singleton            Boolean            @unique @default(true)
   name                 String
-  createdAt            DateTime          @default(now()) @db.Timestamptz(3)
+  createdAt            DateTime           @default(now()) @db.Timestamptz(3)
   settings             BusinessSettings?
   recommendations      Recommendation[]
   members              Membership[]
@@ -80,6 +83,9 @@ model User {
 }
 
 model Membership {
+  writtenLessons        LearningRevision[]
+  learningHistory       LearningRecord[]     @relation("Learner")
+  learningActions       LearningRecord[]     @relation("Instructor")
   creatorTaskTemplate   TaskTemplate[]       @relation("TaskTemplatecreator")
   creatorTask           Task[]               @relation("Taskcreator")
   userTaskAssignment    TaskAssignment[]     @relation("TaskAssignmentuser")
@@ -843,6 +849,7 @@ model Task {
 }
 
 model TaskAssignment {
+  slot    Int?
   id      String     @id @default(uuid()) @db.Uuid
   taskId  String     @db.Uuid
   task    Task       @relation("TaskAssignmenttask", fields: [taskId], references: [id], onDelete: Restrict)
@@ -948,4 +955,72 @@ model TaskSetting {
   userId String     @unique @db.Uuid
   user   Membership @relation("TaskSettinguser", fields: [userId], references: [userId], onDelete: Restrict)
   alerts Boolean
+}
+
+model LearningCategory {
+  id         String   @id @default(uuid()) @db.Uuid
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  name       String
+  retired    Boolean  @default(false)
+
+  @@unique([businessId, name])
+}
+
+model LearningItem {
+  id         String             @id @default(uuid()) @db.Uuid
+  businessId String             @db.Uuid
+  business   Business           @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  kind       String
+  version    Int                @default(1)
+  archived   Boolean            @default(false)
+  pinned     Boolean            @default(false)
+  revisions  LearningRevision[]
+}
+
+model LearningRevision {
+  id        String           @id @default(uuid()) @db.Uuid
+  itemId    String           @db.Uuid
+  item      LearningItem     @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  authorId  String           @db.Uuid
+  author    Membership       @relation(fields: [authorId], references: [userId], onDelete: Restrict)
+  number    Int
+  stage     String
+  change    String
+  reason    String
+  at        DateTime         @default(now()) @db.Timestamptz(3)
+  effective DateTime         @db.Timestamptz(3)
+  data      Json
+  records   LearningRecord[]
+
+  @@unique([itemId, number])
+  @@index([stage, effective])
+}
+
+model LearningRecord {
+  id         String            @id @default(uuid()) @db.Uuid
+  sequence   BigInt            @unique @default(autoincrement())
+  businessId String            @db.Uuid
+  business   Business          @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  actorId    String            @db.Uuid
+  actor      Membership        @relation("Instructor", fields: [actorId], references: [userId], onDelete: Restrict)
+  userId     String            @db.Uuid
+  user       Membership        @relation("Learner", fields: [userId], references: [userId], onDelete: Restrict)
+  revisionId String?           @db.Uuid
+  revision   LearningRevision? @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  parentId   String?           @db.Uuid
+  parent     LearningRecord?   @relation("Trace", fields: [parentId], references: [id], onDelete: Restrict)
+  responses  LearningRecord[]  @relation("Trace")
+  workId     String?           @db.Uuid
+  kind       String
+  state      String
+  once       String?           @unique
+  at         DateTime          @default(now()) @db.Timestamptz(3)
+  effective  DateTime?         @db.Timestamptz(3)
+  until      DateTime?         @db.Timestamptz(3)
+  data       Json              @default("{}")
+
+  @@index([userId, revisionId, kind])
+  @@index([workId, kind])
+  @@index([businessId, sequence])
 }

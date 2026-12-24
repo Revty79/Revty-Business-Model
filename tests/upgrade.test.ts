@@ -80,7 +80,13 @@ it('upgrades a populated Pass 2 schema with no change to accounts, original invi
     const posts = await c.query('SELECT to_jsonb(p) FROM "ChatMessage" p')
     await migrate('20261223060000_tasks')
     expect((await c.query('SELECT to_jsonb(p) FROM "ChatMessage" p')).rows).toEqual(posts.rows)
-    expect((await c.query('SELECT * FROM "Task"')).rowCount).toBe(0)
+    await c.query(
+      `INSERT INTO "Task" (id,"businessId","creatorId","categoryId",title,details,kind,state,priority,capacity,required) SELECT gen_random_uuid(),"businessId","userId",(SELECT id FROM "WorkCategory" LIMIT 1),'Studio task','{}','Available','Open','Normal',1,true FROM "Membership"`,
+    )
+    const beforeTasks = await c.query('SELECT to_jsonb(t) FROM "Task" t')
+    await migrate('20261224060000_training')
+    expect((await c.query('SELECT to_jsonb(t) FROM "Task" t')).rows).toEqual(beforeTasks.rows)
+    expect((await c.query('SELECT * FROM "LearningRecord"')).rowCount).toBe(0)
     expect((await c.query('SELECT to_jsonb(s) FROM "Shift" s')).rows).toEqual(old.rows)
     expect(await sessions()).toEqual(existing)
     expect(await original()).toEqual(before)

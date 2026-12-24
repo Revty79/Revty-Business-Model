@@ -1,6 +1,12 @@
-# Revty Business Model · Version 1.0 financial specification
+# Revty Business Model · Governing business specification
 
-This is the authoritative specification for the simulation. Application 0.6.0 implements these rules in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
+This is the authoritative specification for the simulation. Application 0.6.1 implements the original monthly reference in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
+
+## Owner revision adopted 24 December 2026
+
+Every working partner has equal inherent value. The [foundational principles](FOUNDATIONAL_BUSINESS_PRINCIPLES.md) apply to every role, category, skill, difficulty and length of participation. A new partner with more accepted hours has a larger labor share than an experienced partner with fewer hours. Ownership compensation is the sole established ownership-based addition. All partners share responsibility for competent work. Partners pursue knowledge, request help and may teach voluntarily. Give access to relevant instructions and verification procedures. Credentials establish duty-specific eligibility only. Legitimate training, teaching and meetings use normal review and equal accepted time. No automatic hours, mandatory unpaid training, assessment deductions or incentives.
+
+The [financial revision](FINANCIAL_MODEL_REVISION.md) adopts nonnegative ownership and growth percentages totaling at most 50%, with the worker pool equal to 100% less both shares. The [annual surplus rule](ANNUAL_SURPLUS_DISTRIBUTION.md) allocates eligible remaining funds after commitments and protection by combined annual accepted time with no second ownership deduction. Preserve the governing version for every future period and simulation. Financial configuration and annual simulation await separate Pass 6C authorization.
 
 ## Permanent principles
 
@@ -32,7 +38,7 @@ The [timekeeping process](TIMEKEEPING.md) accepts valid, completed ordinary sess
 
 Use actual elapsed time and the business calendar. Sum unrounded accepted durations per person per month, then round to the nearest minute with ties upward. Confirmed percentages and future financial inputs use the same whole-minute totals. [Live projections](PARTICIPATION_CALCULATIONS.md) include eligible active work separately. No operational money is calculated here.
 
-## Monthly order of operations
+## Original monthly simulator order of operations
 
 Collect monthly revenue. Deduct operating expenses first, including materials, operational expenses, travel and other legitimate business expenses. Allocate **positive remaining distributable profit** using the following fixed percentages.
 
@@ -42,7 +48,7 @@ Collect monthly revenue. Deduct operating expenses first, including materials, o
 | Growth and emergency reserve | 20% |
 | Working partner compensation pool | 70% |
 
-No administrator may change the percentages. Keep them out of editable settings and configuration. Ownership participation is independent of working compensation. The owner retains complete ownership.
+These values remain fixed in engine 1.0.0 to preserve reproducibility. The restriction on future configurable models has been superseded. Ownership participation is independent of working compensation. The owner retains complete ownership.
 
 For a positive total of accepted hours in the applicable month, calculate each person's simulated compensation as
 
@@ -91,3 +97,24 @@ Task records must never automatically alter compensation,
 accepted working time or financial participation.
 
 Every accepted working hour carries equal financial value. Neither title nor task difficulty changes that value. Helping, additional accomplishments, delays, incomplete duties and the partner’s explanation belong in the operational record. No task creates time, deductions, pay grades or productivity multipliers. The [review process](TASK_ACCOUNTABILITY.md) is separate from time corrections.
+
+## Experimental integrity
+
+The purpose of this application is to objectively evaluate the Revty Business Model.
+
+The application must preserve the owner's established business philosophy and allow participant behavior to develop naturally.
+
+Features intended to artificially encourage participation, increase productivity, influence motivation, reward specific behaviors or manufacture favorable experimental outcomes must be excluded from the baseline model.
+
+Operational tools may facilitate necessary business functions, financial transparency, coordination, safety, education, communication and accurate recordkeeping.
+
+The application must preserve evidence of successful and unsuccessful outcomes, including evidence that contradicts the original hypothesis.
+
+Future development agents must distinguish between
+
+- Established business model requirements.
+- Necessary operational infrastructure.
+- Experimental measurements.
+- Optional interventions that could influence the results.
+
+Optional experimental interventions require explicit owner authorization before implementation or activation.

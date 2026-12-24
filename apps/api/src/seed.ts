@@ -1,3 +1,4 @@
+import { seedTraining } from './training/fixtures.js'
 import { seedTasks } from './tasks/fixtures.js'
 import { seedMessages } from './messages/fixtures.js'
 import { seedSchedule } from './schedule/fixtures.js'
@@ -25,6 +26,7 @@ try {
       await seedSchedule(tx, reference)
       await seedMessages(tx, reference)
       await seedTasks(tx, reference)
+      await seedTraining(tx, reference)
     }
     return accounts
   })

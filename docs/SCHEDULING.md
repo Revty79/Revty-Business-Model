@@ -41,3 +41,7 @@ A shift marked **In progress** can have partners **Awaiting clock-in**. Check th
 ## Responsibilities for an occurrence
 
 Look for **Shift tasks** on schedule cards. A claim makes shift-wide and per-participant work available through [Tasks](TASK_MANAGEMENT.md). Release or exchange reconciles the roster while preserving completed responsibilities and authored contributions. Check personal assignments that need another person. A task claim cannot book a shift.
+
+## Position requirements
+
+Use the eligibility filter in Available Shifts to inspect [specific requirements and supervision](SHIFT_ELIGIBILITY.md). Ordinary work remains open under existing scheduling rules. A requirement change may call for staffing review. It does not silently cancel commitments. See [responsibility restoration](TASK_RESTORATION.md).

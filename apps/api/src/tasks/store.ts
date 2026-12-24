@@ -1,3 +1,4 @@
+import { assignmentSlots } from '../training/eligibility.js'
 import type { Task as Row, TaskTemplate } from '../../generated/client.js'
 import { Problem, audit, type Tx } from '../security.js'
 import type { Context, Worker } from '../time/core.js'
@@ -193,7 +194,7 @@ export const holders = async (tx: Tx, taskId: string) =>
       orderBy: [{ at: 'asc' }, { id: 'asc' }],
     })
   ).map((a) => a.userId)
-export async function assign(c: Context, t: Row, users: string[], source: string) {
+export async function assign(c: Context, t: Row, users: string[], source: string, requested?: number) {
   const taskId = t.id
   check(
     users.length <= t.capacity && users.length === new Set(users).size,
@@ -226,6 +227,15 @@ export async function assign(c: Context, t: Row, users: string[], source: string
       )
     }
   }
+  const slots = await assignmentSlots(c, t, users, source, requested)
+  if (option(t).access) {
+    for (const a of await c.tx.taskAssignment.findMany({
+      where: { taskId, endedAt: null, slot: null },
+    })) {
+      const slot = slots.get(a.userId)
+      if (slot) await c.tx.taskAssignment.update({ where: { id: a.id }, data: { slot } })
+    }
+  }
   const old = await holders(c.tx, taskId)
   const reorder =
     source === 'Reassigned' &&
@@ -241,7 +251,13 @@ export async function assign(c: Context, t: Row, users: string[], source: string
   const incoming = reorder ? users : added
   if (incoming.length)
     await c.tx.taskAssignment.createMany({
-      data: incoming.map((userId, i) => ({ taskId, userId, source, at: new Date(+c.now + i) })),
+      data: incoming.map((userId, i) => ({
+        taskId,
+        userId,
+        source,
+        slot: slots.get(userId),
+        at: new Date(+c.now + i),
+      })),
     })
   if (t.state !== 'Draft') {
     await alert(c, t.id, added, 'New responsibility assigned')

@@ -1,3 +1,6 @@
+import { gate } from '../training/eligibility.js'
+import { library } from '../training/library.js'
+import { validateAccess, readyCrew } from '../training/eligibility.js'
 import { Problem } from '../security.js'
 import type { Context } from '../time/core.js'
 import type { Task, TaskTemplate, Shift } from '../../generated/client.js'
@@ -66,6 +69,7 @@ async function validate(c: Context, d: Spec, previous?: Pick<Task, 'categoryId'>
   }
   if (d.kind === 'Individual') d.capacity = 1
   else if (d.kind !== 'Available') d.capacity = Math.max(d.capacity, d.people.length)
+  await validateAccess(c, d)
   check(d.people.length <= d.capacity, 'Too many assigned partners.')
 }
 async function addSteps(c: Context, taskId: string, items: Spec['items'], offset = 0) {
@@ -105,7 +109,12 @@ export async function create(
     },
   })
   await history(c, t.id, 'Created', '', d)
-  await assign(c, t, d.people, d.kind === 'Shift' ? 'Shift' : 'Assigned')
+  await assign(
+    c,
+    t,
+    d.kind === 'Shift' ? await readyCrew(c, t, d.people) : d.people,
+    d.kind === 'Shift' ? 'Shift' : 'Assigned',
+  )
   await addSteps(c, t.id, d.items)
   for (const priorId of d.priors) await edge(c, t.id, priorId)
   if (publish) {
@@ -138,6 +147,10 @@ export async function amend(c: Context, t: Task, d: Spec) {
     'Use reassignment or handover to move responsibilities.',
   )
   await validate(c, d, t)
+  check(
+    t.state === 'Draft' || option(t).procedure === d.procedure,
+    'Retain the original procedure version.',
+  )
   const original = await c.tx.taskItem.findMany({
     where: { taskId: t.id },
     orderBy: { position: 'asc' },
@@ -293,7 +306,19 @@ export async function reconcile(c: Context, departed?: string) {
       where: { templateId: source.id },
       include: { taskTaskAssignment: true },
     })
+    const l = d.access ? await library(c) : null
     for (const user of users) {
+      if (
+        l &&
+        d.access &&
+        !gate(
+          l,
+          { id: s.id, access: d.access, seats: [], start: d.earliest ?? +s.start, end: d.due ?? +s.end },
+          user,
+          1,
+        ).allowed
+      )
+        continue
       const prior = existing.find((t) =>
         t.taskTaskAssignment.some((a) => a.source === 'Assigned' && a.userId === user),
       )
@@ -338,7 +363,7 @@ export async function reconcile(c: Context, departed?: string) {
     const users = cancelled
       ? []
       : t.kind === 'Shift' && roster
-        ? roster.users
+        ? await readyCrew(c, t, roster.users)
         : old.filter((id) => active(c, id) && (!roster || roster.users.includes(id)))
     const publish =
       t.state === 'Draft' &&
@@ -379,7 +404,7 @@ export async function reconcile(c: Context, departed?: string) {
       : needsReassignment
         ? 'Reassignment needed'
         : 'Shift roster updated'
-    await history(c, t.id, event, '', { old, users })
+    await history(c, t.id, event, '', { old, users, state: t.state })
     if (t.state !== 'Draft' || publish) await alert(c, t.id, [...old, ...users, ...staff(c)], event)
   }
   if (dirty || templates.length) await graph(c)

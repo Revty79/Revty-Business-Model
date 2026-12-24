@@ -163,6 +163,46 @@ CREATE OR REPLACE VIEW inspection."TaskVerification" AS
 CREATE OR REPLACE VIEW inspection."TaskCompletion" AS
  SELECT category,count(*) AS tasks,count(*) FILTER(WHERE state='Completed') AS completed,count(*) FILTER(WHERE state NOT IN ('Cancelled','Completed') AND due<now()) AS overdue FROM inspection."TaskList" GROUP BY category;
 GRANT SELECT ON inspection."TaskList",inspection."TaskAssignments",inspection."ShiftTasks",inspection."TaskChecklist",inspection."TaskDependencies",inspection."TaskContributors",inspection."TaskObstacles",inspection."TaskHandovers",inspection."TaskVerification",inspection."TaskCompletion" TO ${viewers};
+CREATE OR REPLACE VIEW inspection."KnowledgeCategories" AS
+ SELECT unnest(ARRAY['Getting Started','General Operations','Administration','Customer Service','Safety','Equipment','Training','Business Policies','Troubleshooting','Frequently Asked Questions','Other']) AS name,false AS retired
+ UNION ALL SELECT name,retired FROM "LearningCategory";
+CREATE OR REPLACE VIEW inspection."PublishedVersions" AS
+ SELECT v.id,v."itemId",i.kind,v.number,v.data->>'title' AS title,v.data->>'category' AS category,v.effective,v.change
+ FROM "LearningRevision" v JOIN "LearningItem" i ON v."itemId"=i.id
+ WHERE NOT i.archived AND v.stage='Published' AND v.effective<=now() AND v.data->>'restricted'='false'
+ AND (SELECT h.data->>'restricted' FROM "LearningRevision" h WHERE h."itemId"=i.id AND h.stage='Published' AND h.effective<=now() ORDER BY h.number DESC LIMIT 1)='false';
+CREATE OR REPLACE VIEW inspection."ProcedureLinks" AS
+ SELECT p.title,p.number,t.title AS responsibility,'Task' AS kind FROM "Task" t JOIN inspection."PublishedVersions" p ON p.id::text=t.details->>'procedure' WHERE t.state<>'Draft'
+ UNION ALL SELECT p.title,p.number,s.title,'Shift' FROM "Shift" s JOIN inspection."PublishedVersions" p ON p.id::text=s.details->>'procedure' WHERE s.state<>'Draft';
+CREATE OR REPLACE VIEW inspection."CourseModules" AS
+ SELECT p.title,p.number,m.ordinality AS position,m.value->>'title' AS module,jsonb_array_length(m.value->'questions') AS questions
+ FROM inspection."PublishedVersions" p JOIN "LearningRevision" r ON r.id=p.id CROSS JOIN LATERAL jsonb_array_elements(r.data->'modules') WITH ORDINALITY m WHERE p.kind='Course';
+CREATE OR REPLACE VIEW inspection."LearningPrerequisites" AS
+ SELECT p.title,p.number,q.title AS prerequisite FROM inspection."PublishedVersions" p JOIN "LearningRevision" r ON r.id=p.id
+ CROSS JOIN LATERAL jsonb_array_elements_text(r.data->'prerequisites') k
+ JOIN (SELECT DISTINCT ON ("itemId") * FROM inspection."PublishedVersions" ORDER BY "itemId",number DESC) q ON q."itemId"::text=k.value;
+CREATE OR REPLACE VIEW inspection."EnrollmentProgress" AS
+ SELECT p.title,p.number,count(*) FILTER(WHERE e.kind='Enrollment') AS enrollments,count(*) FILTER(WHERE e.kind='Module') AS modules,count(*) FILTER(WHERE e.kind='Completion') AS completions FROM inspection."PublishedVersions" p JOIN "LearningRecord" e ON p.id=e."revisionId" WHERE p.kind='Course' GROUP BY p.id,p.title,p.number;
+CREATE OR REPLACE VIEW inspection."QualificationDefinitions" AS
+ SELECT p."itemId",p.title,p.number,r.data->>'credential' AS kind,r.data->>'renew' AS renewal_days FROM inspection."PublishedVersions" p JOIN "LearningRevision" r ON p.id=r.id WHERE p.kind='Qualification';
+CREATE OR REPLACE VIEW inspection."QualificationValidity" AS
+ SELECT DISTINCT ON (p."itemId",e."userId") p.title,p.number,u.name,e.effective,e.until,
+ CASE WHEN e.state='Qualified' AND e.until<=now() THEN 'Expired' WHEN e.effective>now() THEN 'Not effective' ELSE e.state END AS recorded_status
+ FROM "LearningRecord" e JOIN inspection."PublishedVersions" p ON p.id=e."revisionId" JOIN "User" u ON u.id=e."userId" WHERE e.kind='Credential' ORDER BY p."itemId",e."userId",e.sequence DESC;
+CREATE OR REPLACE VIEW inspection."ShiftRequirements" AS
+ SELECT t.id,t.title,t.details->'access'->'required' AS required,t.details->'access'->'any' AS alternatives,t.details->'access'->'preferred' AS preferred,
+ jsonb_array_length(t.details->'access'->'positions') AS specific_positions
+ FROM "Shift" t WHERE t.state<>'Draft' AND t.details ? 'access';
+CREATE OR REPLACE VIEW inspection."TaskRequirements" AS
+ SELECT t.id,t.title,t.details->'access'->'required' AS required,t.details->'access'->'any' AS alternatives,t.details->'access'->'preferred' AS preferred,
+ jsonb_array_length(t.details->'access'->'positions') AS specific_positions
+ FROM "Task" t WHERE t.state<>'Draft' AND t.details ? 'access';
+CREATE OR REPLACE VIEW inspection."UpcomingExpirations" AS
+ SELECT * FROM inspection."QualificationValidity" WHERE until>now() AND until<=now()+interval '60 days' AND recorded_status='Qualified';
+CREATE OR REPLACE VIEW inspection."TaskRestorations" AS
+ SELECT s.title,e.at,e.snapshot->>'mode' AS selection,jsonb_array_length(e.snapshot->'restored') AS restored,jsonb_array_length(e.snapshot->'excluded') AS excluded
+ FROM "ScheduleEvent" e JOIN "Shift" s ON s.id=e."targetId" WHERE e.action='RESPONSIBILITIES_REVIEWED';
+GRANT SELECT ON inspection."KnowledgeCategories",inspection."PublishedVersions",inspection."ProcedureLinks",inspection."CourseModules",inspection."LearningPrerequisites",inspection."EnrollmentProgress",inspection."QualificationDefinitions",inspection."QualificationValidity",inspection."ShiftRequirements",inspection."TaskRequirements",inspection."UpcomingExpirations",inspection."TaskRestorations" TO ${viewers};
 CREATE OR REPLACE VIEW inspection."ConversationCounts" AS
  SELECT kind,count(*) AS conversations FROM "ChatRoom" GROUP BY kind;
 CREATE OR REPLACE VIEW inspection."ConversationMetadata" AS

@@ -39,4 +39,12 @@ Pass 2 uses whole minutes, exact cents and largest remainder with stable identif
 - Which responsibilities should require independent review? The current default is automatic. Independent review excludes the submitting person. Should additional contributors also be excluded?
 - Review the one-hour deadline warning, 60-date extension window and optional broadcast preference. Should operational reminders or claiming limits become configurable?
 - How should managers escalate unresolved handovers or disputed attribution, and how long should operational history remain readily available? Current records are retained with explained decisions. No automated scoring or discipline is authorized.
-- Should a shift reopened after cancellation get a fresh set of duties? For now, review prior outcomes and attach needed replacements deliberately.
+- The [reopening options](TASK_RESTORATION.md) preserve original duties. Should exceptional independent restorations require a second reviewer?
+
+## Owner review after Pass 6A
+
+- Confirm continued application of percentages to positive distributable profit after legitimate expenses before operational implementation. What exact advance notice and activation procedure apply? Define percentage precision, effective boundaries, historical correction policy and preview evidence.
+- Confirm the proposed preservation of departing partners' earned annual entitlement. How should zero annual time, fiscal boundaries, time precision, residual cents and late corrections be handled?
+- How will previously retained funds carry forward and become eligible, and what evidence closes commitments? Which [wage protection approach](ANNUAL_SURPLUS_DISTRIBUTION.md) applies? Compensation guarantees remain a separate decision. None applies to the proof of concept.
+- Which duties need independent or external evidence, what constitutes sufficient proof, who can verify the initial reviewer, and how long should private assessments and peer coordination records be retained?
+- Review limits, assignment reasons, preferred labels, reminders and participation displays for unintended influence in the [baseline review](BASELINE_MODEL_REVIEW.md).

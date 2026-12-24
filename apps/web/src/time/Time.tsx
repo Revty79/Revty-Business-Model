@@ -409,7 +409,11 @@ function Notices() {
           </small>
           <b>{n.message}</b>
           <div className="clock-row">
-            {n.task ? (
+            {n.training ? (
+              <Link className="text-btn" to="/training">
+                Open training
+              </Link>
+            ) : n.task ? (
               <Link className="text-btn" to={'/tasks/item/' + n.task}>
                 Open task
               </Link>

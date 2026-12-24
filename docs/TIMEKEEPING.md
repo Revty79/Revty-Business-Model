@@ -58,3 +58,7 @@ Use Ctrl+C to stop the demo before running automated tests. Each new demonstrati
 ## Responsibilities on the existing clock
 
 Home shows [current tasks](TASK_MANAGEMENT.md). The same clock continues while a partner changes tasks, reports an obstacle or helps someone else. A completed item, contribution, submission or additional accomplishment can add a completed activity to the open session. Clock-out stops timing before the editable recap. The recap shows recorded contributions and applicable unfinished work. Add a reason, save a draft or prepare a [handover](TASK_HANDOVERS.md). Existing review, unscheduled work and correction rules still apply. Incomplete work never prevents clock-out.
+
+## Teaching and learning
+
+Use the same clock, approval, summary and correction paths for legitimate training as for other work. [Peer sessions and course activities](TRAINING_MANAGEMENT.md) append descriptions to an existing session. Reading, agreements, results, qualification status and task restoration create no time. Record actual time even if restricted work requires a separate review.

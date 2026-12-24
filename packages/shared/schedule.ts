@@ -1,3 +1,4 @@
+import { access } from './learning.js'
 import { z } from 'zod'
 import { duration, hour, localInstant, zoned, totals, type Entry, type Window } from './time.js'
 
@@ -9,6 +10,8 @@ const categories = z.array(z.uuid()).max(30)
 const weekdays = z.array(z.int().min(1).max(7)).max(7)
 export const modes = ['On-site', 'Remote', 'Hybrid'] as const
 export const definition = z.strictObject({
+  access: access.optional(),
+  procedure: z.uuid().optional(),
   title: short.min(1),
   description: text,
   location: short,
@@ -217,6 +220,10 @@ export function generate(anchor: Definition, rule: Rule, zone: string, cursor = 
   return { shifts, cursor: i, skipped }
 }
 export const claimed = (s: Shift) => s.assignments.filter((a) => a.state === 'Claimed')
+export const independent = (s: Shift) =>
+  claimed(s).filter(
+    (a) => !s.access?.positions.some((p) => p.slot === a.slot && p.mode !== 'Independent'),
+  ).length
 export const remaining = (s: Shift) => s.capacity - claimed(s).length
 export const coverage = (s: Shift) =>
   s.state !== 'Published'

@@ -1,3 +1,4 @@
+import { Requirements } from '../training/Work'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
@@ -263,7 +264,7 @@ export function Editor({
             </fieldset>
           )
         )}
-        {d.kind === 'Available' && (
+        {['Available', 'Shared', 'Shift'].includes(d.kind) && (
           <label>
             Staffing capacity
             <input
@@ -342,6 +343,12 @@ export function Editor({
           {dateField('earliest', 'Available from')}
           {dateField('due', 'Due by')}
         </div>
+        <Requirements
+          locked={!!task && task.state !== 'Draft'}
+          d={d}
+          patch={patch}
+          steps={(items) => patch({ items: [...d.items, ...items] })}
+        />
         <details className="task-fold">
           <summary>Checklist · {d.items.length} steps</summary>
           {d.items.map((v, i) => (

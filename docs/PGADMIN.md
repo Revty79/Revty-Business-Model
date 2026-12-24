@@ -155,3 +155,25 @@ FROM inspection."TaskDependencies"
 WHERE title LIKE 'Aspen%Produce%'
 ORDER BY prerequisite;
 ```
+
+## Inspect training and restoration in 0.6.1
+
+Use the localhost connection labelled for **revty_test** to examine fictional records. Expand **Schemas → inspection → Views** and refresh. Right-click a view and choose **View/Edit Data → All Rows**. The twelve additions are read-only, including for the development editor.
+
+| Views | What to check |
+| --- | --- |
+| KnowledgeCategories, PublishedVersions, ProcedureLinks | Categories, version numbers and pinned task or shift instructions |
+| CourseModules, LearningPrerequisites, EnrollmentProgress | Module order, question counts, requirements and participation totals |
+| QualificationDefinitions, QualificationValidity, UpcomingExpirations | Definition type, latest recorded status and upcoming ends within 60 days |
+| ShiftRequirements, TaskRequirements | Required, alternative and preferred identifiers and configured position counts |
+| TaskRestorations | Shift, time, choice, restored and excluded counts |
+
+Open Query Tool on the intended database and verify it before inspecting.
+
+```sql
+SELECT current_database(), current_user;
+SELECT title, number, change FROM inspection."PublishedVersions" ORDER BY title, number;
+SELECT * FROM inspection."TaskRestorations" ORDER BY at DESC;
+```
+
+Try a course and a reopening in the demo, then refresh the query. Some views start empty until that activity occurs. Recorded summaries are separate from the live eligibility decision, which also checks dates, prerequisites, slots and supervisors. Raw revisions, answers, credential references and private notes remain inaccessible to both inspection roles. Do not export private evidence.

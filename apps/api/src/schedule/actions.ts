@@ -1,10 +1,11 @@
+import { shiftSlot, shiftWork, evidence } from '../training/eligibility.js'
+import { library } from '../training/library.js'
 import { z } from 'zod'
 import {
   definition,
   preferences,
   eligibility,
   assigned,
-  claimed,
   remaining,
   restrictions,
   overlapIssue,
@@ -34,7 +35,12 @@ const id = z.uuid(),
   version = z.int().positive()
 const command = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('availability'), data: preferences }),
-  z.strictObject({ op: z.enum(['claim', 'pass']), id, version }),
+  z.strictObject({
+    op: z.enum(['claim', 'pass']),
+    id,
+    version,
+    slot: z.int().min(1).max(500).optional(),
+  }),
   z.strictObject({ op: z.literal('release'), id, version, text: note }),
   z.strictObject({ op: z.literal('offer'), id, version, user: id.nullable(), swap: id.nullable() }),
   z.strictObject({
@@ -64,6 +70,8 @@ type Command = z.infer<typeof command>
 export const scheduleInput = z.union([command, management])
 
 async function assign(c: Context, s: Shift, user: string, slot: number) {
+  await shiftSlot(c, s, user, slot, true)
+  if (s.access) await evidence(await library(c), shiftWork(s), user, slot, 'Shift assigned')
   const a = await c.tx.shiftAssignment.create({
     data: {
       shiftId: s.id,
@@ -170,6 +178,8 @@ async function exchange(c: Context, x: Extract<Command, { op: 'exchange' | 'offe
   person(c, a.userId)
   const other = (user: string, removed?: string) =>
     assigned(s.shifts, user).filter((o) => o.id !== removed)
+  await shiftSlot(c, from, to, a.slot, true)
+  if (b) await shiftSlot(c, shift(b.shiftId), a.userId, b.slot, true)
   const issues = restrictions(from, other(to, b?.shiftId), s.policy, +now)
   if (b) issues.push(...restrictions(shift(b.shiftId), other(a.userId, a.shiftId), s.policy, +now))
   const reason = [...new Set(issues)].join(', ')
@@ -193,6 +203,7 @@ async function exchange(c: Context, x: Extract<Command, { op: 'exchange' | 'offe
 async function proposal(c: Context, x: Extract<Command, { op: 'propose' | 'respond' }>) {
   const { tx, me } = c
   if (x.op === 'propose') {
+    right(!x.data.access && !x.data.procedure)
     check(!validate(x.data) && x.data.start > +c.now, 'Check the proposed times and positions.')
     await validatedFields(c, x.data)
     const p = await tx.shiftProposal.create({
@@ -238,6 +249,8 @@ async function proposal(c: Context, x: Extract<Command, { op: 'propose' | 'respo
   check(data && !validate(data), 'Check the proposed details.')
   if (x.decision === 'Modify') await validatedFields(c, data)
   if (x.decision === 'First') person(c, user.id)
+  if (['First', 'Approve', 'Confirm'].includes(x.decision) && data.access)
+    await shiftSlot(c, { ...data, id: r.id, assignments: [] }, user.id)
   const shift = publish
     ? await create(c, data, true, undefined, undefined, x.decision === 'First' ? r.memberId : undefined)
     : null
@@ -337,9 +350,7 @@ export async function scheduleAction(c: Context, x: z.infer<typeof scheduleInput
       }
       const issues = eligibility(shift, me.id, assigned(s.shifts, me.id), s.policy, +c.now)
       check(!issues.length, issues.join(' · '))
-      const slot = Array.from({ length: shift.capacity }, (_, i) => i + 1).find(
-        (i) => !claimed(shift).some((a) => a.slot === i),
-      )
+      const slot = await shiftSlot(c, shift, me.id, x.slot)
       check(slot && remaining(shift))
       return assign(c, shift, me.id, slot)
     }

@@ -33,8 +33,12 @@ export function ComposeRoom() {
     [description, describe] = useState(''),
     [term, find] = useState(''),
     [users, pick] = useState<string[]>([])
+  const person = new URLSearchParams(location.search).get('person')
   const people = inbox.people.filter(
-    (p) => p.id !== inbox.me && p.name.toLowerCase().includes(term.toLowerCase()),
+    (p) =>
+      (!person || p.id === person) &&
+      p.id !== inbox.me &&
+      p.name.toLowerCase().includes(term.toLowerCase()),
   )
   const start = async (command: object) => {
     const result = await send(command)

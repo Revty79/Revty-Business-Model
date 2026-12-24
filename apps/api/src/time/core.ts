@@ -1,3 +1,4 @@
+import { learningReminders } from '../training/review.js'
 import { reconcile } from '../tasks/creation.js'
 import { reminders } from '../tasks/store.js'
 import { messagingAccessEnded } from '../messages/access.js'
@@ -211,6 +212,15 @@ export async function sweep(tx: Tx) {
   await scheduleReminders(tx, business.id, members, new Date())
   await reminders(tx, business.id, members, new Date())
   const hours = await policy(tx, business.id)
+  if (members.length && (await tx.learningItem.count({ where: { businessId: business.id } })))
+    await learningReminders({
+      tx,
+      people: members,
+      businessId: business.id,
+      me: members[0],
+      now: new Date(),
+      hours,
+    })
   for (const s of sessions) await checkThresholds(tx, s, members, hours, new Date())
 }
 export async function stop(c: Context, s: WorkSession, suspended = false) {

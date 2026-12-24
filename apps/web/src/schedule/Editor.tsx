@@ -1,3 +1,4 @@
+import { Requirements } from '../training/Work'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { dayOf, hour, localInstant, zoned } from '../../../../packages/shared/time'
@@ -366,6 +367,7 @@ export function Editor({ s, base, recurring, propose, request }: Props) {
           <Categories values={d.categories} set={(categories) => update({ categories })} />
         </fieldset>
         {field('responsibilities', 'Responsibilities')}
+        {!propose && <Requirements d={d} patch={update} />}
         <div className="time-pair">
           <label>
             Minimum desired

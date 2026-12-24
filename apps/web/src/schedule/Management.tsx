@@ -1,3 +1,4 @@
+import { independent } from '../../../../packages/shared/schedule'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
@@ -94,7 +95,7 @@ function Coverage() {
           ['Fully staffed', full],
           ['Partially staffed', upcoming.length - empty - full],
           ['Unclaimed', empty],
-          ['Below minimum', upcoming.filter((s) => claimed(s).length < s.minimum).length],
+          ['Below minimum', upcoming.filter((s) => independent(s) < s.minimum).length],
           ['Scheduled', lengthOf(booked)],
           ['Unclaimed hours', lengthOf(free)],
           ['Unstaffed positions', upcoming.reduce((n, s) => n + remaining(s), 0)],
@@ -372,7 +373,7 @@ export function Management() {
         <Cards
           manage
           rows={upcoming.filter((s) =>
-            id === 'unclaimed' ? !claimed(s).length : claimed(s).length < s.minimum,
+            id === 'unclaimed' ? !claimed(s).length : independent(s) < s.minimum,
           )}
         />
       ) : (

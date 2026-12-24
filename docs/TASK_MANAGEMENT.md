@@ -45,3 +45,7 @@ For ordinary tasks use **Save draft** to hold publication. Find it in **Task Man
 Run `npm.cmd run demo` after a build with the private PostgreSQL instance running. Confirm **DEMO revty_test** only if replacing that disposable database is acceptable. Leave the terminal open, visit [the demonstration](http://127.0.0.1:4397), check the fictional banner and use temporary account details printed there. Use a second browser profile for another role. Stop with Ctrl+C before tests. The next demo replaces previous demonstration work.
 
 Start with **Aspen · Produce customer order** and its three prerequisites. Resolve the materials delay as the owner, finish **Confirm materials** and return to production. Compare the finished Cedar sequence, review the gallery signs, claim the welcome desk restock as a partner and follow the welcome kit handover. See the [release report](PASS_6_REPORT.md) for the full practice sequence.
+
+## Pass 6A update
+
+Choose a published procedure when creating a task and copy its checks if needed. For narrowly necessary qualifications, see [position eligibility](SHIFT_ELIGIBILITY.md). A cancelled occurrence now supports [optional responsibility restoration](TASK_RESTORATION.md) with fresh claims.

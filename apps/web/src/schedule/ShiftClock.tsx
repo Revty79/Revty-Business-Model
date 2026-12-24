@@ -8,6 +8,7 @@ import { stamp, refOf, useTime } from '../time/state'
 export function ShiftClock({ row, now }: { row?: Entry; now: number }) {
   const {
     data: {
+      training,
       schedule: { shifts, policy },
       zone,
     },
@@ -63,6 +64,11 @@ export function ShiftClock({ row, now }: { row?: Entry; now: number }) {
         {s && (
           <Link className="time-tip" to={'/schedule/shift/' + s.id}>
             <b>
+              {training.gates[s.id]?.some((g) => g.mine && !g.allowed) && (
+                <strong>
+                  Check coverage with management before restricted duties. Record actual time.
+                </strong>
+              )}
               <CalendarDays size={16} /> {s.start > now ? 'Up next' : 'Current shift'} · {s.title}
             </b>
             {stamp(s.start, zone)} – {stamp(s.end, zone)}

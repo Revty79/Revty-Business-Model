@@ -1,3 +1,6 @@
+import { restore, selection } from '../training/restore.js'
+import { shiftSlot } from '../training/eligibility.js'
+import { readSchedule } from './store.js'
 import { attach, template, retime, type Duty } from '../tasks/creation.js'
 import { emptySpec } from '../../../../packages/shared/tasks.js'
 import { z } from 'zod'
@@ -51,7 +54,11 @@ export const management = z.discriminatedUnion('op', [
     data: definition,
     scope: z.enum(['One', 'Following', 'Series']),
   }),
-  z.strictObject({ op: z.enum(['publish', 'cancel', 'reopen']), ...key }),
+  z.strictObject({
+    op: z.enum(['publish', 'cancel', 'reopen']),
+    ...key,
+    restoration: selection.optional(),
+  }),
   z.strictObject({ op: z.literal('invite'), ...key, user: z.uuid() }),
   z.strictObject({ op: z.literal('generate'), id: z.uuid(), cursor: z.int(), publish: z.boolean() }),
   z.strictObject({
@@ -214,6 +221,12 @@ export async function manage(c: Context, x: Input) {
         (!s.deadline || s.deadline > now),
       'Choose an open position and an unassigned partner.',
     )
+    if (shape(s).access)
+      await shiftSlot(
+        c,
+        (await readSchedule(c, true)).shifts.find((v) => v.id === s.id)!,
+        p.id,
+      )
     const event = await record(c, 'SHIFT_INVITATION', s.id, { user: p.id })
     return inform(
       c,
@@ -258,6 +271,7 @@ export async function manage(c: Context, x: Input) {
       where: { id: s.id },
       data: { state: 'Published', publishedAt: now, version: { increment: 1 } },
     })
+    if (x.op === 'reopen') await restore(c, s.id, x.restoration)
     const event = await record(c, 'SHIFT_PUBLISHED', s.id, { before: s.state })
     return announce(c, 1, s.title, event)
   }
@@ -303,6 +317,10 @@ export async function manage(c: Context, x: Input) {
     )
     for (const [i, a] of row.assignments.sort((a, b) => a.slot - b.slot).entries()) {
       affected.add(a.member.userId)
+      if (shape(row).access || d.access) {
+        check(a.slot <= d.capacity, 'Release occupied positions before changing capacity.')
+        continue
+      }
       if (a.slot !== i + 1)
         await tx.shiftAssignment.update({
           where: { id: a.id },

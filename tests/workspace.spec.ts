@@ -1043,3 +1043,35 @@ test('manager reviews operations and partner reports a blocker without managemen
   await check(partner)
   await partner.close()
 })
+for (const width of [360, 390, 430, 768, 1024, 1440])
+  test('publish, search and bookmark instructions at ' + width + 'px', async ({ page }) => {
+    await asMember(page, ownerSession, width, '/training/new/Article')
+    const title = 'Gallery packing ' + width
+    await field(page, 'Title').fill(title)
+    await field(page, 'Short description').fill('Match the ticket code with the signed proof.')
+    await button(page, 'Publish').click()
+    await expect(page).toHaveURL(/training\/manage/)
+    await page.goto('/training/knowledge')
+    await field(page, 'Search training').fill(title)
+    await expect(page.locator('.learn-card')).toHaveCount(1)
+    await check(page)
+    if (width === 390 || width === 1440) {
+      await shot(page, 'training-' + width)
+      await accessible(page)
+    }
+    await link(page, title).click()
+    await button(page, 'Bookmark').click()
+    await expect(button(page, 'Remove bookmark')).toBeVisible()
+    await check(page)
+    await page.goto('/training/peers')
+    await expect(field(page, 'Find a partner or skill')).toBeVisible()
+    await check(page)
+  })
+test('ordinary partners have no training administration or promotions', async ({ page }) => {
+  await asMember(page, partnerSession, 390, '/training')
+  await expect(page.locator('.learn-page')).not.toContainText(
+    /Training Management|Qualification Management|unlock|leaderboard|potential earnings|badges/i,
+  )
+  await page.goto('/training/manage')
+  await expect(page.locator('.learn-page')).toContainText('Content unavailable')
+})

@@ -1,3 +1,4 @@
+import { readLearning } from '../training/review.js'
 import { readTasks } from '../tasks/store.js'
 import { scopes, notices as chatEvent } from '../messages/access.js'
 import { readSchedule, millis } from '../schedule/store.js'
@@ -212,6 +213,7 @@ export async function readTime(c: Context): Promise<TimeData> {
     )
     .filter((n) => !n.event.startsWith('chat/') || allowed.has(n.event))
     .map((n) => ({
+      training: n.event.startsWith('training/'),
       task: n.event.startsWith('task/') ? n.event.split('/')[1] : undefined,
       chat: allowed.has(n.event)
         ? n.event.slice(5)
@@ -226,9 +228,11 @@ export async function readTime(c: Context): Promise<TimeData> {
       read: n.read,
     }))
   const categories = await tx.workCategory.findMany({ orderBy: [{ builtIn: 'desc' }, { id: 'asc' }] })
+  const schedule = await readSchedule(c)
   return {
+    training: await readLearning(c, schedule, tasks),
     tasks,
-    schedule: await readSchedule(c),
+    schedule,
     now: +now,
     me: me.id,
     zone: (await tx.businessSettings.findUniqueOrThrow({ where: { businessId: c.businessId } }))
@@ -251,7 +255,7 @@ export function timeRoutes(app: FastifyInstance, guard: Guard) {
       // receives server time on a cache hit, including across device clock changes.
       const [version] = await tx.$queryRaw<{ revision: string }[]>`
  SELECT concat((SELECT count(*) FROM "TimeCommand"),'-',(SELECT count(*) FROM "AuditEvent"),'-',(SELECT count(*) FROM "TimeNotice"),(SELECT concat(max(at),count(*) FILTER(WHERE read)) FROM "TimeNotice" WHERE "userId"=${user.viewer.id}::uuid)) revision`
-      const revision = digest(user.sessionId + '-' + version.revision)
+      const revision = digest(user.sessionId + '-' + version.revision + Math.floor(Date.now() / 60000))
       if (since === revision) return { now: Date.now(), revision, me: user.viewer.id }
       return { ...(await readTime(await context(tx, user))), revision }
     }),

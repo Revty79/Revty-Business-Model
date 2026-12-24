@@ -1,3 +1,4 @@
+import { access } from './learning.js'
 import { z } from 'zod'
 import { generate, recurrence, type Definition, type Rule } from './schedule.js'
 import { localInstant, zoned } from './time.js'
@@ -37,6 +38,8 @@ const note = z.string().trim().max(1000),
 const ids = z.array(z.uuid()).max(100)
 export const step = z.strictObject({ text: title, required: z.boolean() })
 export const spec = z.strictObject({
+  access: access.optional(),
+  procedure: z.uuid().optional(),
   title,
   categoryId: z.uuid(),
   description: note,

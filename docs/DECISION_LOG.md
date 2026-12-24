@@ -1,5 +1,11 @@
 # Decision log
 
+## 2026-12-24 · Equality, peer learning and revised allocations
+
+The owner adopted [equal inherent value](FOUNDATIONAL_BUSINESS_PRINCIPLES.md) and identical accepted time weight for all work, including instruction. Responsibility for competence is shared. Offer voluntary peer coordination, version-specific learning, independent sign-off and narrowly justified eligibility. Preserve task identity and completed portions when management elects to restore duties. Never recreate a volunteer commitment.
+
+The original percentage lock remains historical evidence of the fixed control. The [owner revision](FINANCIAL_MODEL_REVISION.md) supersedes that lock for future models. Adopt the full combined 50% limit, automatically derived worker remainder and [annual surplus by accepted annual time](ANNUAL_SURPLUS_DISTRIBUTION.md). Add Pass 6C after 6B and amend Passes 7–11. No engine change in 6A. Activation, notice, protected retention, carry-forward and departing-partner policy need owner review. Keep behavioral interventions separate and unauthorized by default.
+
 ## 2026-12-23 · Responsibilities and accountability 0.6.0
 
 - Keep a shared result and individual instances distinct. A single contribution can reference an existing activity. Accepted participation remains exclusively under timekeeping.
@@ -73,3 +79,24 @@ The owner requested all ten additional features in the [master plan](MASTER_DEVE
 | Optional pgAdmin inspection with redacted views | Inspect both databases. Restrict direct edits to the development business name and log them. Use Revty for authority changes. A desktop import export supports Windows without Docker. |
 
 For runtime background see the [Node release schedule](https://nodejs.org/en/about/previous-releases), [Prisma 7 guide](https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7) and [PostgreSQL image persistence guidance](https://hub.docker.com/_/postgres).
+
+## Experimental integrity
+
+The purpose of this application is to objectively evaluate the Revty Business Model.
+
+The application must preserve the owner's established business philosophy and allow participant behavior to develop naturally.
+
+Features intended to artificially encourage participation, increase productivity, influence motivation, reward specific behaviors or manufacture favorable experimental outcomes must be excluded from the baseline model.
+
+Operational tools may facilitate necessary business functions, financial transparency, coordination, safety, education, communication and accurate recordkeeping.
+
+The application must preserve evidence of successful and unsuccessful outcomes, including evidence that contradicts the original hypothesis.
+
+Future development agents must distinguish between
+
+- Established business model requirements.
+- Necessary operational infrastructure.
+- Experimental measurements.
+- Optional interventions that could influence the results.
+
+Optional experimental interventions require explicit owner authorization before implementation or activation.

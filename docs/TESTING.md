@@ -98,3 +98,18 @@ Run destructive checks only on a disposable local copy with a fresh `.env`, its 
 3. [Migration rehearsal](../tests/upgrade.test.ts) uses a rollback-only test schema. For a populated upgrade, start with an isolated seeded 0.5.1 test database. Before a suite resets it, compare every original table, membership history and monthly participation before and after `npm.cmd run test:db:migrate`. No new tasks should appear automatically. Keep row snapshots in memory. Repeat seeding on the disposable test fixture and check existing records remain unchanged.
 4. Browser journeys at 360, 390, 430, 768, 1024 and 1440 pixels create a task, check that a required step gates completion, confirm the saved state, finish and inspect the board. Check the manager and partner blocker journey. Examine ignored local screenshots and the accessibility checks at 390 and 1440. Use the [practice sequence](PASS_6_REPORT.md) for cross-role demonstrations.
 5. Check [inspection access](PGADMIN.md) after migrations. Verify all ten task views as the inspection role in both local databases and the development editor in development. Check read-only access and absence of raw grants, private content and secrets. Never test access on a production target.
+
+## Pass 6A verification
+
+Run on a local Windows installation after the documented upgrade. Stop the disposable demo first. The API and browser commands use **revty_test** and replace its contents. Never point an automated test at a development or production database.
+
+```powershell
+npm.cmd run typecheck
+npm.cmd run build
+npm.cmd test
+npm.cmd run test:engine
+```
+
+Use `npm.cmd run test:api` and `npm.cmd run test:browser` to repeat stages separately. Confirm process exit codes. The [API scenarios](../tests/learning-api.ts) exercise publication, withheld data, acknowledgments, scoped review, independent external evidence, peer consent, summary integration, eligibility races and transactional restoration. The [rule tests](../tests/learning.test.ts) cover validity boundaries, daylight saving changes, alternatives, gaps, assessment sets and safe links. [Browser journeys](../tests/workspace.spec.ts) cover mobile through desktop. The [upgrade test](../tests/upgrade.test.ts) uses populated isolated data.
+
+For manual verification follow the [Pass 6A sequence](PASS_6A_REPORT.md). Compare accepted time before and after a failed assessment, take a restricted position only after satisfying the stated requirement and review which original tasks survived reopening. Verify absence of promotional messages, artificial gates, points, rankings and earnings inducements. Use [pgAdmin](PGADMIN.md) or the restricted database connections to check aggregate views. Repeating the test seed on an intact seed must preserve all records.

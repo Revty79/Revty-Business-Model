@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 · 2026-12-24
+
+- Added searchable knowledge, procedures, peer training, versioned courses, assessments and independent qualification verification.
+- Added explicit position requirements, supervision, eligibility and expiration review, and selective transactional responsibility restoration.
+- Added 12 inspection views, disposable Summit Studio examples and regression coverage. See the [Pass 6A report](PASS_6A_REPORT.md).
+- Adopted equality, experimental integrity and future allocation and annual surplus rules. Planned Pass 6C and updated Passes 7–11. Kept engine 1.0.0 and historical simulations unchanged.
+
 ## 0.6.0 · 2026-12-23
 
 - Added Tasks, recurring and shift responsibilities, voluntary claims, checklists, prerequisite tracking, operational delays, verification, contributions, handovers and concerns.

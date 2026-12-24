@@ -1,3 +1,4 @@
+import { WorkInfo } from '../training/Work'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, ClipboardList, ChevronRight } from 'lucide-react'
@@ -61,15 +62,31 @@ export const ready = (t: Task, now: number) =>
   (!t.earliest || t.earliest <= now) &&
   !['Draft', 'Awaiting verification'].includes(t.state)
 export function Quick({ t }: { t: Task }) {
-  const { work, me, busy, now, eligible } = useTasks()
+  const { work, me, busy, now, eligible, data } = useTasks()
+  const [slot, pick] = useState(0),
+    gates = data.training.gates[t.id]
   const [note, change] = useState('')
   const mine = t.people.includes(me.id)
   if (!ready(t, now)) return null
+  if (
+    mine &&
+    gates?.some(
+      (g) => g.mine && (!g.allowed || ['Observation', 'Practical assessment'].includes(g.mode)),
+    )
+  )
+    return <p>Check position requirements before continuing.</p>
   if (!mine)
     return t.kind === 'Available' && eligible(t) && t.people.length < t.capacity ? (
-      <button disabled={busy} className="primary" onClick={() => work(t, 'claim')}>
-        Claim task
-      </button>
+      <>
+        <WorkInfo d={t} slot={slot} pick={pick} selectOnly />
+        <button
+          disabled={busy || (!!gates && !gates.some((g) => g.allowed && g.open))}
+          className="primary"
+          onClick={() => work(t, 'claim', { slot: slot || undefined })}
+        >
+          Claim task
+        </button>
+      </>
     ) : null
   const left = progress(t).left
   return (
@@ -98,7 +115,7 @@ export function Quick({ t }: { t: Task }) {
   )
 }
 export function Checklist({ t }: { t: Task }) {
-  const { work, busy, me, now, name, when } = useTasks()
+  const { work, busy, me, now, name, when, data } = useTasks()
   const [notes, set] = useState<Record<string, string>>({})
   const p = progress(t)
   if (!t.items.length) return null
@@ -119,7 +136,16 @@ export function Checklist({ t }: { t: Task }) {
             <input
               type="checkbox"
               checked={!!i.at}
-              disabled={busy || !!i.at || !t.people.includes(me.id) || !ready(t, now)}
+              disabled={
+                busy ||
+                data.training.gates[t.id]?.some(
+                  (g) =>
+                    g.mine && (!g.allowed || ['Observation', 'Practical assessment'].includes(g.mode)),
+                ) ||
+                !!i.at ||
+                !t.people.includes(me.id) ||
+                !ready(t, now)
+              }
               onChange={() => work(t, 'step', { item: i.id, text: notes[i.id] ?? '' })}
             />
             <span>

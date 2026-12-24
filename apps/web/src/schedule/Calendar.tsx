@@ -1,3 +1,4 @@
+import { independent, eligibility } from '../../../../packages/shared/schedule'
 import { Temporal } from '@js-temporal/polyfill'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -42,7 +43,7 @@ function Filters({
       (!status ||
         status === coverage(s) ||
         status === s.state ||
-        (status === 'Shortages' && s.state === 'Published' && claimed(s).length < s.minimum)) &&
+        (status === 'Shortages' && s.state === 'Published' && independent(s) < s.minimum)) &&
       (!open || available(s, now)) &&
       (!w || msIn(s, w)),
   )
@@ -260,16 +261,41 @@ export function Calendar({ team = false, manage = false }: { team?: boolean; man
   )
 }
 export function Browse() {
-  const { shifts, now } = useSchedule()
+  const { shifts, now, me, data, own, policy } = useSchedule()
+  const [filter, choose] = useState('')
+  const matches = (s: Shift) => {
+    const gates = data.training.gates[s.id]?.filter((g) => g.open)
+    if (!filter) return true
+    if (filter === 'Eligible')
+      return !eligibility(s, me.id, own, policy, now).length && (!gates || gates.some((g) => g.allowed))
+    return gates?.some((g) =>
+      filter === 'Supervised'
+        ? g.mode !== 'Independent'
+        : filter === 'Renewal'
+          ? g.messages.some((m) => /expir|renew/i.test(m))
+          : g.missing.length > 0,
+    )
+  }
   return (
     <>
       <h2>Available Shifts</h2>
+      <label>
+        Eligibility
+        <select value={filter} onChange={(e) => choose(e.target.value)}>
+          <option value="">All available shifts</option>
+          <option value="Eligible">Currently eligible</option>
+          <option value="Required">Outstanding requirements</option>
+          <option value="Renewal">Renewal or expiration</option>
+          <option value="Supervised">Supervised positions</option>
+        </select>
+      </label>
       <p>Choose any opening that fits. There is no minimum commitment.</p>
       <Filters
         rows={shifts.filter(
           (s) =>
             s.state === 'Published' &&
             s.end > now &&
+            matches(s) &&
             claimed(s).length < s.capacity &&
             (s.deadline ?? s.end) > now,
         )}

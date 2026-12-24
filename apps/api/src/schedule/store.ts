@@ -1,3 +1,4 @@
+import { validateAccess } from '../training/eligibility.js'
 import type { Shift, ShiftAssignment } from '../../generated/client.js'
 import { audit, Problem, type Tx } from '../security.js'
 import { notify, fail, type Context, type Worker } from '../time/core.js'
@@ -82,6 +83,7 @@ export function fields(d: Definition, labels: string[]) {
   }
 }
 export async function validatedFields(c: Context, d: Definition) {
+  await validateAccess(c, d)
   const rows = await c.tx.workCategory.findMany({ where: { id: { in: d.categories }, archived: false } })
   check(rows.length === d.categories.length, 'Choose distinct active work categories.')
   return fields(
@@ -286,7 +288,16 @@ export async function release(c: Context, a: ShiftAssignment, access = false, ex
     { ...a, ...data },
     { shiftId: s.id, late, access, noticeMs, remaining },
   )
-  const shortage = count - 1 < s.minimum
+  const supervised =
+    shape(s)
+      .access?.positions.filter((p) => p.mode !== 'Independent')
+      .map((p) => p.slot) ?? []
+  const independent = supervised.length
+    ? await tx.shiftAssignment.count({
+        where: { shiftId: s.id, state: 'Claimed', slot: { notIn: supervised } },
+      })
+    : count - 1
+  const shortage = independent < s.minimum
   const subject = c.people.find((m) => m.memberId === a.memberId)!
   await inform(
     c,

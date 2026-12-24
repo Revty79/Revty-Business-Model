@@ -1,3 +1,5 @@
+import { independent } from '../../../../packages/shared/schedule'
+import { WorkInfo, Reopen } from '../training/Work'
 import { createContext, useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Clock3, MapPin, UsersRound } from 'lucide-react'
@@ -68,6 +70,8 @@ export const detailsOf = (s: Definition): Definition => {
   } = s
   return {
     title,
+    access: s.access,
+    procedure: s.procedure,
     start,
     end,
     location,
@@ -312,6 +316,10 @@ export function Card({
   const duties = data.tasks.rows.filter((t) => t.shiftId === s.id && t.state !== 'Cancelled')
   const commitment = mine.find((a) => a.state === 'Claimed')
   const issues = eligibility(s, me.id, own, policy, now)
+  const [slot, pickSlot] = useState(0)
+  const gates = data.training.gates[s.id]
+  if (gates && !gates.some((g) => g.allowed && g.open) && !issues.length)
+    issues.push('Check the requirements for these positions.')
   const time = scheduled(own, { from: now, until: Infinity })
   const day = zoned(s.start, zone)
   const live = s.state === 'Published' && s.end > now
@@ -351,7 +359,7 @@ export function Card({
         </div>
         <div>
           <small>
-            Shift · {status} {live && s.minimum > claimed(s).length ? ' · Below minimum' : ''}
+            Shift · {status} {live && s.minimum > independent(s) ? ' · Below minimum' : ''}
             {s.seriesId ? ' · Recurring' : ''}
           </small>
           <h3>
@@ -419,6 +427,7 @@ export function Card({
           </button>
         </div>
       )}
+      <WorkInfo d={s} slot={slot} pick={pickSlot} />
       {live && s.deadline && <small>Claim by {fmt(s.deadline, zone)}</small>}
       {live &&
         !commitment &&
@@ -440,7 +449,10 @@ export function Card({
                 disabled={busy}
                 className="primary"
                 onClick={() =>
-                  send({ op: 'claim', ...ref(s) }, 'Shift claimed · Added to My Schedule').then((ok) => {
+                  send(
+                    { op: 'claim', slot: slot || undefined, ...ref(s) },
+                    'Shift claimed · Added to My Schedule',
+                  ).then((ok) => {
                     if (ok) confirm(false)
                   })
                 }
@@ -481,11 +493,7 @@ export function Card({
               Publish shift
             </button>
           )}
-          {s.state === 'Cancelled' && s.start > now && (
-            <button className="secondary" disabled={busy} onClick={() => action('reopen')}>
-              Reopen shift
-            </button>
-          )}
+          {s.state === 'Cancelled' && s.start > now && <Reopen s={s} submit={send} />}
           {s.state !== 'Cancelled' && s.end > now && (
             <button
               className="secondary"

@@ -127,3 +127,19 @@ The additive [seventh migration](../apps/api/prisma/migrations/20261223060000_ta
 An occurrence is a task with a template and ordinal for calendar generation. Rosters use existing membership keys. Shift work, categories and optional activity references preserve context. Partial unique indexes enforce one current assignment per person and task, one active edge per pair and one open handover or verification per kind. PostgreSQL guards capacity, inserted edges, protected history and completed steps. Service versions, command replay rejection and transaction locking protect competing changes. Archived and cancelled records remain available.
 
 Apply with the [Windows upgrade steps](../README.md). If an upgrade fails, stop writes, preserve the database and inspect migration status. The prior application can ignore the additional tables for read-only diagnosis. Avoid older schedule or membership writes that would bypass reconciliation. Correct forward in an isolated copy before resuming. Never drop the new tables to undo an application update. See [inspection guidance](PGADMIN.md).
+
+## Pass 6A migration
+
+[20261224060000_training](../apps/api/prisma/migrations/20261224060000_training/migration.sql) adds four tables and an optional task assignment position. No operational values or prior checksums are rewritten.
+
+| Storage | Purpose |
+| --- | --- |
+| LearningCategory | Business-specific names and retirement alongside standard categories |
+| LearningItem | Stable business identity, kind, optimistic version, pin and archive status |
+| LearningRevision | Immutable numbered content, modules, questions, answer definitions, prerequisites, dates, stage, change type, author and explanation |
+| LearningRecord | Append-only ordered events with actor, subject, version, parent record, work reference, validity dates and typed detail |
+| TaskAssignment.slot | Nullable for legacy work, unique for an occupied task position |
+
+The application validates JSON structures in [the shared schema](../packages/shared/learning.ts) and related records within the business. Enrollment, module, attempt, decision, completion, verification, award, reviewer scope, acknowledgment, improvement, peer activity and authorization history use distinct event kinds. Database checks protect decision independence, single decisions, deduplication keys and immutable history. Work links are polymorphic and checked by application logic. Shift and task definitions persist optional access fields and explicit procedure revision IDs. Task and schedule events preserve restoration choices.
+
+Apply the forward migration with the documented management commands so inspection grants refresh too. Never drop history to downgrade. For recovery, stop writers, restore a verified pre-upgrade backup into an isolated compatible database and reconcile later records before any separately approved replacement.

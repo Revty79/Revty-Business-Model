@@ -1,3 +1,4 @@
+import { taskAuthority, validateAccess } from '../training/eligibility.js'
 import { z } from 'zod'
 import type { Task as Row } from '../../generated/client.js'
 import { waitMap, emptySpec, obstacles, spec, series } from '../../../../packages/shared/tasks.js'
@@ -45,7 +46,11 @@ export const taskInput = z.discriminatedUnion('op', [
     categoryId: id,
     text: note,
   }),
-  z.strictObject({ op: z.enum(['claim', 'start', 'publish', 'archive']), ...ref }),
+  z.strictObject({
+    op: z.enum(['claim', 'start', 'publish', 'archive']),
+    ...ref,
+    slot: z.int().min(1).max(500).optional(),
+  }),
   z.strictObject({
     op: z.enum([
       'complete',
@@ -202,6 +207,7 @@ export async function perform(c: Context, x: Command) {
             x.data.kind !== 'Each'),
         'Only calendar series and library templates can be updated.',
       )
+      await validateAccess(c, x.data)
       if (row.kind === 'Series') {
         const before = blueprint(row)
         check(before.spec.earliest === x.data.earliest, 'Keep the starting date for existing series.')
@@ -324,6 +330,7 @@ export async function perform(c: Context, x: Command) {
           ['Accepted', 'Clarification', 'Return'].includes(decision),
       )
       if (decision === 'Accepted') {
+        await taskAuthority(c, t, actorId, true, r.actorId)
         ready()
         changes.state = 'Completed'
         changes.completedAt = now
@@ -468,7 +475,11 @@ export async function perform(c: Context, x: Command) {
       },
       data: { state: 'Closed', resolverId: actorId, resolution: 'Cancelled', resolvedAt: now },
     })
-    await save('Cancelled', x.text, { state: 'Cancelled' })
+    await tx.task.update({
+      where: { id: t.id },
+      data: { state: 'Cancelled', version: { increment: 1 } },
+    })
+    await history(c, t.id, 'Cancelled', x.text, { ...x, state: t.state, old: people })
     await notice('Task cancelled')
     await downstream(c, t.id, 'Cancelled prerequisite · Management decision needed')
     return graph(c)
@@ -484,10 +495,12 @@ export async function perform(c: Context, x: Command) {
     check(t.kind === 'Available' && !mine && people.length < t.capacity, 'No eligible opening.')
     if (t.shiftId) permit((await crew(c, t.shiftId)).users.includes(actorId))
     ready()
-    await assign(c, t, [...people, actorId], 'Claim')
+    await assign(c, t, [...people, actorId], 'Claim', x.slot)
     await save('Claimed')
     return notice('Task claimed')
   }
+  if (['start', 'contribute', 'partial', 'complete', 'step'].includes(x.op))
+    await taskAuthority(c, t, actorId)
   const volunteer = facts.some(
     (r) => r.kind === 'Help' && r.state === 'Volunteered' && r.resolverId === actorId,
   )

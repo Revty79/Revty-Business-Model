@@ -1,3 +1,5 @@
+import { taskWork, gate } from '../training/eligibility.js'
+import { library } from '../training/library.js'
 import type { Task, TaskRecord } from '../../generated/client.js'
 import type { Context } from '../time/core.js'
 import { check, staff } from '../schedule/store.js'
@@ -158,7 +160,21 @@ export async function respond(
     where: { id: t.id },
     data: { shiftId, kind, details: { ...option(t), shiftId, kind, people: next } },
   })
-  await assign(c, updated, next, 'Handover')
+  let receiving: number | undefined
+  if (!queue && option(t).access) {
+    const w = await taskWork(c, updated)
+    receiving = w.seats.find((a) => a.userId === details.handing)?.slot
+    w.seats = w.seats.filter((a) => a.userId !== details.handing)
+    check(
+      receiving && gate(await library(c), w, me, receiving).allowed,
+      'Check qualifications for the transferred responsibility.',
+    )
+    check(
+      !w.access.positions.length || !people.includes(me),
+      'Arrange separate coverage for the vacated position.',
+    )
+  }
+  await assign(c, updated, next, 'Handover', receiving)
   await history(c, t.id, 'Responsibility transferred', '', {
     from: t.shiftId,
     to: shiftId,

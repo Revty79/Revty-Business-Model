@@ -1,3 +1,4 @@
+import { WorkInfo } from '../training/Work'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowDown, ArrowRight } from 'lucide-react'
@@ -439,6 +440,7 @@ export function Detail({ t }: { t: Task }) {
         </p>
       )}
       {t.notes && <p className="time-tip">Management only · {t.notes}</p>}
+      <WorkInfo d={t} />
       <Checklist t={t} />
       <Quick t={t} />
       {t.records
