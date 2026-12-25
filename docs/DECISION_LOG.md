@@ -114,3 +114,9 @@ Optional experimental interventions require explicit owner authorization before 
 Keep the historical engine. Add monthly-2.0.0 and annual-1.0.0 for simulation only. Use integer basis points, a rounded-up half-profit floor for workers and stable largest remainders. Record named model editions or inline period snapshots. Separate published scenarios from owner drafts. A future simulated effective month never activates itself.
 
 Provisional choices are calendar years, whole accepted minutes including departing workers, pending zero-time surplus, no loss carryforward, prior protection counted toward a total target, explained opening releases and six retention options. Reserve commitments have priority. Attribute opening funds before current funds for reporting. Record unresolved funding separately. See [the reconciliation rules](FINANCIAL_RECONCILIATION_RULES.md). No operational policy or Pass 7 work follows automatically.
+
+## 2026-12-25 · Pass 7
+
+Use an immutable paired journal, single-business serialization and exact USD cents. Separate nonposting expectations, authorizations, unpaid obligations, evidence and private questions from posted effects. Record direct costs on payment and personal costs on independent approval. Show payment shortages and losses separately. Reserve designations stay inside total cash. Require explained current-day corrections and owner-controlled reserve uses. Keep the [sole-owner exception](FINANCIAL_APPROVALS.md) provisional and visible.
+
+Use a dated proof-of-concept reference, default 10/20/70, with the Pass 6C allocator on positive aggregate profit. No operating rate activation, individual earnings, close, payout, owner injection, automatic consumption or behavior intervention follows. Retain adverse and unresolved results. Keep all 22 milestones, with separate authorization after Pass 7.

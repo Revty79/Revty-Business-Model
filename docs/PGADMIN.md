@@ -238,3 +238,62 @@ WHERE a.name LIKE 'Adopted%' ORDER BY a.id, p.participant;
 ```
 
 The original example totals 8,000 hours, $60,000 ownership and $60,000 surplus. Filter by one edition ID if copies share the name. The same ID links annual statements to the annual monthly rows. Avoid sharing exports. Private annotations and credentials are excluded.
+
+## Inspect Pass 7 operational finances
+
+Connect with **revty_inspect** to the local test database after starting the demo. Refresh **Schemas → inspection → Views**. The same projections are read-only for development inspection and editor logins. Fresh development can legitimately show no journal. The 17 new views bring the total to 94. No permission is granted on FinanceEvent or FinanceFile. Keep inspection credentials private.
+
+| Views | What to examine |
+| --- | --- |
+| FinancialAccounts, FinancialCategories | Built-ins and additions |
+| Journal, JournalLines, LedgerBalances, LedgerCheck | Source UUID, date, actor, debit/credit legs, signed totals and per-event differences |
+| CashBalances, OperatingRevenue, OperatingExpenses | Cash purposes and the two profit accounts |
+| ReserveActivity, Protection | Movements and before/after protection |
+| Commitments, Reimbursements | Original, settled and outstanding |
+| OwnerSupport, Refunds, Reversals | Funding and linked corrective movements |
+| PreviewReferences | Default and subsequent illustrative rate pairs in basis points |
+
+Run these in Query Tool. Values are cents. A credit is negative on the signed lines. Do not filter out originals when also including their reversals. An empty account has no monthly line. Amounts in the demonstration are fictional.
+
+```sql
+SELECT current_database(), current_user;
+
+-- Expect no rows.
+SELECT id, count(*) AS legs, sum(signed_cents) AS difference
+FROM inspection."JournalLines"
+GROUP BY id HAVING count(*) <> 2 OR sum(signed_cents) <> 0;
+
+-- Independently reconstruct account totals. Expect no differences.
+WITH totals AS (
+ SELECT account, sum(signed_cents) AS balance
+ FROM inspection."JournalLines" GROUP BY account
+)
+SELECT * FROM totals t FULL JOIN inspection."LedgerBalances" b USING (account)
+WHERE coalesce(t.balance,0) <> coalesce(b.balance,0);
+
+-- Expect zero. Each internal transfer must stay inside cash.
+SELECT coalesce(sum(CASE WHEN j.debit=a.account THEN j.cents ELSE -j.cents END),0) AS difference
+FROM inspection."Journal" j JOIN inspection."CashBalances" a
+ON a.account IN (j.debit,j.credit)
+WHERE j.kind IN ('Transfer','Protect','Release');
+
+-- Monthly cash-basis profit. Reversals and refunds carry their actual signs.
+SELECT left(day,7) AS month,
+ -sum(signed_cents) FILTER (WHERE account='Revenue') AS sales,
+ sum(signed_cents) FILTER (WHERE account='Expenses') AS costs,
+ -sum(signed_cents) AS profit
+FROM inspection."JournalLines" WHERE account IN ('Revenue','Expenses')
+GROUP BY 1 ORDER BY 1;
+
+SELECT * FROM inspection."CashBalances" ORDER BY account;
+SELECT * FROM inspection."Commitments" WHERE outstanding>0;
+SELECT * FROM inspection."Reimbursements" WHERE outstanding>0;
+SELECT * FROM inspection."Protection" WHERE
+ revised_balance-prior_balance <> CASE WHEN debit='Protected' THEN cents ELSE -cents END;
+SELECT coalesce((SELECT sum(outstanding) FROM inspection."Reimbursements"),0)
+ + (SELECT balance FROM inspection."LedgerBalances" WHERE account='Reimbursements')
+ AS reimbursement_difference;
+SELECT * FROM inspection."PreviewReferences" ORDER BY day,sequence;
+```
+
+Verify cash against underlying actual records as well. A mathematical zero cannot establish document authenticity or availability of funds. No inspection view discloses confidential allegations, personal receipt contents, bank references or file paths.

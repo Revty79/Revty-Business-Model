@@ -27,3 +27,7 @@ Every active working partner has equal access to [suggestions](PARTNER_SUGGESTIO
 ## Equal treatment in Pass 6C
 
 The owner’s ownership allocation is distinct from their working share. A manager, a new partner, a teacher and a learner receive the same weight per accepted minute. Neither qualifications nor work category change the rate. The collective monthly labor share is the entire remainder after ownership and growth, at least half of positive profit. Eligible surplus follows annual time with no additional ownership deduction. These [experiments](ANNUAL_FINANCIAL_ENGINE.md) preserve evidence of unpaid work and unfunded losses. A reserve target carries no promise of compensation.
+
+## Operating evidence in Pass 7
+
+A purchase, loan, reimbursement, accepted proposal or balance does not create working time. Financial roles confer no pay advantage. The [operating ledger](OPERATIONAL_FINANCES.md) preserves shortfalls, unprofitable periods, disputed amounts and the extent of personal funding. Illustration of a positive pool cannot guarantee an individual's earnings.

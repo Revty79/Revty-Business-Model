@@ -26,6 +26,7 @@ import { Partners } from './partners/Partners'
 import { PartnerProfile } from './partners/Profile'
 import { Avatar, Brand, Simulation, Theme } from './ui'
 
+const Financials = lazy(() => import('./ledger/Financials'))
 const Ideas = lazy(() => import('./ideas/Ideas'))
 const Training = lazy(() => import('./training/Training'))
 const Tasks = lazy(() => import('./tasks/Tasks'))
@@ -128,7 +129,7 @@ function Workspace({
             <Brand />
           </div>
           <div className="top-actions">
-            <Simulation />
+            {pathname === '/financials' ? <small>Recorded activity · USD</small> : <Simulation />}
             <MessageLink />
             <BellLink />
             <Theme />
@@ -194,6 +195,14 @@ function Workspace({
                 </section>
               }
             />
+            <Route
+              path="/financials"
+              element={
+                <Suspense fallback={<p>Opening Financials…</p>}>
+                  <Financials key={viewer.id + viewer.role} viewer={viewer} />
+                </Suspense>
+              }
+            />
             <Route path="/" element={<Dashboard viewer={viewer} people={people} />} />
             <Route path="/profile" element={<Profile {...props} />} />
             {[
@@ -247,7 +256,10 @@ function Workspace({
               }
             />
             {modules
-              .filter((item) => item.path !== '/time' && item.path !== '/schedule')
+              .filter(
+                (item) =>
+                  item.path !== '/financials' && item.path !== '/time' && item.path !== '/schedule',
+              )
               .map((item) => (
                 <Route key={item.path} path={item.path} element={<Pending item={item} />} />
               ))}

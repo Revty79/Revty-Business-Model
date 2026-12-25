@@ -28,6 +28,7 @@ model SetupGrant {
 }
 
 model Business {
+  finances             FinanceEvent[]
   experiments          Experiment[]
   ideas                Idea[]
   ideaOptions          IdeaOption[]
@@ -60,6 +61,7 @@ model BusinessSettings {
 }
 
 model User {
+  finances            FinanceEvent[]
   authoredEditions    Edition[]
   submitted           WorkSession[]
   clockEvents         ClockEvent[]
@@ -1039,6 +1041,7 @@ model LearningRecord {
 }
 
 model Idea {
+  finances    FinanceEvent[]
   id          String         @id @default(uuid()) @db.Uuid
   businessId  String         @db.Uuid
   business    Business       @relation(fields: [businessId], references: [id], onDelete: Restrict)
@@ -1207,4 +1210,40 @@ model Edition {
 
   @@unique([experimentId, number])
   @@index([published, createdAt])
+}
+
+model FinanceEvent {
+  id           String         @id @default(uuid()) @db.Uuid
+  request      String         @unique @db.Uuid
+  sequence     Int            @unique @default(autoincrement())
+  businessId   String         @db.Uuid
+  business     Business       @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  actorId      String         @db.Uuid
+  actor        User           @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  sourceId     String?        @db.Uuid
+  source       FinanceEvent?  @relation("application", fields: [sourceId], references: [id], onDelete: Restrict)
+  applications FinanceEvent[] @relation("application")
+  proposalId   String?        @db.Uuid
+  proposal     Idea?          @relation(fields: [proposalId], references: [id], onDelete: Restrict)
+  day          String
+  at           DateTime       @default(now()) @db.Timestamptz(3)
+  kind         String
+  description  String
+  category     String
+  cents        BigInt
+  debit        String?
+  credit       String?
+  detail       Json
+  file         FinanceFile?
+
+  @@index([businessId, day])
+  @@index([sourceId])
+}
+
+model FinanceFile {
+  id      String       @id @default(uuid()) @db.Uuid
+  eventId String       @unique @db.Uuid
+  event   FinanceEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  format  String
+  content Bytes
 }

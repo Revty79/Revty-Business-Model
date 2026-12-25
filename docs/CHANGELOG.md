@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 · 2026-12-25 · Pass 7
+
+- Added the [Financials workspace](OPERATIONAL_FINANCES.md), balanced append-only posting, cash and reserve reconciliation, claims, funding, proposal comparisons, evidence and concerns.
+- Added the twelfth migration, 17 local inspection views, a twelve-month disposable fixture and deterministic transaction sequences. See [verification and limits](PASS_7_REPORT.md).
+- Kept allocation previews separate from recorded money. No individual earnings, payments, inventory or financial closing.
+
 ## 0.6.3 · 2026-12-24 · Pass 6C
 
 - Preserved original monthly histories and added configurable allocation, explicit published scenarios, immutable revisions and same-input comparisons.

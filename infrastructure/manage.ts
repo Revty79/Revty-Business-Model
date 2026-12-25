@@ -1,3 +1,4 @@
+import { ledgerInspection } from './ledger-inspection.js'
 import { pathToFileURL } from 'node:url'
 import { existsSync } from 'node:fs'
 import { createServer } from 'node:net'
@@ -407,6 +408,7 @@ GRANT SELECT ON inspection."WorkingSessions",inspection."PauseHistory",inspectio
  GRANT SELECT ON inspection."MembershipHistory",inspection."Recommendations",inspection."Acknowledgments","Business","BusinessSettings","Membership","AuditEvent",inspection."Partners",inspection."Invitations",
    "Simulation","SimulationRevision",inspection."SimulatedParticipants",inspection."SimulatedRevenue",
    inspection."SimulatedExpenses",inspection."SimulatedDistributions" TO ${viewers};`)
+  await client.query(ledgerInspection(viewers))
   if (target === 'development') {
     await client.query(`GRANT UPDATE(name) ON "Business" TO revty_editor;
   CREATE OR REPLACE FUNCTION inspection.log_editor() RETURNS trigger

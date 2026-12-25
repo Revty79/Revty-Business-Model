@@ -1,4 +1,4 @@
-# Testing Revty 0.6.3
+# Testing Revty 0.7.0
 
 ## Run automated checks
 
@@ -132,3 +132,11 @@ Run `npm.cmd run test:engine` without a database for the original and revised en
 - [Randomized drivers](../tests/allocation-random.test.ts) use xorshift32 seeds `0x6c202601` for 25,000 configurable months and `0x6c202602` for 10,000 years. Preserve the original 10,000 at `0x52e72026`. Replay from the beginning. Count the three drivers separately from ordinary assertions and never count a rerun as additional cases.
 - [Financial API tests](../tests/financial-api.ts) cover owner authority, partner projection, concurrency, tampering, compatibility and sealed revisions. [Upgrade checks](../tests/upgrade.test.ts) use disposable populated schemas. Compare all prior rows and inspection.MonthlyParticipation before and after applying the migration to a verified populated local database.
 - [Chromium journeys](../tests/workspace.spec.ts) exercise editing, visibility and comparison at 360, 390, 430, 768, 1024 and 1440 pixels. Inspect light and dark captures locally. See [the report](PASS_6C_REPORT.md) for execution results and limitations.
+
+## Pass 7 verification
+
+Use the native commands above after rebuilding. The runner obtains the test database lock and resets only disposable revty_test. Use npm.cmd run test:engine to repeat the three earlier populations independently. Their results overlap npm.cmd test.
+
+- [Ledger cases](../tests/ledger.test.ts) exercise examples A–G, liquidity, corrections, approval authority, debt, designated funds and recurring occurrences. One new xorshift32 driver starts at 0x07261225. Replay from index zero. Its 10,000 seven-posting sequences check balance, reversal history, duplicate rejection, cash and transfer neutrality. A failed case identifies its zero-based index.
+- [Fastify and PostgreSQL](../tests/ledger-api.ts) check authentication, concurrent retries and excess refunds, protected history, rollback, private files, claim review and disputes. [Schema upgrade](../tests/upgrade.test.ts) replays versioned migrations in a rollback-only schema. Before resetting a populated prior test database, compare deterministic sorted row digests on each existing table before and after test:db:migrate.
+- [Chromium](../tests/workspace.spec.ts) covers all six requested widths, opening a figure, recording receipts, reconciliation, partner submission and a second management session. Inspect the ignored local screenshots. Repeat with the separate [demo](PASS_7_REPORT.md). Never count a randomized driver as an ordinary unit or integration test.

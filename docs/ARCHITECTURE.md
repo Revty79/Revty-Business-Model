@@ -100,3 +100,11 @@ The browser and server import pure [monthly](../packages/shared/allocation.ts) a
 The existing simulation API retains original revisions and now supports an inline allocation and source for revised months. [Experiment routes](../apps/api/src/experiments.ts) handle model and year libraries, publication projections, saves and archival. The transaction performs role validation, business-scoped reference checks, revision checks, insert and audit together. Old model IDs never resolve to a newer edition. The small local libraries return full snapshots. Revisit pagination before expanding beyond local experiments.
 
 The Prisma PostgreSQL adapter queues raw reads and writes on each interactive transaction's connection. This avoids overlap between sibling relation queries. Separate pool clients and separate transactions remain independent. Recheck this adapter at the next driver upgrade.
+
+## Pass 7 · recorded activity
+
+Financials loads separately from Simulator. [Contracts and history projection](../packages/shared/ledger.ts), [field definitions](../packages/shared/ledger-fields.ts) and [statement calculations](../packages/shared/statement.ts) serve the dedicated [workspace](../apps/web/src/ledger/Financials.tsx). The only allocation call is to the established monthly aggregate allocator. Operating entries do not write to Experiment, Edition, Simulation, participation or compensation.
+
+GET /api/ledger returns session-filtered metadata, authorized projections and daily aggregate review counts. POST /api/ledger accepts a bounded structured command, viewer header and optional attachment. [Posting](../apps/api/src/ledger/post.ts) replays source events under the standard transaction lock. It determines both accounts and checks the dated balance sequence. [Routes](../apps/api/src/ledger/routes.ts) recheck session status before persistence. GET /api/ledger/files/:id independently checks the current projection. Details and limitations are in the [ledger guide](FINANCIAL_LEDGER.md).
+
+The proof of concept loads one business's history on demand. The UI reconstructs statements using the same exact primitives. Review scaling, pagination, per-period materialization, storage quotas and least-privilege migration roles before expanding beyond a small local pilot.

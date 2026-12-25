@@ -37,3 +37,7 @@ No incentives, points, promotional reminders, public nonvoter list, hours weight
 ## Pass 6C review
 
 Equal-minute compensation and the adopted allocation constraints are established rules (A). Immutable simulations and the ability to inspect a published model support accountability (B). Effective rates, losses, pending distributions, gaps and comparison deltas are observations (C). Alternative percentages and reserve methods are explicit hypothetical inputs. A favorable outcome confers no priority. Automatic recommendations, activation, behavioral prompts and compensation premiums remain excluded (D). Preserve the original control and every adverse result.
+
+## Pass 7 classification
+
+Financial transparency and equal treatment remain established requirements (A). Ledger integrity, approvals, evidence, obligations and review are operational infrastructure (B). Cash shortages, support from owner funds, cost variances, losses and preliminary allocations are observations (C). No financial recommendation, productivity incentive, ranking, earnings prompt or other optional intervention (D) is authorized.

@@ -48,9 +48,8 @@ export const modules = [
     label: 'Financials',
     Icon: Wallet,
     color: 'orange',
-    description: 'Explore earnings and expenses.',
-    detail:
-      'You’ll be able to review revenue, expenses, reserve activity, and the hours behind every simulated distribution.',
+    description: 'Inspect cash, costs and reserves.',
+    detail: 'Inspect recorded business activity.',
   },
   {
     path: '/reports',
@@ -172,7 +171,11 @@ export function Dashboard({ viewer, people }: { viewer: Viewer; people: Person[]
                 <p>{description}</p>
               </div>
               <span className="pending">
-                {path === '/time' ? 'Open time' : path === '/schedule' ? 'Open schedule' : 'Coming soon'}
+                {path === '/time'
+                  ? 'Open time'
+                  : path === '/schedule'
+                    ? 'Open schedule'
+                    : 'Open financials'}
               </span>
             </Link>
           ))}
@@ -224,7 +227,6 @@ export function Pending({ item }: { item: (typeof modules)[number] }) {
           <ArrowRight size={18} />
         </Link>
       </section>
-      {item.path === '/financials' && <Allocation />}
     </div>
   )
 }

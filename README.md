@@ -1,8 +1,22 @@
-# Revty Business Model · 0.6.3
+# Revty Business Model · 0.7.0
 
-Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. Pass 2 adds an owner-only simulator with live financial results, eight fictional months, comparisons and saved revisions. Pass 3 adds partner profiles, directory filters, membership history, recommendations, invitation links, onboarding and advisory monthly hour checks. Pass 4 adds a home clock, activities, summaries, manual time, independent reviews, concerns, team participation and notifications. Pass 5 adds voluntary scheduling, recurring opportunities, exchanges, requests and attendance review. Pass 5A adds internal messaging and separates individual attendance from the shift’s scheduled window. Pass 6 adds individual and team responsibilities, voluntary claims, dependencies, verification and handovers. All amounts are hypothetical USD. No payroll or payments occur.
+Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. Pass 2 adds an owner-only simulator with live financial results, eight fictional months, comparisons and saved revisions. Pass 3 adds partner profiles, directory filters, membership history, recommendations, invitation links, onboarding and advisory monthly hour checks. Pass 4 adds a home clock, activities, summaries, manual time, independent reviews, concerns, team participation and notifications. Pass 5 adds voluntary scheduling, recurring opportunities, exchanges, requests and attendance review. Pass 5A adds internal messaging and separates individual attendance from the shift’s scheduled window. Pass 6 adds individual and team responsibilities, voluntary claims, dependencies, verification and handovers. Pass 7 separates recorded USD activity from hypothetical simulations. No payroll or payments occur.
 
 Start with the [master plan](docs/MASTER_DEVELOPMENT_PLAN.md), [business specification](docs/BUSINESS_MODEL_SPECIFICATION.md) and [open questions](docs/OPEN_QUESTIONS.md). See [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [security](docs/SECURITY.md), [testing](docs/TESTING.md), [pgAdmin guide](docs/PGADMIN.md), [decisions](docs/DECISION_LOG.md), [changes](docs/CHANGELOG.md) and [Pass 1 report](docs/PASS_1_REPORT.md). See the [Pass 2 report](docs/PASS_2_REPORT.md), [owner’s simulator guide](docs/SIMULATOR_GUIDE.md) and [calculation rules](docs/FINANCIAL_ENGINE.md).
+
+## Upgrade from Pass 6C
+
+Stop the previous local app. Preserve your private database. Run these commands once in PowerShell.
+
+```powershell
+Set-Location -LiteralPath 'D:\Revty Business Model'
+npm.cmd ci
+npm.cmd run db:start
+npm.cmd run db:migrate
+npm.cmd run build
+```
+
+Choose **Financials** for the [operating ledger](docs/OPERATIONAL_FINANCES.md). Start with **Operating cash → Opening balance**. Select **Revenue** or **Expenses** to record activity. Open a row for evidence, questions, approval or settlement. Choose **Financial review** to reconcile each account. The preliminary split uses the Pass 6C engine. It creates no earnings, payments or closed periods. For fictional examples run the separate demo below. See [Pass 7 results](docs/PASS_7_REPORT.md).
 
 ## Run the current Windows workspace
 

@@ -54,7 +54,7 @@ Pass 2 uses whole minutes, exact cents and largest remainder with stable identif
 - Is application-level confidentiality with visible small-group totals appropriate for the intended pilot? Decide retention, privileged support access and any future disclosure thresholds before wider use.
 - Review the fixed opening roster, restored access on reactivation, early closing with reasons and the cancellation-only route for deadline replacement. Decide whether withdrawal or revision rights need a separate transfer process after an author's departure.
 - Decide how sensitive shared submissions should be restricted during investigation, how to handle reports involving management and who can review a disputed disposition. Current moderation preserves original content with an appended record.
-- Review the single generated task sequence and how to label later changes to approved scope. Decide how future verified operating records may be compared with manual observations. No financial integration is active.
+- Review the single generated task sequence and how to label later changes to approved scope. Decide how future verified operating records may be compared with manual observations. Pass 7 links explicit postings to approved proposals. Manual observations remain separate.
 
 ## Pass 6C choices to review before operational use
 
@@ -62,3 +62,10 @@ Pass 2 uses whole minutes, exact cents and largest remainder with stable identif
 - Confirm calendar versus fiscal year, time precision, departure rights and delivery to people who have left. Who decides the disposition of undistributed monthly amounts and zero-time annual surplus?
 - Select a protection method, calculation base and incomplete-year treatment. Define release authority, commitment evidence, order for competing plans, carryover, emergency funding and treatment of losses. Confirm how to classify mixed funding sources for effective percentages.
 - The [simulator conventions](RESERVE_RETENTION_SIMULATOR.md) remain reversible assumptions. No guarantee, permanent reserve policy or operating close has been adopted.
+
+## After Pass 7 · provisional operating rules
+
+- Confirm cash-basis dates and the personal-purchase exception, original-entry cutoffs, month boundaries, corrections after close, loss carryforward, credit notes, chargebacks and bad debts. Review depreciation, capitalization, tax treatment, loan interest and complex noncash transactions with appropriate advisers before real use.
+- Should planned amounts be hard holds? Decide priorities between overdue operating bills, debt service, reimbursements, reserve obligations and protection. Decide eligibility of opening, transferred, protected and previously retained funds. No retention formula, minimum pay or annual distribution is activated.
+- Confirm sole-reviewer governance, escalation for unresolved conflicts, reimbursement after departure, required evidence by purchase class, private access, redaction review, minimum retention start, backup custody and attachment quotas.
+- Which notice, approval and period reference authorize a future operating allocation? How should multi-month comparisons handle changes? The current end-date reference is purely illustrative. Confirm causal attribution and comparison windows for proposal results. No live earnings, compensation close or inventory workflow is authorized.

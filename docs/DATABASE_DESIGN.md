@@ -162,3 +162,11 @@ The [eleventh migration](../apps/api/prisma/migrations/20261224080000_financial_
 The original SimulationRevision layout is preserved. Revised input embeds rates and optional model edition and source revision. Existing rows require no backfill. Insert triggers check allocations, model references and version consistency. Application validation additionally checks schema, source access, stable identities, totals and time. Revision locks prevent in-place changes. The new [inspection views](PGADMIN.md) project numeric evidence for local verification.
 
 Run the ordinary migration command. Preserve both tables and all historic revisions during recovery. An older application cannot interpret newly created engine versions. Prefer a compatible forward fix. Do not drop the new history to run an older binary.
+
+## Pass 7 · operational history
+
+[Migration 12](../apps/api/prisma/migrations/20261225070000_ledger/migration.sql) adds two relations without a prior-row rewrite. **FinanceEvent** is ordered, append-only and business-scoped. UUID request uniqueness, references to actor, source and proposal, paired journal legs, date, cents and JSONB attributes preserve the input and effect. Partial indexes protect single claim postings, reversals and series occurrence identities. Built-in accounts and categories are shared constants. Later additions, protection targets and preview references are immutable events. Compute balances from the journal. No mutable balance cache or period close exists.
+
+**FinanceFile** maps a unique event to a random UUID, constrained format and private bytea up to 10 MiB. A later attachment is a fresh event. Neither relation is granted to the local inspection roles. [Inspection views](PGADMIN.md#inspect-pass-7-operational-finances) use explicit columns. The schema owner remains privileged.
+
+For the additive update stop the previous app, preserve a consistent private backup, use the guarded migration runner and build 0.7.0. If it fails stop writes, keep both tables and inspect migration status. Earlier clients ignore financial records. Restrict any older client to isolated read-only diagnosis. Correct forward or reconcile later records against a verified isolated restore before any separately approved replacement. Never remove events to downgrade. See [evidence recovery](FINANCIAL_TRANSPARENCY.md).

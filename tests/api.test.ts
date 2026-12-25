@@ -1,3 +1,4 @@
+import { ledgerTests } from './ledger-api.js'
 import { financialTests } from './financial-api.js'
 import { ideaTests } from './ideas-api.js'
 import { trainingTests } from './learning-api.js'
@@ -542,7 +543,7 @@ describe('Revty foundation on a fresh PostgreSQL database', () => {
     const views = await db.$queryRaw<
       { table_name: string; column_name: string }[]
     >`SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='inspection'`
-    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 77 }))
+    expect(new Set(views.map((r) => r.table_name))).toEqual(expect.objectContaining({ size: 94 }))
     expect(views.map((r) => r.column_name).join(' ')).not.toMatch(
       /email|contact|digest|notes|password|reason|token/i,
     )
@@ -792,3 +793,4 @@ taskTests(() => app)
 trainingTests(() => app)
 ideaTests(() => app)
 financialTests(() => app)
+ledgerTests(() => app)

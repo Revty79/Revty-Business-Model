@@ -1,6 +1,6 @@
 # Security and integrity
 
-This is a local simulation. No banking, payroll, money movement, third-party authentication or public registration exists.
+This is a local proof of concept with separate simulation and recordkeeping areas. No banking, payroll, money movement, third-party authentication or public registration exists.
 
 ## Authentication
 
@@ -100,3 +100,9 @@ Never expose Selection, Elector, EligibilityChange, private report text, managem
 An authenticated active partner sees only the explicitly published model projection. Owners can preview that same projection. Public fields include proposed rates, previous percentages, dates, name, author, public description, change explanation and notice. Private drafts, internal links to unpublished models, private notes, monthly scenarios and simulated annual earnings remain owner-only. Assume earlier shared versions remain readable after archival.
 
 The server checks authority and business on reads and writes, enforces future proposal months, recomputes results, rejects extra rate fields and audits changes. A stale writer must reload. Fixture and historical revisions remain immutable. Local inspection accounts are privileged observers of fictional finances, independent of web permissions. Keep inspection access private. Never put personal or confidential data in simulated names or free text.
+
+## Financial recordkeeping
+
+The server applies the active session, current role, business scope, mutation headers, submitted viewer, linked-event checks, bounded inputs and serialized write rules to [financial actions](FINANCIAL_APPROVALS.md). Owners control accounts, preview references, owner funding, reserves and journal corrections. Managers handle ordinary company activity, independent claim review, reimbursements and commitments. Partners inspect shared records and submit claims, trips and questions. Time and training reviewers gain no financial authority.
+
+Use [the visibility matrix and recovery procedure](FINANCIAL_TRANSPARENCY.md). Private originals reside in PostgreSQL. An authenticated download rechecks authorization by random file ID. One private image or restricted PDF per event. Set REVTY_RECEIPT_MB to a whole 1–10 MiB per file, default 5. The route allows base64 transport overhead and limits write requests. Keep evidence and secrets out of Git, logs, audit changes and public fields. Restricted draft, trip and question events provide their own immutable history. Inspection roles cannot read raw event or file tables. Aggregate warnings and small groups can still allow inference. No public deployment or third-party transfer is authorized.
