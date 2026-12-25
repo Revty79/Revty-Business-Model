@@ -30,6 +30,9 @@ const Ideas = lazy(() => import('./ideas/Ideas'))
 const Training = lazy(() => import('./training/Training'))
 const Tasks = lazy(() => import('./tasks/Tasks'))
 const Messages = lazy(() => import('./messages/Messages'))
+const Published = lazy(() =>
+  import('./simulator/FinancialControls').then((c) => ({ default: c.Published })),
+)
 const Simulator = lazy(() => import('./simulator/Simulator'))
 
 function Workspace({
@@ -207,6 +210,14 @@ function Workspace({
             <Route
               path="/partners/:id"
               element={<PartnerProfile key={viewer.role + pathname} {...props} />}
+            />
+            <Route
+              path="/financial-models"
+              element={
+                <Suspense fallback={<p>Opening models…</p>}>
+                  <Published />
+                </Suspense>
+              }
             />
             {owner && <Route path="/administration" element={<Administration {...props} />} />}
             {owner && (

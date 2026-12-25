@@ -195,6 +195,8 @@ export type Summary = {
   archivedAt: string | null
 }
 export type Snapshot = {
+  allocation?: import('./allocation.js').Allocation
+  source?: import('./allocation.js').Source
   scenario: Summary
   number: number
   engineVersion: string
@@ -202,3 +204,6 @@ export type Snapshot = {
   input: Scenario
   results: Results
 }
+
+// Pure allocation utilities shared with the revised engines. The 1.0.0 path is unchanged.
+export { apportion, ratio }

@@ -55,3 +55,10 @@ Pass 2 uses whole minutes, exact cents and largest remainder with stable identif
 - Review the fixed opening roster, restored access on reactivation, early closing with reasons and the cancellation-only route for deadline replacement. Decide whether withdrawal or revision rights need a separate transfer process after an author's departure.
 - Decide how sensitive shared submissions should be restricted during investigation, how to handle reports involving management and who can review a disputed disposition. Current moderation preserves original content with an appended record.
 - Review the single generated task sequence and how to label later changes to approved scope. Decide how future verified operating records may be compared with manual observations. No financial integration is active.
+
+## Pass 6C choices to review before operational use
+
+- Confirm percentage precision, worker priority on odd cents and the stable tie rule. What notice, approval, effective month, transition and correction rules must bind an operating change?
+- Confirm calendar versus fiscal year, time precision, departure rights and delivery to people who have left. Who decides the disposition of undistributed monthly amounts and zero-time annual surplus?
+- Select a protection method, calculation base and incomplete-year treatment. Define release authority, commitment evidence, order for competing plans, carryover, emergency funding and treatment of losses. Confirm how to classify mixed funding sources for effective percentages.
+- The [simulator conventions](RESERVE_RETENTION_SIMULATOR.md) remain reversible assumptions. No guarantee, permanent reserve policy or operating close has been adopted.

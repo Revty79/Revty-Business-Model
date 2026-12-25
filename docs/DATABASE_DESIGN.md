@@ -154,3 +154,11 @@ Apply the forward migration with the documented management commands so inspectio
 - History protection triggers reject normal destructive operations on revisions, events, links, electorate and eligibility evidence. The [inspection guide](PGADMIN.md) covers aggregate reconciliation.
 
 Apply migrations with the app stopped. Prisma deploy and inspection grants use the local identity guard. Retain a private pre-upgrade backup before operational use. For a failed upgrade stop writes and diagnose migration status. Preserve the database and use a tested private restore or corrective migration. Do not drop protected tables to downgrade or run the previous app against new room kinds.
+
+## Pass 6C · simulation history
+
+The [eleventh migration](../apps/api/prisma/migrations/20261224080000_financial_models/migration.sql) adds Experiment (business, kind, current revision, fixture and archive state) and Edition (immutable unique revision number per experiment, author, time, version, optional source edition, proposal month, publication flag, input and result JSONB). Source references support comparisons. A model contains the rate pair and change assumptions. A year contains fictional person IDs, twelve dated-by-position input sets, optional saved monthly references, retention and reserve assumptions. The matching result contains monthly allocations, reserve movements, individual time and distributions, effective shares and reconciliation. No fictional identity is linked to an operating member.
+
+The original SimulationRevision layout is preserved. Revised input embeds rates and optional model edition and source revision. Existing rows require no backfill. Insert triggers check allocations, model references and version consistency. Application validation additionally checks schema, source access, stable identities, totals and time. Revision locks prevent in-place changes. The new [inspection views](PGADMIN.md) project numeric evidence for local verification.
+
+Run the ordinary migration command. Preserve both tables and all historic revisions during recovery. An older application cannot interpret newly created engine versions. Prefer a compatible forward fix. Do not drop the new history to run an older binary.

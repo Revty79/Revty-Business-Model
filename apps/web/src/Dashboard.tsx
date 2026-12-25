@@ -81,7 +81,7 @@ export function Allocation() {
         <h2>Profit sharing</h2>
         <span className="flex items-center gap-1.5">
           <LockKeyhole size={15} />
-          Fixed split
+          Original reference
         </span>
       </div>
       <div className="split-content">
@@ -112,6 +112,9 @@ export function Allocation() {
         </ul>
       </div>
       <p>Applies to positive monthly profit after expenses.</p>
+      <Link className="text-btn" to="/financial-models">
+        Published financial models
+      </Link>
     </section>
   )
 }

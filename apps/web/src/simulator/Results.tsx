@@ -1,3 +1,4 @@
+import { basis, worker, monthlyVersion } from '../../../../packages/shared/allocation'
 import { HoursWarning } from './HoursWarning'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -13,7 +14,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { roleLabel } from '../../../../packages/shared'
-import { shares, type Results, type Scenario } from '../../../../packages/shared/finance'
+import { type Results, type Scenario } from '../../../../packages/shared/finance'
 import { duration, health, labels, money, percent } from './model'
 import { MoneyInput } from './Editor'
 
@@ -140,6 +141,8 @@ function Bars({ rows }: { rows: Bar[] }) {
   )
 }
 export function Split({ r, view }: { r: Results; view?: () => void }) {
+  const rate = basis(r),
+    shares = { owner: rate.owner / 100, reserve: rate.growth / 100, workers: worker(rate) / 100 }
   const slices = [
     ['Working partners', shares.workers, r.pool, 'var(--sim-violet)'],
     ['Growth & reserve', shares.reserve, r.reserve, 'var(--sim-green)'],
@@ -152,7 +155,7 @@ export function Split({ r, view }: { r: Results; view?: () => void }) {
         <h2>Profit distribution</h2>
         <span className="locked">
           <LockKeyhole size={14} />
-          Fixed
+          {r.version === monthlyVersion ? 'Configured' : 'Fixed'}
         </span>
       </div>
       <div className="distributable">
@@ -272,6 +275,8 @@ function WorkCharts({ r }: Values) {
   )
 }
 function How({ r }: Values) {
+  const rate = basis(r),
+    shares = { owner: rate.owner / 100, reserve: rate.growth / 100, workers: worker(rate) / 100 }
   return (
     <details className="panel sim-block sim-details explain">
       <summary>
@@ -308,7 +313,10 @@ function How({ r }: Values) {
         </li>
         <li>
           At each split, whole cents go first. Leftover cents go to the largest fractional remainders.
-          Ties use ascending stable IDs. Displayed percentages are rounded only for reading.
+          Ties use ascending stable IDs.{' '}
+          {r.version === monthlyVersion &&
+            'The worker pool always receives at least half, rounding its floor up to the next cent.'}{' '}
+          Displayed percentages are rounded only for reading.
         </li>
       </ol>
       {r.participants.map((p) => (

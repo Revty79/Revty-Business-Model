@@ -25,4 +25,33 @@ if (
 }
 export const secure = url.protocol === 'https:'
 export const settings = env
-export const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) })
+// Prisma may issue sibling relation queries concurrently within an interactive
+// transaction. pg requires a single in-flight query per checked-out connection.
+// Keep unrelated transactions and pool clients independent.
+class TransactionAdapter extends PrismaPg {
+  override async connect() {
+    const adapter = await super.connect()
+    const start = adapter.startTransaction.bind(adapter)
+    adapter.startTransaction = async (level) => {
+      const tx = await start(level)
+      let tail = Promise.resolve()
+      const queue = <T>(call: () => Promise<T>) => {
+        const result = tail.then(call)
+        tail = result.then(
+          () => undefined,
+          () => undefined,
+        )
+        return result
+      }
+      const read = tx.queryRaw.bind(tx),
+        write = tx.executeRaw.bind(tx)
+      tx.queryRaw = (query) => queue(() => read(query))
+      tx.executeRaw = (query) => queue(() => write(query))
+      return tx
+    }
+    return adapter
+  }
+}
+export const db = new PrismaClient({
+  adapter: new TransactionAdapter({ connectionString: env.DATABASE_URL }),
+})

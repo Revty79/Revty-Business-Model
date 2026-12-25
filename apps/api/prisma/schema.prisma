@@ -28,6 +28,7 @@ model SetupGrant {
 }
 
 model Business {
+  experiments          Experiment[]
   ideas                Idea[]
   ideaOptions          IdeaOption[]
   learningCategories   LearningCategory[]
@@ -59,6 +60,7 @@ model BusinessSettings {
 }
 
 model User {
+  authoredEditions    Edition[]
   submitted           WorkSession[]
   clockEvents         ClockEvent[]
   timeRequests        TimeRequest[]
@@ -1164,11 +1166,45 @@ model Selection {
 }
 
 model EligibilityChange {
-  id     Int           @id @default(autoincrement())
-  userId String        @db.Uuid
-  member Membership    @relation(fields: [userId], references: [userId], onDelete: Restrict)
+  id     Int            @id @default(autoincrement())
+  userId String         @db.Uuid
+  member Membership     @relation(fields: [userId], references: [userId], onDelete: Restrict)
   before AccountStatus?
-  at     DateTime      @default(now()) @db.Timestamptz(3)
+  at     DateTime       @default(now()) @db.Timestamptz(3)
 
   @@index([userId, at])
+}
+
+model Experiment {
+  id         String    @id @default(uuid()) @db.Uuid
+  businessId String    @db.Uuid
+  business   Business  @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  kind       String
+  revision   Int       @default(1)
+  archived   Boolean   @default(false)
+  fixture    Boolean   @default(false)
+  editions   Edition[]
+
+  @@index([businessId, kind])
+}
+
+model Edition {
+  id           String     @id @default(uuid()) @db.Uuid
+  experimentId String     @db.Uuid
+  experiment   Experiment @relation(fields: [experimentId], references: [id], onDelete: Restrict)
+  number       Int
+  authorId     String     @db.Uuid
+  author       User       @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  version      String
+  published    Boolean    @default(false)
+  effective    String?
+  sourceId     String?    @db.Uuid
+  source       Edition?   @relation("Copies", fields: [sourceId], references: [id], onDelete: Restrict)
+  copies       Edition[]  @relation("Copies")
+  input        Json
+  result       Json
+
+  @@unique([experimentId, number])
+  @@index([published, createdAt])
 }

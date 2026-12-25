@@ -1,0 +1,221 @@
+.simulator [hidden] {
+  display: none !important;
+}
+.simulator fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.simulator :is(fieldset, article, section, details, div, label, select, input, textarea) {
+  min-width: 0;
+}
+.fin-nav,
+.fin-months,
+.fin-grid,
+.fin-two,
+.fin-columns,
+.fin-totals,
+.fin-flow,
+.fin-key {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 5px;
+  background: var(--soft);
+  padding: 5px;
+  border-radius: 16px;
+  margin-block: 4px 18px;
+}
+.fin-nav button,
+.fin-months button {
+  min-height: 44px;
+  flex: 1 0 auto;
+  padding: 10px 12px;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: 0.89rem;
+}
+.fin-months {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.fin-months button {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 0.83rem;
+}
+.fin-months button small {
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.fin-nav button[aria-pressed='true'],
+.fin-months button[aria-pressed='true'] {
+  color: white;
+  background: #4746ce;
+}
+.fin-split > svg {
+  width: 100%;
+  height: 12px;
+  display: block;
+  border-radius: 8px;
+  margin: 4px 0 12px;
+}
+.fin-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  font-size: 0.85rem;
+}
+.fin-key svg {
+  margin-right: 6px;
+}
+.fin-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 0.86rem;
+  font-weight: 600;
+  gap: 7px;
+}
+.fin-field :is(input, textarea, select) {
+  width: 100%;
+  max-width: 100%;
+  background: var(--panel);
+  font-weight: 450;
+}
+.fin-range {
+  width: 100%;
+  padding: 0;
+  min-height: 44px;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+.fin-box,
+.fin-totals > div,
+.fin-flow > div {
+  background: var(--soft);
+  padding: 14px;
+  border-radius: 14px;
+}
+.fin-totals,
+.fin-flow {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.fin-totals > div,
+.fin-flow > div {
+  display: grid;
+  align-self: stretch;
+  gap: 8px;
+  align-content: space-between;
+  font-size: 0.82rem;
+}
+.fin-totals > div {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.fin-totals b,
+.fin-flow b {
+  font-size: clamp(1rem, 2.2cqi, 1.32rem);
+  color: var(--brand);
+}
+.fin-flow b {
+  font-size: 1rem;
+}
+.fin-details summary {
+  padding-block: 12px;
+  color: var(--brand);
+  font-weight: 650;
+  cursor: pointer;
+}
+.fin-details[open] > :not(summary) {
+  margin-block: 10px;
+}
+.fin-saved,
+.fin-delta,
+.fin-amounts > div {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.fin-amounts {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.fin-amounts dd {
+  font-weight: 650;
+  margin: 0;
+}
+.fin-delta {
+  display: grid;
+  justify-content: stretch;
+  gap: 4px;
+  font-size: 0.9rem;
+  padding: 8px 0;
+}
+.fin-delta > span,
+.fin-amounts dt,
+.fin-saved p {
+  color: var(--muted);
+}
+.fin-saved p {
+  font-size: 0.84rem;
+  margin: 4px 0;
+}
+.fin-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 174px), 1fr));
+}
+.fin-rates {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.simulator .sim-heading {
+  flex-wrap: wrap;
+}
+.simulator .sim-heading select {
+  max-width: 100%;
+}
+@container (min-width:480px) {
+  .fin-months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (min-width:670px) {
+  .fin-totals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .fin-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fin-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fin-flow {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .fin-columns .sim-block {
+    gap: 7px;
+    padding: 16px;
+  }
+}
+@container (min-width:850px) {
+  .fin-months {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

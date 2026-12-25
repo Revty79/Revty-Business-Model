@@ -1,3 +1,4 @@
+import { seedExperiments } from './experiments.js'
 import { seedIdeas } from './ideas/fixtures.js'
 import { seedTraining } from './training/fixtures.js'
 import { seedTasks } from './tasks/fixtures.js'
@@ -29,6 +30,7 @@ try {
       await seedTasks(tx, reference)
       await seedTraining(tx, reference)
       await seedIdeas(tx, reference)
+      await seedExperiments(tx, reference)
     }
     return accounts
   })

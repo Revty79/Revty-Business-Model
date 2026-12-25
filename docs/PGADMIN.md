@@ -207,3 +207,34 @@ GROUP BY r.id;
 ```
 
 This verifies internal arithmetic against the separately counted roster. It cannot independently reconstruct ballots from restricted selections. A privileged test check also compared grouped counts for every closed choice, returning only mismatches. Do not grant raw tables to reproduce that check. No private notes, private messages, draft text, individual voting choices or voter lists belong in these views. Use the application for explanations and manual narratives.
+
+## Check simulated finances in 0.6.3
+
+Use the local **TEST** inspection connection after opening Summit Studio. Check `SELECT current_database(), current_user` first. The database should say `revty_test`. Right-click **Schemas → inspection → Views** and refresh. Open a view with **View/Edit Data → All Rows**. Results are read-only. Reopen the data grid after a reset. The development connection has only the scenarios created there.
+
+| View | What to check |
+| --- | --- |
+| ModelVersions, DistributionPercentages | Immutable model IDs, revision, date, publication, owner, reserve and derived worker shares |
+| MonthlyAllocations | Standalone months and all twelve annual periods, exact version and model reference, profits and pools |
+| AnnualScenarios | Edition ID, name, year, revision and source |
+| AnnualParticipation, SurplusDistributions | Fictional IDs, accepted minutes, ownership, labor and individual surplus |
+| ReserveMovements | Starting balance, commitments, paid expenses, unpaid plans and end balance |
+| RetentionCalculations | Method, prior protection, released amount, average, target and new protection |
+| UndistributedFunds, FinancialReconciliation | Held amounts, pending surplus, totals and shortfalls |
+
+Money is stored in cents. Divide by 100 for USD. Participation is in basis points. DistributionPercentages already shows percent. Use the Query Tool with the inspection login. The first two checks should return no rows.
+
+```sql
+SELECT id, period FROM inspection."MonthlyAllocations"
+WHERE owner + reserve + pool <> distributable OR distributed + undistributed <> pool;
+
+SELECT id, month FROM inspection."ReserveMovements"
+WHERE "start" + reserve + added <> "end" + growth + emergency + removed + settlement;
+
+SELECT a.id, a.number, p.name, p.minutes / 60.0 AS hours,
+       p.ownership / 100 AS ownership_usd, p.surplus / 100 AS surplus_usd
+FROM inspection."AnnualParticipation" p JOIN inspection."AnnualScenarios" a USING (id)
+WHERE a.name LIKE 'Adopted%' ORDER BY a.id, p.participant;
+```
+
+The original example totals 8,000 hours, $60,000 ownership and $60,000 surplus. Filter by one edition ID if copies share the name. The same ID links annual statements to the annual monthly rows. Avoid sharing exports. Private annotations and credentials are excluded.

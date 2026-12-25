@@ -1,11 +1,15 @@
+import {
+  allocation,
+  sourceRef,
+  monthly,
+  monthlyVersion,
+  type Allocation,
+  type Source,
+} from '../../../packages/shared/allocation.js'
+import { verifyRate, verifySource } from './experiments.js'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
-import {
-  calculate,
-  engineVersion,
-  scenarioSchema,
-  type Scenario,
-} from '../../../packages/shared/finance.js'
+import { calculate, scenarioSchema, type Scenario } from '../../../packages/shared/finance.js'
 import { db } from './config.js'
 import { audit, Problem, write, type Identity, type Tx } from './security.js'
 
@@ -18,9 +22,10 @@ const header = {
   archivedAt: true,
 } as const
 const number = z.int().positive().max(2147483647)
+const settings = { allocation: allocation.optional(), source: sourceRef.optional() }
 const save = z.union([
-  z.strictObject({ input: scenarioSchema }),
-  z.strictObject({ id: z.uuid(), expectedRevision: number, input: scenarioSchema }),
+  z.strictObject({ input: scenarioSchema, ...settings }),
+  z.strictObject({ id: z.uuid(), expectedRevision: number, input: scenarioSchema, ...settings }),
 ])
 const idOf = (req: FastifyRequest) => z.object({ id: z.uuid() }).parse(req.params).id
 const missing = () => new Problem(404, 'Scenario or revision not found.')
@@ -35,7 +40,13 @@ async function read(tx: Tx, businessId: string, id: string, revision?: number) {
     select: { number: true, engineVersion: true, input: true, results: true, createdAt: true },
   })
   if (!snapshot) throw missing()
-  return { scenario, ...snapshot }
+  if (snapshot.engineVersion !== monthlyVersion) return { scenario, ...snapshot }
+  const {
+    allocation: rate,
+    source,
+    ...input
+  } = snapshot.input as Scenario & { allocation: Allocation; source?: Source }
+  return { scenario, ...snapshot, input, allocation: rate, source }
 }
 
 async function store(
@@ -43,10 +54,26 @@ async function store(
   { businessId, viewer }: Identity,
   input: Scenario,
   existing?: { id: string; expectedRevision: number },
-  source?: string,
+  source?: Source,
+  rate?: Allocation,
 ) {
   const creatorId = viewer.id
-  const results = calculate(input)
+  if (rate) await verifyRate(tx, businessId, rate)
+  if (source) await verifySource(tx, businessId, source)
+  let origin = source
+  if (existing) {
+    const old = await read(tx, businessId, existing.id, existing.expectedRevision)
+    if ((old.engineVersion === monthlyVersion) !== !!rate)
+      throw new Problem(409, 'Duplicate a historical scenario to change engines.')
+    if (old.engineVersion === monthlyVersion) {
+      const prior = 'source' in old ? old.source : undefined
+      if (source && (source.id !== prior?.id || source.revision !== prior?.revision)) throw changed()
+      origin = prior
+    }
+  }
+  const results = rate ? monthly(input, rate) : calculate(input),
+    engineVersion = results.version
+  const stored = rate ? { ...input, allocation: rate, ...(origin ? { source: origin } : {}) } : input
   let id
   if (existing) {
     id = existing.id
@@ -60,16 +87,24 @@ async function store(
   }
   const revision = (existing?.expectedRevision ?? 0) + 1
   await tx.simulationRevision.create({
-    data: { simulationId: id, creatorId, number: revision, engineVersion, input, results },
+    data: { simulationId: id, creatorId, number: revision, engineVersion, input: stored, results },
   })
   await audit(
     tx,
     businessId,
     creatorId,
-    source ? 'SIMULATION_DUPLICATED' : existing ? 'SIMULATION_REVISED' : 'SIMULATION_CREATED',
+    source && !existing
+      ? 'SIMULATION_DUPLICATED'
+      : existing
+        ? 'SIMULATION_REVISED'
+        : 'SIMULATION_CREATED',
     'Simulation',
     id,
-    { revision, engineVersion, ...(source ? { source } : {}) },
+    {
+      revision,
+      engineVersion,
+      ...(source ? { source: source.id, sourceRevision: source.revision } : {}),
+    },
   )
   return read(tx, businessId, id, revision)
 }
@@ -98,19 +133,35 @@ export function simulationRoutes(
     write(async (tx) => {
       const actor = await owner(tx, req)
       const body = save.parse(req.body)
-      return store(tx, actor, body.input, 'id' in body ? body : undefined)
+      if (body.source && !body.allocation) throw changed()
+      return store(tx, actor, body.input, 'id' in body ? body : undefined, body.source, body.allocation)
     }),
   )
   app.post('/api/simulations/:id/copy', async (req) =>
     write(async (tx) => {
       const actor = await owner(tx, req)
-      const { revision, name } = z
-        .strictObject({ revision: number, name: scenarioSchema.shape.name })
+      const {
+        revision,
+        name,
+        allocation: rate,
+      } = z
+        .strictObject({
+          revision: number,
+          name: scenarioSchema.shape.name,
+          allocation: allocation.optional(),
+        })
         .parse(req.body)
       const id = idOf(req)
       const snapshot = await read(tx, actor.businessId, id, revision)
       const input = scenarioSchema.parse(snapshot.input)
-      return store(tx, actor, { ...input, name }, undefined, id)
+      return store(
+        tx,
+        actor,
+        { ...input, name },
+        undefined,
+        { id, revision },
+        rate ?? ('allocation' in snapshot ? snapshot.allocation : undefined),
+      )
     }),
   )
   app.post('/api/simulations/:id/archive', async (req) =>

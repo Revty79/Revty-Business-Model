@@ -1,4 +1,8 @@
-# Revty calculation engine 1.0.0
+# Revty financial engines
+
+Saved revisions retain their original input and result. Engine 1.0.0 remains callable for the historical control. `monthly-2.0.0` uses the [selected configuration](FINANCIAL_MODEL_CONFIGURATION.md), a rounded-up worker minimum of half the positive cents and an exact [target search](FINANCIAL_RECONCILIATION_RULES.md). `annual-1.0.0` applies the revised monthly rules to twelve periods and [distributes year-end surplus](ANNUAL_FINANCIAL_ENGINE.md). Additional engine variants require separate identifiers and approval. No earlier calculation is upgraded in place.
+
+## Original calculation engine 1.0.0
 
 This engine answers a single hypothetical question. For one month of sales, operating costs and working time, how much would each person receive? It never moves money. The owner decides what assumptions to enter. The answers can include losses or zero compensation.
 

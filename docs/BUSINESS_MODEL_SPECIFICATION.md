@@ -1,12 +1,12 @@
 # Revty Business Model · Governing business specification
 
-This is the authoritative specification for the simulation. Application 0.6.2 implements the original monthly reference in [engine 1.0.0](FINANCIAL_ENGINE.md) for independent hypothetical months. There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
+This is the authoritative specification for the simulation. Application 0.6.3 preserves [engine 1.0.0](FINANCIAL_ENGINE.md), adds [configurable monthly comparisons](FINANCIAL_MODEL_CONFIGURATION.md) and models [annual surplus](ANNUAL_FINANCIAL_ENGINE.md). There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
 
 ## Owner revision adopted 24 December 2026
 
 Every working partner has equal inherent value. The [foundational principles](FOUNDATIONAL_BUSINESS_PRINCIPLES.md) apply to every role, category, skill, difficulty and length of participation. A new partner with more accepted hours has a larger labor share than an experienced partner with fewer hours. Ownership compensation is the sole established ownership-based addition. All partners share responsibility for competent work. Partners pursue knowledge, request help and may teach voluntarily. Give access to relevant instructions and verification procedures. Credentials establish duty-specific eligibility only. Legitimate training, teaching and meetings use normal review and equal accepted time. No automatic hours, mandatory unpaid training, assessment deductions or incentives.
 
-The [financial revision](FINANCIAL_MODEL_REVISION.md) adopts nonnegative ownership and growth percentages totaling at most 50%, with the worker pool equal to 100% less both shares. The [annual surplus rule](ANNUAL_SURPLUS_DISTRIBUTION.md) allocates eligible remaining funds after commitments and protection by combined annual accepted time with no second ownership deduction. Preserve the governing version for every future period and simulation. Financial configuration and annual simulation await separate Pass 6C authorization.
+The [financial revision](FINANCIAL_MODEL_REVISION.md) adopts nonnegative ownership and growth percentages totaling at most 50%, with the worker pool equal to 100% less both shares. The [annual surplus rule](ANNUAL_SURPLUS_DISTRIBUTION.md) allocates eligible remaining funds after commitments and protection by combined annual accepted time with no second ownership deduction. Preserve the governing version for every future period and simulation. Only owner-managed simulations are implemented. Partners can inspect explicitly published model versions. No operational activation, compensation guarantee or closing is authorized.
 
 ## Permanent principles
 
@@ -40,7 +40,7 @@ Use actual elapsed time and the business calendar. Sum unrounded accepted durati
 
 ## Original monthly simulator order of operations
 
-Collect monthly revenue. Deduct operating expenses first, including materials, operational expenses, travel and other legitimate business expenses. Allocate **positive remaining distributable profit** using the following fixed percentages.
+Collect monthly revenue. Deduct operating expenses first, including materials, operational expenses, travel and other legitimate business expenses. Allocate **positive remaining distributable profit** using the rates recorded for the simulated period. Engine 1.0.0 and the default reference use these percentages.
 
 | Allocation | Share |
 | --- | ---: |
@@ -121,4 +121,4 @@ Optional experimental interventions require explicit owner authorization before 
 
 ## Partner advice and authority
 
-All active working partners may originate improvements, collaborate, discuss and offer voluntary advice. The opening roster gives each person one equal effective selection, regardless of role or participation. Ownership records an explained [independent decision](BUSINESS_DECISIONS.md). Advice confers no financial interest, compensation, spending power or priority. A model proposal can be recorded but has no configuration effect. The original simulator and [future revision](FINANCIAL_MODEL_REVISION.md) retain their existing boundaries.
+All active working partners may originate improvements, collaborate, discuss and offer voluntary advice. The opening roster gives each person one equal effective selection, regardless of role or participation. Ownership records an explained [independent decision](BUSINESS_DECISIONS.md). Advice confers no financial interest, compensation, spending power or priority. A model proposal can be recorded but has no configuration effect. The original simulator and [configurable revision](FINANCIAL_MODEL_REVISION.md) retain their existing boundaries.

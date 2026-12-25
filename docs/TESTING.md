@@ -1,4 +1,4 @@
-# Testing Revty 0.6.0
+# Testing Revty 0.6.3
 
 ## Run automated checks
 
@@ -123,3 +123,12 @@ Run the PowerShell checks above in order. Use the private native cluster, stop t
 - [Upgrade](../tests/upgrade.test.ts) uses a rolled-back private schema and both new migration files. Verify existing published data separately using the comparison approach in the [completion report](PASS_6B_REPORT.md).
 - [Chromium](../tests/workspace.spec.ts) exercises submissions, search, discussion navigation and overflow checks at 360, 390, 430, 768, 1024 and 1440 pixels. An owner journey handles a projection, confidential vote, early close and contrary decision. Inspect light and dark displays and keep screenshots local.
 - For manual repeatability, run `npm.cmd run demo` on an isolated test installation and follow the [owner walkthrough](PASS_6B_REPORT.md). Check both an inactive and an active ballot, printed fictional accounts in separate browser profiles and [aggregate reconciliation](PGADMIN.md). Never commit the printed credentials or raw data.
+
+## Pass 6C · financial verification
+
+Run `npm.cmd run test:engine` without a database for the original and revised engines. Run `npm.cmd run typecheck`, `npm.cmd run build` and `npm.cmd test` for the combined suite. The last command replaces verified revty_test data. Stop the demo first. Never reset or seed development to test an upgrade.
+
+- [Annual and allocation examples](../tests/annual.test.ts) include the adopted year, protected balances, movement order, outstanding obligations, zero participation, losses, entering and departing workers and rounding boundaries.
+- [Randomized drivers](../tests/allocation-random.test.ts) use xorshift32 seeds `0x6c202601` for 25,000 configurable months and `0x6c202602` for 10,000 years. Preserve the original 10,000 at `0x52e72026`. Replay from the beginning. Count the three drivers separately from ordinary assertions and never count a rerun as additional cases.
+- [Financial API tests](../tests/financial-api.ts) cover owner authority, partner projection, concurrency, tampering, compatibility and sealed revisions. [Upgrade checks](../tests/upgrade.test.ts) use disposable populated schemas. Compare all prior rows and inspection.MonthlyParticipation before and after applying the migration to a verified populated local database.
+- [Chromium journeys](../tests/workspace.spec.ts) exercise editing, visibility and comparison at 360, 390, 430, 768, 1024 and 1440 pixels. Inspect light and dark captures locally. See [the report](PASS_6C_REPORT.md) for execution results and limitations.

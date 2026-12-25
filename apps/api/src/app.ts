@@ -1,3 +1,4 @@
+import { financialRoutes } from './experiments.js'
 import { messageRoutes } from './messages/routes.js'
 import { timeRoutes } from './time/routes.js'
 import { resolve } from 'node:path'
@@ -218,6 +219,7 @@ export async function buildApp(staticWeb = false) {
   timeRoutes(app, requireIdentity)
   partnerRoutes(app, requireIdentity)
   invitationRoutes(app, requireIdentity, signIn, setCookie)
+  financialRoutes(app, requireIdentity)
   simulationRoutes(app, (tx, req) => requireIdentity(tx, req, owners))
   if (staticWeb) {
     await app.register(serve, { root: resolve('apps/web/dist') })

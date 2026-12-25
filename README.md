@@ -1,4 +1,4 @@
-# Revty Business Model · 0.6.2
+# Revty Business Model · 0.6.3
 
 Local, mobile-first proof of concept for studying equal-time partner compensation. Pass 1 provides account access, business settings, partner permissions, private invitations, audit history, a dashboard and an isolated test environment. Pass 2 adds an owner-only simulator with live financial results, eight fictional months, comparisons and saved revisions. Pass 3 adds partner profiles, directory filters, membership history, recommendations, invitation links, onboarding and advisory monthly hour checks. Pass 4 adds a home clock, activities, summaries, manual time, independent reviews, concerns, team participation and notifications. Pass 5 adds voluntary scheduling, recurring opportunities, exchanges, requests and attendance review. Pass 5A adds internal messaging and separates individual attendance from the shift’s scheduled window. Pass 6 adds individual and team responsibilities, voluntary claims, dependencies, verification and handovers. All amounts are hypothetical USD. No payroll or payments occur.
 
@@ -13,6 +13,23 @@ npm.cmd run local:start
 
 This starts the native private database and compiled app. Leave that terminal open. Visit [Revty](http://127.0.0.1:4317) with your existing owner login. Use **Clock In** on Home to begin actual session recording in this local workspace. Choose **Time** for history, team activity, participation and reviews. Choose **Partners** to manage people. For an isolated demonstration open a second PowerShell terminal here, run `npm.cmd run demo`, and follow the [demo instructions](docs/PARTNER_MANAGEMENT.md#start-a-fictional-demonstration-on-windows). The demo replaces only disposable test data after explicit confirmation.
 
+## Try financial experiments in 0.6.3
+
+Open **Simulator → Annual → Annual example** as owner. Choose **Adopted example**, open **Summary** and expand the owner's statement. Try a different protection target in a copy. The $600,000 example and comparisons work without seeding development.
+
+Choose **Financial models** for percentages and proposed changes. New months start at 10/20/70. Previously saved 1.0.0 months keep their original arithmetic. Select **Duplicate into revised model** to compare. On Home, active partners can read explicitly published scenarios. All results are hypothetical.
+
+For an existing native installation upgrading from 0.6.2, stop the old app and run these commands from the project directory. Leave the final terminal open. No development reset or seed is necessary.
+
+```powershell
+npm.cmd run db:start
+npm.cmd run db:migrate
+npm.cmd run build
+npm.cmd run local:start
+```
+
+For Summit Studio use `npm.cmd run demo` and confirm `DEMO revty_test` only if the disposable test data can be replaced. Open [the demo](http://127.0.0.1:4397) with the temporary login printed locally. Read the [configuration guide](docs/FINANCIAL_MODEL_CONFIGURATION.md), [annual walkthrough](docs/ANNUAL_FINANCIAL_ENGINE.md), [retention methods](docs/RESERVE_RETENTION_SIMULATOR.md), [reconciliation rules](docs/FINANCIAL_RECONCILIATION_RULES.md) and [Pass 6C verification](docs/PASS_6C_REPORT.md).
+
 ## Ideas & Decisions in 0.6.2
 
 Open **Ideas & Decisions** on Home or in More. Submit a [named suggestion](docs/PARTNER_SUGGESTIONS.md), develop a [proposal](docs/BUSINESS_PROPOSALS.md) with other partners, review a [confidential advisory ballot](docs/ADVISORY_VOTING.md) and follow the [owner decision and implementation](docs/BUSINESS_DECISIONS.md). Voting is optional. The app protects individual choices from other participants. Privileged database administrators can inspect them and small groups may infer them. All financial estimates are informational.
@@ -23,7 +40,7 @@ Try **Decisions → Replace the drying cabinet** in the disposable demo. Check b
 
 Open **Training** in the sidebar or mobile **More** menu. Search the [knowledge base](docs/KNOWLEDGE_BASE.md), volunteer to teach or request a joint session in [Peer learning](docs/TRAINING_MANAGEMENT.md). Use the usual clock for actual work. See [qualifications](docs/QUALIFICATIONS.md), [shift and task eligibility](docs/SHIFT_ELIGIBILITY.md) and [reopening responsibilities](docs/TASK_RESTORATION.md).
 
-Read the [Pass 6A report and demo sequence](docs/PASS_6A_REPORT.md). The [owner revision](docs/FINANCIAL_MODEL_REVISION.md) keeps 10/20/70 as the working simulator reference. Configurable allocations and [annual surplus](docs/ANNUAL_SURPLUS_DISTRIBUTION.md) are planned for Pass 6C. See [foundational principles](docs/FOUNDATIONAL_BUSINESS_PRINCIPLES.md) and [baseline review](docs/BASELINE_MODEL_REVIEW.md).
+Read the [Pass 6A report and demo sequence](docs/PASS_6A_REPORT.md). The [owner revision](docs/FINANCIAL_MODEL_REVISION.md) keeps 10/20/70 as the working simulator reference. Configurable allocations and [annual surplus](docs/ANNUAL_SURPLUS_DISTRIBUTION.md) are available in the Pass 6C simulator. See [foundational principles](docs/FOUNDATIONAL_BUSINESS_PRINCIPLES.md) and [baseline review](docs/BASELINE_MODEL_REVIEW.md).
 
 ## Try Tasks
 
@@ -39,7 +56,7 @@ Open **Messages** from the sidebar or speech bubble. Use General for team update
 
 For two-person testing, run `npm.cmd run demo` in a second terminal. It asks before replacing **revty_test**. Use two browser profiles and follow the [Summit Studio walkthrough](docs/TEAM_MESSAGING.md#try-summit-studio-on-windows). Read [privacy and retention](docs/MESSAGING_PRIVACY.md), [reporting](docs/MESSAGING_MODERATION.md) and the [0.5.1 report](docs/PASS_5A_REPORT.md). Local application access controls protect private threads. There is no end-to-end encryption.
 
-## Upgrade to 0.6.2 and try scheduling
+## Try scheduling on an existing installation
 
 Read [Choosing shifts](docs/SCHEDULING.md), [Managing shifts and provisional defaults](docs/SHIFT_MANAGEMENT.md), [Connecting shifts to the clock](docs/SHIFT_TIMEKEEPING_INTEGRATION.md) and the [Pass 5 report](docs/PASS_5_REPORT.md). The existing local development workspace keeps its data. To upgrade from 0.4.0, 0.5.0, 0.5.1, 0.6.0 or 0.6.1, stop the app and demo and run these commands from the project directory in PowerShell.
 

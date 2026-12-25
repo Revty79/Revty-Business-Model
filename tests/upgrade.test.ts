@@ -91,6 +91,8 @@ it('upgrades a populated Pass 2 schema with no change to accounts, original invi
     const priorLearning = await c.query('SELECT to_jsonb(l) FROM "LearningItem" l')
     await migrate('20261224070000_decisions')
     await migrate('20261224071000_membership_clock')
+    await migrate('20261224080000_financial_models')
+    expect((await c.query('SELECT * FROM "Edition"')).rowCount).toBe(0)
     expect((await c.query('SELECT to_jsonb(l) FROM "LearningItem" l')).rows).toEqual(priorLearning.rows)
     expect((await c.query('SELECT * FROM "Selection"')).rowCount).toBe(0)
     expect((await c.query('SELECT to_jsonb(t) FROM "Task" t')).rows).toEqual(beforeTasks.rows)

@@ -1144,3 +1144,116 @@ test('advisory result and a separate independent decision', async ({ page }) => 
   await expect(page.getByRole('heading', { name: /Owner decision · Decline/ }).first()).toBeVisible()
   await check(page)
 })
+
+for (const width of [360, 390, 430, 768, 1024, 1440]) {
+  test('annual workspaces and allocations at ' + width, async ({ page }) => {
+    await asMember(page, ownerSession, width, '/simulator')
+    await button(page, 'Financial models').click()
+    const rate = page.getByRole('textbox', { name: 'Ownership (%)', exact: true })
+    await rate.fill('31')
+    await expect(button(page, 'Save configuration')).toBeDisabled()
+    await rate.fill('12.34')
+    await expect(page.getByText('67.66%', { exact: true }).first()).toBeVisible()
+    await check(page)
+    if (width === 390 || width === 1440) {
+      await shot(page, 'models-' + width)
+      await accessible(page)
+    }
+    await button(page, 'Annual').click()
+    await page.getByRole('combobox', { name: 'Annual example' }).selectOption('0')
+    await expect(page.locator('.fin-totals')).toContainText('$60,000.00')
+    await check(page)
+    await shot(page, 'annual-' + width)
+    if (width === 390 || width === 1440) await accessible(page)
+    await page.getByRole('button', { name: /^June/ }).click()
+    await expect(field(page, 'Growth spending')).toHaveValue('30000')
+    await button(page, 'Protection').click()
+    await expect(field(page, 'Desired total protection')).toHaveValue('30000')
+    await check(page)
+    await button(page, 'Summary').click()
+    await page
+      .locator('summary')
+      .filter({ hasText: /^Owner · / })
+      .click()
+    await expect(page.getByText('$9,000.00', { exact: true }).first()).toBeVisible()
+    await check(page)
+    await button(page, 'Compare years').click()
+    await expect(page.locator('.fin-columns:visible article')).toHaveCount(3)
+    await check(page)
+    if (width === 390 || width === 1440) {
+      await button(page, 'Switch to dark mode').click()
+      await page.getByRole('heading', { name: 'Compare annual scenarios' }).scrollIntoViewIfNeeded()
+      await shot(page, 'comparison-dark-' + width)
+      await accessible(page)
+    }
+  })
+}
+test('owner saves and reopens a historical year, publishes a model and imports a saved month', async ({
+  page,
+  browser,
+}) => {
+  await asMember(page, ownerSession, 1024, '/simulator')
+  await button(page, 'Annual').click()
+  await page.getByRole('combobox', { name: 'Annual example' }).selectOption('0')
+  await field(page, 'Annual simulation name').fill('Scenario with history')
+  await button(page, 'Save annual simulation').click()
+  await expect(page.getByText(/Annual scenario saved · r1/)).toBeVisible()
+  await field(page, 'Monthly revenue').fill('100')
+  await page.getByRole('button', { name: /^February/ }).click()
+  await page.getByRole('button', { name: /^January/ }).click()
+  await expect(field(page, 'Monthly revenue')).toHaveValue('100')
+  await button(page, 'Save annual simulation').click()
+  await expect(page.getByText(/Annual scenario saved · r2/)).toBeVisible()
+  await button(page, 'Saved years').click()
+  await page.getByRole('combobox', { name: 'Show versions' }).selectOption('History')
+  await page
+    .locator('.fin-saved')
+    .filter({ hasText: 'Scenario with history' })
+    .getByRole('button', { name: 'Open' })
+    .click()
+  await expect(field(page, 'Monthly revenue')).toHaveValue('75000')
+  await expect(field(page, 'Monthly revenue')).toBeDisabled()
+  await button(page, 'Duplicate year').click()
+  await page.getByText('Import saved monthly inputs').click()
+  const chooseMonth = () =>
+    page
+      .getByRole('combobox', { name: 'Monthly source' })
+      .selectOption({ label: 'Calendar limits · through r1' })
+  await chooseMonth()
+  await button(page, 'Import into January').click()
+  await expect(page.getByText(/Conflicting partner ID/)).toBeVisible()
+  await expect(field(page, 'Monthly revenue')).toHaveValue('75000')
+  page.once('dialog', (d) => d.accept())
+  await button(page, 'New year').click()
+  await page.getByText('Import saved monthly inputs').click()
+  await chooseMonth()
+  page.once('dialog', (d) => d.accept())
+  await button(page, 'Import into January').click()
+  await expect(page.getByText(/Edits stay in this year/)).toBeVisible()
+  await button(page, 'Financial models').click()
+  await field(page, 'Configuration name').fill('Shared proposal')
+  await field(page, 'Private notes').fill('Owner-only notes')
+  await page.getByRole('checkbox', { name: /Publish this simulation/ }).check()
+  page.once('dialog', (d) => d.accept())
+  await button(page, 'Save configuration').click()
+  await expect(page.getByText(/Model saved/)).toBeVisible()
+  await button(page, 'Use in monthly editor').click()
+  await page
+    .locator('summary')
+    .filter({ hasText: /Monthly allocation/ })
+    .click()
+  await expect(
+    page.getByRole('combobox', { name: 'Model version' }).locator('option:checked'),
+  ).toContainText('Shared proposal')
+  const partnerContext = await browser.newContext()
+  const partner = await partnerContext.newPage()
+  try {
+    await asMember(partner, partnerSession, 390, '/financial-models')
+    await expect(partner.getByRole('heading', { name: /Shared proposal/ })).toBeVisible()
+    await expect(partner.getByText('Owner-only notes')).toHaveCount(0)
+    await check(partner)
+    await accessible(partner)
+  } finally {
+    await partnerContext.close()
+  }
+})

@@ -1,4 +1,4 @@
-# Baseline model review through Pass 6A
+# Baseline model review through Pass 6C
 
 A denotes an established business rule. B denotes necessary operational infrastructure. C denotes measurement or reporting. D denotes potential behavioral influence for owner review. A feature may contain separate components. Prior approved functionality remains in place.
 
@@ -33,3 +33,7 @@ Preserve evidence of participation, hours, training, coverage, delays, task comp
 The owner retains final authority. Equal access, optional participation, one vote per opening member and a separate decision record are baseline requirements. Private drafts, access checks, consent, moderation, notices and draft task links are operational infrastructure. Submission timestamps, named contributions, aggregate participation, decisions, implementation progress and reported outcomes are observational evidence. Preserve silence, abstention, disagreement and failed implementation equally. The [measurement guide](BUSINESS_DECISIONS.md) explains how to avoid conflating these categories.
 
 No incentives, points, promotional reminders, public nonvoter list, hours weighting, spending, automatic scheduling, pay adjustments or qualification changes were introduced. Projected cash change is separate from partner hours. Interventions and comparative interpretation remain outside this pass.
+
+## Pass 6C review
+
+Equal-minute compensation and the adopted allocation constraints are established rules (A). Immutable simulations and the ability to inspect a published model support accountability (B). Effective rates, losses, pending distributions, gaps and comparison deltas are observations (C). Alternative percentages and reserve methods are explicit hypothetical inputs. A favorable outcome confers no priority. Automatic recommendations, activation, behavioral prompts and compensation premiums remain excluded (D). Preserve the original control and every adverse result.

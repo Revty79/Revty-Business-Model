@@ -13,7 +13,9 @@
 
 Every working partner has equal inherent value. Give all accepted hours identical weight within each applicable period, including peer teaching and learning. Preserve ordinary access and require explicit operational reasons for restricted duties. See the [foundational principles](docs/FOUNDATIONAL_BUSINESS_PRINCIPLES.md).
 
-Preserve fixed 10/20/70 as the original simulator control. The [financial revision](docs/FINANCIAL_MODEL_REVISION.md) supersedes permanent percentage locking. When separately authorized for Pass 6C, permit nonnegative owner and growth shares totaling at most 50%, derive workers as the entire remainder and preserve exact period configurations and all original simulations. [Annual surplus](docs/ANNUAL_SURPLUS_DISTRIBUTION.md) follows accepted annual time with no second ownership deduction.
+Preserve fixed 10/20/70 as the original simulator control. The [financial revision](docs/FINANCIAL_MODEL_REVISION.md) supersedes permanent percentage locking. In Pass 6C and later calculations, permit nonnegative owner and growth shares totaling at most 50%, derive workers as the entire remainder and preserve exact period configurations and all original simulations. [Annual surplus](docs/ANNUAL_SURPLUS_DISTRIBUTION.md) follows accepted annual time with no second ownership deduction.
+
+Keep 1.0.0, monthly-2.0.0 and annual-1.0.0 reproducible. See the [reconciliation rules](docs/FINANCIAL_RECONCILIATION_RULES.md). Retain source references and immutable period inputs and results. Give separately authorized variations their own identifiers. Run all three deterministic populations with `npm.cmd run test:engine`. Keep owner-only scenarios private and distinguish public-to-team simulations from any future operating authorization.
 
 ## Experimental integrity
 

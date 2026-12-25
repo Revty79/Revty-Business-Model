@@ -87,6 +87,10 @@ export function Administration({ viewer, refresh }: Props) {
       <TimeGate>
         <ReviewerSettings />
       </TimeGate>
+      <Link className="panel manage-link" to="/simulator?workspace=models">
+        Financial model configuration
+        <ArrowRight size={18} />
+      </Link>
       <Link className="panel manage-link" to="/ideas/manage">
         <Lightbulb size={21} />
         Review ideas and decisions

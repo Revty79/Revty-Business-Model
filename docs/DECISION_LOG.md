@@ -108,3 +108,9 @@ Optional experimental interventions require explicit owner authorization before 
 - Keep confidential choices out of ordinary views. Publish sealed counts with explicit denominators, no quorum and no automatic outcome. Keep a separate owner decision with reasons, referenced votes and recommendations.
 - Generate one ordered set of unassigned drafts only after coordinator consent and management confirmation. Require publication of dependencies first. Record manual outcomes including failure and corrections without overwriting history.
 - Preserve the financial simulator. Proposed model changes require separate future authority. No later pass was opened.
+
+## 2026-12-24 · Pass 6C financial experiments
+
+Keep the historical engine. Add monthly-2.0.0 and annual-1.0.0 for simulation only. Use integer basis points, a rounded-up half-profit floor for workers and stable largest remainders. Record named model editions or inline period snapshots. Separate published scenarios from owner drafts. A future simulated effective month never activates itself.
+
+Provisional choices are calendar years, whole accepted minutes including departing workers, pending zero-time surplus, no loss carryforward, prior protection counted toward a total target, explained opening releases and six retention options. Reserve commitments have priority. Attribute opening funds before current funds for reporting. Record unresolved funding separately. See [the reconciliation rules](FINANCIAL_RECONCILIATION_RULES.md). No operational policy or Pass 7 work follows automatically.

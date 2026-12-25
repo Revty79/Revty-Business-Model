@@ -1,6 +1,6 @@
 # Financial model revision
 
-Owner decision of 24 December 2026. Governing principles apply now. Financial implementation belongs to the separately authorized future Pass 6C and subsequent operating passes.
+Owner decision of 24 December 2026. Governing principles apply now. Pass 6C implements [simulation controls](FINANCIAL_MODEL_CONFIGURATION.md) only. Operational activation requires separate authorization.
 
 ## Adopted allocation rules
 
@@ -31,6 +31,6 @@ Compare matched inputs side by side. Retain unsuccessful scenarios and changes i
 
 ## Proposed implementation safeguards
 
-Pass 6C should default to owner-only configuration authority, server validation and database constraints where practical. Calculate the worker percentage automatically and make the definitions and effective dates visible to all partners. Require a change explanation, a preview of compensation effects, versioned audit history and advance notification before affected working periods. Prohibit retroactivity, preserve permanent historical configurations and make prior calculations independently reproducible.
+Pass 6C uses owner-only configuration authority, server validation and database constraints where practical. Calculate the worker percentage automatically and make the definitions and effective dates visible to all partners. Require a change explanation, a preview of compensation effects, versioned audit history and advance notification before affected working periods. Prohibit retroactivity, preserve permanent historical configurations and make prior calculations independently reproducible.
 
-The exact notice period, activation steps, percentage precision, transition boundaries and treatment of corrections across configurations require owner decisions. The mathematical constraints and historical protections above are already adopted. These proposed workflows have no active controls in 0.6.1.
+The exact notice period, activation steps, percentage precision, transition boundaries and treatment of corrections across configurations require owner decisions. The mathematical constraints and historical protections above are already adopted. The simulator uses 0.01 percentage point increments and [provisional rounding](FINANCIAL_RECONCILIATION_RULES.md). A future date records a proposal only. No notices are sent.

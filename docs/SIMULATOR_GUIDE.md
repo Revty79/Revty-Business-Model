@@ -1,5 +1,9 @@
 # Try a month in the Revty simulator
 
+## Choose a workspace
+
+Use [Financial models](FINANCIAL_MODEL_CONFIGURATION.md) to compare three splits of the same month or try a future proposal. Use [Annual](ANNUAL_FINANCIAL_ENGINE.md) for repeatable periods, opening balances, [protection](RESERVE_RETENTION_SIMULATOR.md), partner statements and yearly comparisons. Open **Monthly → Saved** to revisit original months and choose **Duplicate into revised model** to try configurable rules. An original stays on 1.0.0 when edited in its existing history. Saving a new revision preserves the earlier one.
+
 Sign in as the owner. Select **Simulator** on Home or in the sidebar. On a phone you can also tap **More → Simulator**. Every figure here is hypothetical and in US dollars. You can experiment without changing anyone’s account or moving money.
 
 ## Try this first
@@ -29,7 +33,7 @@ Try entering 673 hours in February 2023. You will see a warning beside that pers
 
 **Profitable** means sales exceed operating expenses. **Break-even** means sales just cover costs. **Operating loss** means costs exceed sales. The shortfall shows how much more income is needed to cover them. The margin shows what percentage of revenue is left. An expense percentage above 100% of revenue means costs exceed revenue.
 
-Only positive profit is shared. Ownership always receives 10%, the growth and emergency reserve receives 20% and the worker pool receives 70%, subject to cent rounding. These shares are fixed. Managers and owners receive the same weight for their time as partners. Ownership is listed separately. The hourly figure includes labor only. It is possible to work a full month and receive zero.
+Only positive profit is shared. The original control allocates 10% to ownership, 20% to growth and emergencies and 70% to labor. New months default to these shares. Expand **Monthly allocation** to select a saved model or enter new percentages. The workers receive the remainder and always have at least half. Managers and owners receive the same weight for their time as partners. Ownership is listed separately. The hourly figure includes labor only. It is possible to work a full month and receive zero.
 
 **N/A** means a figure cannot be calculated, for example an hourly rate without hours. In a profitable month with no time, the owner and reserve keep their shares. The worker pool remains separate as **undistributed funds**. It does not roll over. This is a provisional rule for owner review.
 

@@ -1,3 +1,4 @@
+import { monthly, type Allocation } from '../../../../packages/shared/allocation'
 import {
   calculate,
   scenarioSchema,
@@ -23,7 +24,7 @@ export function draft(input: Scenario): Draft {
 }
 export const validTime = (hours: string, extra: string) =>
   /^\d{1,6}$/.test(hours) && /^\d{1,2}$/.test(extra) && Number(extra) < 60
-export function preview(d: Draft): Preview {
+export function preview(d: Draft, rate?: Allocation): Preview {
   const invalid = d.participants.find((p) => !validTime(p.hours, p.extra))
   if (invalid)
     return {
@@ -46,7 +47,7 @@ export function preview(d: Draft): Preview {
       .join(' ')
     return { error: 'Check ' + path + '. ' + issue.message }
   }
-  return { input: parsed.data, results: calculate(parsed.data) }
+  return { input: parsed.data, results: rate ? monthly(parsed.data, rate) : calculate(parsed.data) }
 }
 
 export const duration = (minutes: number) =>

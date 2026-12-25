@@ -163,6 +163,112 @@ CREATE OR REPLACE VIEW inspection."TaskVerification" AS
 CREATE OR REPLACE VIEW inspection."TaskCompletion" AS
  SELECT category,count(*) AS tasks,count(*) FILTER(WHERE state='Completed') AS completed,count(*) FILTER(WHERE state NOT IN ('Cancelled','Completed') AND due<now()) AS overdue FROM inspection."TaskList" GROUP BY category;
 GRANT SELECT ON inspection."TaskList",inspection."TaskAssignments",inspection."ShiftTasks",inspection."TaskChecklist",inspection."TaskDependencies",inspection."TaskContributors",inspection."TaskObstacles",inspection."TaskHandovers",inspection."TaskVerification",inspection."TaskCompletion" TO ${viewers};
+CREATE OR REPLACE VIEW inspection."ModelVersions" AS
+ SELECT e.id,h.id AS model,e.number,e."createdAt",e.version,e.input->>'name' AS name,e.effective,e.published,h.archived,
+ (e.input->'rate'->>'owner')::int AS owner_bp,(e.input->'rate'->>'growth')::int AS growth_bp
+ FROM "Experiment" h JOIN "Edition" e ON h.id=e."experimentId" WHERE h.kind='Model';
+CREATE OR REPLACE VIEW inspection."DistributionPercentages" AS
+ SELECT id,number,name,owner_bp/100.0 AS ownership,growth_bp/100.0 AS growth,(10000-owner_bp-growth_bp)/100.0 AS workers FROM inspection."ModelVersions";
+CREATE OR REPLACE VIEW inspection."AnnualScenarios" AS
+ SELECT e.id,h.id AS scenario,e.number,e.version,e.input->>'name' AS name,(e.input->>'year')::int AS year,e."createdAt",h.archived,e."sourceId"
+ FROM "Edition" e JOIN "Experiment" h ON h.id=e."experimentId" WHERE h.kind='Annual';
+CREATE OR REPLACE VIEW inspection."MonthlyAllocations" AS
+ WITH data AS (
+ SELECT r."simulationId" AS id,r.number,r."engineVersion" AS version,r.input->>'month' AS period,r.input->'allocation' AS rate,r.results AS m
+ FROM "SimulationRevision" r
+ UNION ALL
+ SELECT e.id,e.number,m->>'version',a.year::text||'-'||lpad(m->>'month',2,'0'),m->'rate',m
+ FROM "Edition" e JOIN inspection."AnnualScenarios" a USING(id) CROSS JOIN LATERAL jsonb_array_elements(e.result->'months') m)
+ SELECT id,number,version,period,rate->>'model' AS model_version,coalesce((rate->>'owner')::int,1000) AS owner_bp,coalesce((rate->>'growth')::int,2000) AS growth_bp,
+ (m->>'revenue')::numeric AS "revenue",
+ (m->>'expenses')::numeric AS "expenses",
+ (m->>'profit')::numeric AS "profit",
+ (m->>'distributable')::numeric AS "distributable",
+ (m->>'owner')::numeric AS "owner",
+ (m->>'reserve')::numeric AS "reserve",
+ (m->>'pool')::numeric AS "pool",
+ (m->>'distributed')::numeric AS "distributed",
+ (m->>'undistributed')::numeric AS "undistributed",
+ (m->>'minutes')::numeric AS "minutes" FROM data;
+CREATE OR REPLACE VIEW inspection."AnnualParticipation" AS
+ SELECT e.id,p->>'id' AS participant,p->>'name' AS name,p->>'role' AS role,(p->>'minutes')::numeric AS "minutes",
+ (p->>'participation')::numeric AS "participation",
+ (p->>'monthly')::numeric AS "monthly",
+ (p->>'surplus')::numeric AS "surplus",
+ (p->>'ownership')::numeric AS "ownership",
+ (p->>'labor')::numeric AS "labor",
+ (p->>'combined')::numeric AS "combined",
+ (p->>'hourly')::numeric AS "hourly",
+ (p->>'withSurplus')::numeric AS "withSurplus"
+ FROM "Edition" e CROSS JOIN LATERAL jsonb_array_elements(e.result->'statements') p;
+CREATE OR REPLACE VIEW inspection."SurplusDistributions" AS
+ SELECT id,participant,name,minutes,participation AS participation_bp,surplus FROM inspection."AnnualParticipation";
+CREATE OR REPLACE VIEW inspection."ReserveMovements" AS
+ SELECT e.id,(m->>'month')::numeric AS "month",
+ (m->>'start')::numeric AS "start",
+ (m->>'reserve')::numeric AS "reserve",
+ (m->>'added')::numeric AS "added",
+ (m->>'removed')::numeric AS "removed",
+ (m->>'growth')::numeric AS "growth",
+ (m->>'emergency')::numeric AS "emergency",
+ (m->>'committed')::numeric AS "committed",
+ (m->>'cancelled')::numeric AS "cancelled",
+ (m->>'settlement')::numeric AS "settlement",
+ (m->>'unpaid')::numeric AS "unpaid",
+ (m->>'due')::numeric AS "due",
+ (m->>'unfunded')::numeric AS "unfunded",
+ (m->>'end')::numeric AS "end",
+ (m->>'free')::numeric AS "free",
+ (m->>'loss')::numeric AS "loss" FROM "Edition" e CROSS JOIN LATERAL jsonb_array_elements(e.result->'months') m;
+CREATE OR REPLACE VIEW inspection."RetentionCalculations" AS
+ SELECT e.id,e.input->'retention'->>'method' AS method,e.input->'retention'->>'percent' AS retention_bp,e.input->'retention'->>'months' AS months,
+ (e.result->>'prior')::numeric AS "prior",
+ (e.result->>'release')::numeric AS "release",
+ (e.result->>'base')::numeric AS "base",
+ (e.result->>'average')::numeric AS "average",
+ (e.result->>'target')::numeric AS "target",
+ (e.result->>'needed')::numeric AS "needed",
+ (e.result->>'extra')::numeric AS "extra",
+ (e.result->>'protectionGap')::numeric AS "protectionGap",
+ (e.result->>'protectedClosing')::numeric AS "protectedClosing",
+ (e.result->>'eligible')::numeric AS "eligible"
+ FROM "Edition" e JOIN inspection."AnnualScenarios" a USING(id);
+CREATE OR REPLACE VIEW inspection."UndistributedFunds" AS
+ SELECT e.id,(e.result->>'undistributed')::numeric AS "undistributed",
+ (e.result->>'pending')::numeric AS "pending",
+ (e.result->>'held')::numeric AS "held",
+ (e.result->>'freeClosing')::numeric AS "freeClosing" FROM "Edition" e JOIN inspection."AnnualScenarios" a USING(id);
+CREATE OR REPLACE VIEW inspection."FinancialReconciliation" AS
+ SELECT e.id,(e.result->>'revenue')::numeric AS "revenue",
+ (e.result->>'expenses')::numeric AS "expenses",
+ (e.result->>'profit')::numeric AS "profit",
+ (e.result->>'distributable')::numeric AS "distributable",
+ (e.result->>'loss')::numeric AS "loss",
+ (e.result->>'owner')::numeric AS "owner",
+ (e.result->>'pool')::numeric AS "pool",
+ (e.result->>'monthly')::numeric AS "monthly",
+ (e.result->>'undistributed')::numeric AS "undistributed",
+ (e.result->>'reserve')::numeric AS "reserve",
+ (e.result->>'opening')::numeric AS "opening",
+ (e.result->>'prior')::numeric AS "prior",
+ (e.result->>'release')::numeric AS "release",
+ (e.result->>'added')::numeric AS "added",
+ (e.result->>'growth')::numeric AS "growth",
+ (e.result->>'emergency')::numeric AS "emergency",
+ (e.result->>'settled')::numeric AS "settled",
+ (e.result->>'removed')::numeric AS "removed",
+ (e.result->>'protectedClosing')::numeric AS "protectedClosing",
+ (e.result->>'surplus')::numeric AS "surplus",
+ (e.result->>'pending')::numeric AS "pending",
+ (e.result->>'closing')::numeric AS "closing",
+ (e.result->>'shortfall')::numeric AS "shortfall",
+ (e.result->>'commitmentGap')::numeric AS "commitmentGap",
+ (e.result->>'protectionGap')::numeric AS "protectionGap",
+ (e.result->>'unfunded')::numeric AS "unfunded",
+ (e.result->>'fromProfit')::numeric AS "fromProfit",
+ (e.result->>'priorSurplus')::numeric AS "priorSurplus"
+ FROM "Edition" e JOIN inspection."AnnualScenarios" a USING(id);
+GRANT SELECT ON inspection."ModelVersions",inspection."DistributionPercentages",inspection."MonthlyAllocations",inspection."AnnualScenarios",inspection."AnnualParticipation",inspection."SurplusDistributions",inspection."ReserveMovements",inspection."RetentionCalculations",inspection."UndistributedFunds",inspection."FinancialReconciliation" TO ${viewers};
 CREATE OR REPLACE VIEW inspection."Suggestions" AS
  SELECT i.id,u.name AS author,i."submittedAt",i.state,r.number,r.data->>'title' AS title,r.data->>'categoryName' AS category
  FROM "Idea" i JOIN "User" u ON u.id=i."authorId" JOIN "IdeaRevision" r ON r."ideaId"=i.id

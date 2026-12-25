@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.3 · 2026-12-24 · Pass 6C
+
+- Preserved original monthly histories and added configurable allocation, explicit published scenarios, immutable revisions and same-input comparisons.
+- Added twelve-period simulations, six hypothetical retention methods, annual partner statements, funding gaps and exact cent reconciliation. No operational accounting or payments.
+- Added two tables, ten inspection views, six model fixtures, eighteen years and 35,000 additional deterministic cases. Serialized queries sharing a PostgreSQL transaction. See [the verification report](PASS_6C_REPORT.md).
+
 ## 0.6.2 · 2026-12-24
 
 - Added named suggestions, guided proposals, collaboration, team discussions, exact informational estimates and confidential, equally weighted advisory ballots.

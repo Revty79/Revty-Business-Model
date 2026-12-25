@@ -9,7 +9,7 @@ Revty is a single-business, same-origin application. The browser renders React p
 | `apps/web` | React Router views, accessible forms, Tailwind and component styles, local font and SVG artwork. |
 | `apps/api/src` | Fastify routes, validation, session and audit helpers, server, owner-key and seed commands. |
 | `apps/api/prisma` | Schema and ordered SQL migrations. Generated client goes into ignored `apps/api/generated`. |
-| `packages/shared` | TypeScript view contracts, role labels, app version, fixed model rules, pure financial engine and fictional examples. No server configuration. |
+| `packages/shared` | TypeScript view contracts, role labels, app version, fixed and configurable model rules, pure financial engines and fictional examples. No server configuration. |
 | `tests` | Independent arithmetic tests, randomized cases, real PostgreSQL API tests and browser journeys. |
 | `infrastructure` | Dockerfile, local setup, native database and isolated test runners. |
 | `docs` | Decisions, rules, test results, plan and open questions. |
@@ -92,3 +92,11 @@ The [eligibility evaluator](../apps/api/src/training/eligibility.ts) checks appl
 The lazy [workspace](../apps/web/src/ideas/Ideas.tsx) shares the authenticated time provider and revision polling. [Strict commands](../apps/api/src/ideas/actions.ts) recheck identity, membership, authority, current version and references inside the same PostgreSQL transaction lock used for account changes. Storage, transitions, [ballots](../apps/api/src/ideas/ballots.ts) and [plans](../apps/api/src/ideas/plans.ts) are separate modules. Read projections load published content or the author's own drafts, allowed management history, visible task IDs, counts and at most the caller's own active selection. Full authorized histories load together at pilot scale.
 
 One canonical Idea room per submission uses normal chat access, reply delivery and moderation. Task generation reuses draft creation, eligibility checks and dependency evaluation. Authoritative publishing remains in Tasks. Announcements use existing personal notices. No vote payload enters general audit. A server sweep plus request-time reconciliation handles deadlines and downtime. The [shared calculator](../packages/shared/ideas.ts) reuses amount parsing and integer cents without changing the active engine.
+
+## Financial experiments in 0.6.3
+
+The browser and server import pure [monthly](../packages/shared/allocation.ts) and [annual](../packages/shared/annual.ts) functions. They share cent and remainder utilities with the original engine. Inputs use strict schemas. The browser previews changes. The server independently verifies references and derives every new result before writing. Reading an edition returns its stored result.
+
+The existing simulation API retains original revisions and now supports an inline allocation and source for revised months. [Experiment routes](../apps/api/src/experiments.ts) handle model and year libraries, publication projections, saves and archival. The transaction performs role validation, business-scoped reference checks, revision checks, insert and audit together. Old model IDs never resolve to a newer edition. The small local libraries return full snapshots. Revisit pagination before expanding beyond local experiments.
+
+The Prisma PostgreSQL adapter queues raw reads and writes on each interactive transaction's connection. This avoids overlap between sibling relation queries. Separate pool clients and separate transactions remain independent. Recheck this adapter at the next driver upgrade.

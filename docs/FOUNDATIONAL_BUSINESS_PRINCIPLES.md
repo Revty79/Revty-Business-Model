@@ -23,3 +23,7 @@ The [financial revision](FINANCIAL_MODEL_REVISION.md) changes the long-term allo
 ## Ideas and decisions
 
 Every active working partner has equal access to [suggestions](PARTNER_SUGGESTIONS.md) and [proposals](BUSINESS_PROPOSALS.md). Time worked, credentials, tenure, prior ideas and authority have no influence on ballot weight. Advising, abstaining, disagreeing or choosing silence creates no entitlement or penalty. No recognition program or pressure campaign accompanies the pilot. Ownership remains responsible for its own documented decisions and for retaining unfavorable evidence.
+
+## Equal treatment in Pass 6C
+
+The owner’s ownership allocation is distinct from their working share. A manager, a new partner, a teacher and a learner receive the same weight per accepted minute. Neither qualifications nor work category change the rate. The collective monthly labor share is the entire remainder after ownership and growth, at least half of positive profit. Eligible surplus follows annual time with no additional ownership deduction. These [experiments](ANNUAL_FINANCIAL_ENGINE.md) preserve evidence of unpaid work and unfunded losses. A reserve target carries no promise of compensation.
