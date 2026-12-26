@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 · 2026-12-26 · Pass 7A
+
+- Added [Inventory](INVENTORY_MANAGEMENT.md), [equipment custody](EQUIPMENT_MANAGEMENT.md), work requirements, service, incidents, reservations, requests, counts and delivery history.
+- Linked physical events to authorized Pass 7 records. Added allocation reconciliation after refunds and reversals and an informational distribution funding gap.
+- Added the thirteenth migration, 14 inspection views, connected Summit Studio examples and 10,000 deterministic movement sequences. See [verification](PASS_7A_REPORT.md). No individual earnings or closing.
+
 ## 0.7.0 · 2026-12-25 · Pass 7
 
 - Added the [Financials workspace](OPERATIONAL_FINANCES.md), balanced append-only posting, cash and reserve reconciliation, claims, funding, proposal comparisons, evidence and concerns.

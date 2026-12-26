@@ -123,6 +123,7 @@ export const operations = {
 } as const
 export type Kind = keyof typeof operations
 export const choices: Record<string, string[]> = {
+  designation: ['Fund preliminary growth'],
   classification: ['Permanent investment', 'Owner loan', 'Interest-free owner loan'],
   terms: ['Repayable', 'Interest-free'],
   funding: ['Personal', 'Company'],
@@ -183,6 +184,7 @@ const notes = [
 type Extra =
   | (typeof notes)[number]
   | 'classification'
+  | 'designation'
   | 'terms'
   | 'funding'
   | 'purposeType'

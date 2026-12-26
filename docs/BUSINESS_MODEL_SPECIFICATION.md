@@ -1,6 +1,6 @@
 # Revty Business Model · Governing business specification
 
-This is the authoritative specification for the simulation. Application 0.7.0 preserves [engine 1.0.0](FINANCIAL_ENGINE.md), adds [configurable monthly comparisons](FINANCIAL_MODEL_CONFIGURATION.md) and models [annual surplus](ANNUAL_FINANCIAL_ENGINE.md). There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
+This is the authoritative specification for the simulation. Application 0.7.1 preserves [engine 1.0.0](FINANCIAL_ENGINE.md), adds [configurable monthly comparisons](FINANCIAL_MODEL_CONFIGURATION.md) and models [annual surplus](ANNUAL_FINANCIAL_ENGINE.md). There is no employment, payroll, payment or banking service. Production employment and payroll compliance are outside this implementation.
 
 ## Owner revision adopted 24 December 2026
 

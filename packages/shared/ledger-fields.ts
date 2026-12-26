@@ -47,7 +47,7 @@ const required: Partial<Record<Kind, Field[]>> = {
   Approve: ['override'],
   Reimburse: ['amount', 'account', 'method'],
   Opening: finance,
-  Transfer: [...finance, 'destination', 'proposal'],
+  Transfer: [...finance, 'destination', 'proposal', 'designation'],
   Protect: finance,
   Release: finance,
   Growth: [...finance, 'proposal', 'vendor', 'project'],
@@ -100,6 +100,7 @@ const required: Partial<Record<Kind, Field[]>> = {
   Preview: ['owner', 'growth'],
 }
 const optional = fields(
+  'designation',
   'method',
   'customer',
   'vendor',
@@ -140,6 +141,7 @@ export function needed(k: Kind, f: Field, d: Command['fields']) {
   return !optional.includes(f)
 }
 export const labels: Partial<Record<Field, string>> = {
+  designation: 'Allocation already funded',
   amount: 'Amount (USD)',
   account: 'Funding account',
   purpose: 'Business purpose',
@@ -219,7 +221,10 @@ export function actions(book: Book, e: Entry, id: string, role: string) {
         result.push('Reverse')
       if (e.credit === 'Revenue' && state !== 'Refunded') result.push('Customer refund')
       if (
-        e.debit === 'Expenses' &&
+        (e.debit === 'Expenses' ||
+          (role === 'OWNER' &&
+            ['Equipment', 'Growth spending', 'Emergency spending'].includes(e.debit) &&
+            e.kind !== 'Owner growth')) &&
         e.credit !== 'Reimbursements' &&
         !['Owner expense'].includes(e.kind) &&
         state !== 'Refunded'

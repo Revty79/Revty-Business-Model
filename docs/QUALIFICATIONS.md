@@ -17,3 +17,7 @@ Dates follow the business time zone. Effective dates begin at local midnight. A 
 A qualification may be unstarted, in progress, awaiting verification, qualified, expiring, expired, suspended, revoked, awaiting its effective date or due for renewal. Management can suspend, revoke or require renewal with a reason. A renewal records new evidence. A pending renewal cannot fill a gap. Required reading and retraining can prevent use while historical records remain intact. Resolve conflicting or superseded requests against the current version.
 
 A peer listing carries no formal qualification. An independent, qualified reviewer can confirm a demonstration through the specific review workflow. A supervised observation preserves feedback and further practice separately. It cannot substitute for external verification or award a credential by itself.
+
+## Asset-specific duties
+
+[Resource requirements](RESOURCE_RESERVATIONS.md) reference published team material and existing qualification standing. Review custody, transport, independent operation, supervised practice and maintenance separately. Ordinary access remains the default.

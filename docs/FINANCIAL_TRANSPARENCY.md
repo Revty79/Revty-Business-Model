@@ -24,3 +24,7 @@ Only the owner can **Publish redacted copy**. Prepare a flattened image separate
 ## Recovery and limits
 
 Use a consistent private PostgreSQL backup including FinanceEvent, FinanceFile, source records, membership, configuration, audit and migration history. Back up externally referenced documents under equivalent controls. Encrypt, restrict custody and keep separate copies. Restore into a new isolated instance, verify file counts and bytes against a private manifest, check source links and access denial, then run [reconciliation queries](PGADMIN.md#inspect-pass-7-operational-finances) before relying on recovery. No automatic backup, destructive purge or external delivery is included. Retain financial history for at least seven years. Database operators remain privileged.
+
+## Physical references
+
+Physical records expose the applicable posted amount, account classification and net allocation coverage to the team. Evidence access is still checked in Financials. Sensitive serials, restricted location details and private register notes are omitted from partner responses and inspection views. See [funding review](INVENTORY_FINANCIAL_INTEGRATION.md).

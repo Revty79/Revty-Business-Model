@@ -439,6 +439,9 @@ export function Reader({ v }: { v: Revision }) {
         </small>
       </div>
       <h2>{d.title}</h2>
+      <Link className="resource-link" to={'/inventory?training=' + v.itemId}>
+        Applicable equipment
+      </Link>
       {current && !d.restricted && (
         <Link className="learn-link" to={'/ideas/new/Proposal?material=' + v.id}>
           Propose a change

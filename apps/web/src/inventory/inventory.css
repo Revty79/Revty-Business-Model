@@ -1,0 +1,184 @@
+.inv,
+.inv-dialog {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.inv {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.inv-between,
+.inv-actions,
+.inv-link,
+.inv-item,
+.resource-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.inv-between,
+.inv-item {
+  justify-content: space-between;
+}
+.inv-actions:empty {
+  display: none;
+}
+.inv-actions .secondary {
+  min-height: 40px;
+  font-size: 0.86rem;
+}
+.inv p,
+.inv small,
+.inv-dialog p,
+.inv-field small,
+.inv-details dt {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.inv-field {
+  display: block;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.inv-field :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-weight: 400;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  padding: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  margin-top: 5px;
+}
+.inv-grid,
+.inv-tiles,
+.inv-controls,
+.inv-details {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.inv-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.inv-tiles button {
+  display: grid;
+  text-align: left;
+  align-content: start;
+  gap: 6px;
+  color: var(--ink);
+  padding: 16px;
+  font-size: 0.86rem;
+}
+.inv-tiles b {
+  font-size: 1.55rem;
+}
+.inv-tiles svg,
+.inv-link,
+.resource-link {
+  color: var(--brand);
+}
+.inv-link,
+.resource-link {
+  font-weight: 650;
+  text-align: left;
+  font-size: 0.9rem;
+  min-height: 36px;
+  width: fit-content;
+}
+.inv-panel,
+.inv-row,
+.inv-dialog form {
+  padding: clamp(14px, 3vw, 24px);
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.inv-row {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 16px;
+  gap: 7px;
+}
+.inv-item {
+  flex-wrap: nowrap;
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 0.92rem;
+}
+.inv-item span span {
+  display: block;
+  font-size: 0.86rem;
+  margin-top: 6px;
+}
+.inv-item svg {
+  flex-shrink: 0;
+}
+.inv summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 7px 0;
+}
+.inv-details {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 8px 0;
+  font-size: 0.86rem;
+}
+.inv-details dd {
+  margin: 0;
+}
+.inv-badge {
+  background: var(--brand-tint);
+  border-radius: 10px;
+  padding: 5px 9px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--brand);
+}
+.inv .inv-alert,
+.inv-dialog .inv-alert {
+  color: var(--danger);
+  font-weight: 600;
+}
+.inv-dialog {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 0;
+  border-radius: 18px;
+  width: min(640px, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+}
+.inv-dialog::backdrop {
+  background: rgb(17 32 35/0.48);
+}
+.inv button:hover,
+.inv a:hover,
+.resource-link:hover {
+  text-decoration: underline;
+}
+@media (min-width: 580px) {
+  .inv-grid,
+  .inv-details,
+  .inv-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 760px) {
+  .inv-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

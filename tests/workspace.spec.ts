@@ -1324,3 +1324,69 @@ test('partner submits an expense and manager reviews and reimburses once', async
     await ctx.close()
   }
 })
+
+test('maintains a register and records a physical receipt without posting money', async ({ page }) => {
+  await asMember(page, ownerSession, 1440, '/inventory')
+  const submit = async () => {
+    const dialog = page.locator('.inv-dialog')
+    await dialog.locator('textarea[name=purpose]').fill('Workshop supplies')
+    await button(page, 'Save record').click()
+    await expect(dialog).toHaveCount(0)
+    await expect(page.getByText('Record saved.', { exact: true })).toBeVisible()
+  }
+  for (const [kind, name] of [
+    ['Location', 'Stock room'],
+    ['Category', 'Studio supplies'],
+  ]) {
+    await button(page, kind).click()
+    await field(page, 'Name').fill(name)
+    await submit()
+  }
+  await page
+    .getByRole('combobox', { name: 'Inventory workspace', exact: true })
+    .selectOption({ label: 'Materials and Supplies' })
+  await button(page, 'Material').click()
+  await field(page, 'Name').fill('Ink')
+  await field(page, 'Internal number').fill('INK-10')
+  await page
+    .getByRole('combobox', { name: 'Category', exact: true })
+    .selectOption({ label: 'Studio supplies' })
+  await page
+    .getByRole('combobox', { name: 'Location', exact: true })
+    .selectOption({ label: 'Stock room' })
+  await page
+    .getByRole('combobox', { name: 'Acquisition', exact: true })
+    .selectOption({ label: 'Existing' })
+  await page.getByRole('combobox', { name: 'Unit', exact: true }).selectOption({ label: 'Liter' })
+  await page.getByRole('combobox', { name: 'Decimal places', exact: true }).selectOption({ label: '3' })
+  await submit()
+  await button(page, 'Opening inventory').click()
+  await field(page, 'Quantity').fill('7.375')
+  await submit()
+  await expect(page.getByText('7.375 Liter available')).toBeVisible()
+  await check(page)
+  await accessible(page)
+})
+for (const width of [360, 390, 430, 768, 1024, 1440]) {
+  test('inventory consumption and availability at ' + width + 'px', async ({ page }) => {
+    await asMember(page, partnerSession, width, '/inventory')
+    await page
+      .getByRole('combobox', { name: 'Inventory workspace', exact: true })
+      .selectOption({ label: 'Materials and Supplies' })
+    await page.locator('.inv-item').filter({ hasText: 'INK-10' }).click()
+    await expect(button(page, 'Allocate')).toHaveCount(0)
+    await expect(button(page, 'Opening inventory')).toHaveCount(0)
+    await check(page)
+    await shot(page, 'inventory-' + width)
+    await button(page, 'Consumption').click()
+    const dialog = page.locator('.inv-dialog')
+    await field(page, 'Quantity').fill('0.125')
+    await dialog.locator('textarea[name=purpose]').fill('Proof print')
+    if (width === 360 || width === 1440) await accessible(page)
+    await button(page, 'Save record').click()
+    await expect(dialog).toHaveCount(0)
+    await expect(page.getByText('Record saved.', { exact: true })).toBeVisible()
+    await expect(page.locator('.inv-row').first()).toContainText('Proof print')
+    await check(page)
+  })
+}

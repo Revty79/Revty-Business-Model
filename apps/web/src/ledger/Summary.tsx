@@ -145,6 +145,14 @@ export function Overview({ s, inspect }: { s: Statement; inspect: Inspect }) {
         <section className="panel fin-preview">
           <h3>Preliminary allocation</h3>
           <p>
+            <strong>Potential distribution funding gap · {money(s.distributionGap)}</strong>
+          </p>
+          <p>
+            {money(s.spendable)} operating cash after commitments, reimbursements and provision for all
+            outstanding debt ({money(s.debt)}). Marked growth funding credited once · {money(s.funded)}.
+            Reserves excluded. Informational only.
+          </p>
+          <p>
             {a.setting ? 'Preview reference #' + a.setting.sequence : 'Original reference'} · {a.engine}
           </p>
           <p>Owner / growth / workers · {rateLabel(a.rate)}</p>

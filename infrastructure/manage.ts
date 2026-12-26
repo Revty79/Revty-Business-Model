@@ -1,3 +1,4 @@
+import { inventoryInspection } from './inventory-inspection.js'
 import { ledgerInspection } from './ledger-inspection.js'
 import { pathToFileURL } from 'node:url'
 import { existsSync } from 'node:fs'
@@ -409,6 +410,7 @@ GRANT SELECT ON inspection."WorkingSessions",inspection."PauseHistory",inspectio
    "Simulation","SimulationRevision",inspection."SimulatedParticipants",inspection."SimulatedRevenue",
    inspection."SimulatedExpenses",inspection."SimulatedDistributions" TO ${viewers};`)
   await client.query(ledgerInspection(viewers))
+  await client.query(inventoryInspection(viewers))
   if (target === 'development') {
     await client.query(`GRANT UPDATE(name) ON "Business" TO revty_editor;
   CREATE OR REPLACE FUNCTION inspection.log_editor() RETURNS trigger

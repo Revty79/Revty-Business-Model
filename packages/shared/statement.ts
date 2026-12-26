@@ -1,4 +1,4 @@
-import { positive, sum } from './allocation.js'
+import { positive, sum, lesser } from './allocation.js'
 import {
   amount,
   baseAccounts,
@@ -170,6 +170,17 @@ export function statement(
   for (const e of posted)
     if (delta(e, 'Expenses'))
       distribution.set(e.category, (distribution.get(e.category) ?? 0n) + delta(e, 'Expenses'))
+  // Illustrative coverage only. Debt principal and reimbursements are distinct accounts.
+  const allocation = preview(profit, rows)
+  const debt = positive(-net(rows, 'Owner debt') - net(rows, 'Borrowing'))
+  const marked = sum(
+    posted
+      .filter((e) => e.kind === 'Transfer' && e.detail.designation && !reversed(e))
+      .map((e) => BigInt(e.cents)),
+  )
+  const funded = lesser(allocation.reserve, marked)
+  const spendable = positive(free - debt)
+  const distributionGap = positive(allocation.distributable - funded - spendable)
   return {
     rows,
     period,
@@ -182,7 +193,11 @@ export function statement(
     sales,
     expenses,
     profit,
-    allocation: preview(profit, rows),
+    allocation,
+    distributionGap,
+    spendable,
+    debt,
+    funded,
     funding,
     reserve,
     protectedBalance,

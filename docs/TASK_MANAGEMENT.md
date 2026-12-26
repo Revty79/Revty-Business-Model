@@ -53,3 +53,7 @@ Choose a published procedure when creating a task and copy its checks if needed.
 ## Proposal implementation
 
 **Propose a change** on published tasks opens an editor with the task linked. Approved plans can generate voluntary drafts once. Review the steps in order, publish each prerequisite first and use existing assignment and claim controls. See [business decisions](BUSINESS_DECISIONS.md). Suggested alternatives check eligible task and shift positions. Reopening requires reassignment when an original partner is inactive.
+
+## Resource needs
+
+Use [Work Requirements](RESOURCE_RESERVATIONS.md) to associate specific items or interchangeable equipment with work. Resource blockages reuse task records and alternatives. Confirm resolution explicitly. No automatic completion or attendance change.

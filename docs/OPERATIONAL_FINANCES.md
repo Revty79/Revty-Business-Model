@@ -1,4 +1,6 @@
-# Operational finances · 0.7.0
+# Operational finances · 0.7.1
+
+[Physical resource links and funding coverage](INVENTORY_FINANCIAL_INTEGRATION.md) extend the existing posting and review workflow. The preliminary cash comparison cannot authorize distribution or change compensation.
 
 Open **Financials** and choose a workspace. The local USD ledger records events people attest have happened. All active roles see the business figures. Simulator has its own fictional libraries and deliberately cannot post to this ledger. Recording a transfer, reimbursement or purchase never sends money.
 

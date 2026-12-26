@@ -280,6 +280,9 @@ export function Detail({ i }: { i: Idea }) {
           {i.kind} · v{v.number} · {i.state}
         </span>
         <h2>{v.data.title || 'Untitled draft'}</h2>
+        <Link className="resource-link" to={'/inventory?proposal=' + i.id}>
+          Related resource requests
+        </Link>
         <small>
           {name(i.authorId)} · {i.submittedAt ? when(i.submittedAt) : 'Private draft'}{' '}
           {v.data.categoryName && ' · ' + v.data.categoryName}

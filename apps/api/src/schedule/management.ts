@@ -198,6 +198,7 @@ export async function manage(c: Context, x: Input) {
       for (const row of rows) {
         const s = await create(c, move(shape(row), x.days, zone), x.publish)
         first ||= s.id
+        await (await import('../inventory/store.js')).copyRequirements(c, row.id, row.seriesId, s.id)
         await record(c, 'SHIFT_DUPLICATED', s.id, { source: row.id })
       }
       if (x.publish) await announce(c, rows.length, rows[0].title, first)

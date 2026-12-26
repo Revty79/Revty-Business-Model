@@ -327,6 +327,11 @@ export function prepare(book: Book, id: string, x: Command, hasFile = false) {
       add(k + ' spending', account)
       break
     case 'Transfer':
+      if (f.designation)
+        check(
+          owner && operating(account) && growth(f.destination),
+          'Only the owner can designate operating cash moved to growth.',
+        )
       check(
         cash(f.destination) && account !== f.destination,
         'Choose two different unrestricted accounts.',

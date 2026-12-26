@@ -409,6 +409,9 @@ export function Detail({ t }: { t: Task }) {
     <article className="panel time-stack">
       <State t={t} />
       <h2>{t.title}</h2>
+      <Link className="resource-link" to={'/inventory?task=' + t.id}>
+        Resource requirements and shortages
+      </Link>
       {t.state !== 'Draft' && (
         <Link className="text-btn" to={'/ideas/new/Proposal?task=' + t.id}>
           Propose a change

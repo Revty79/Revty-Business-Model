@@ -1,6 +1,7 @@
 import { Clock } from './time/Clock'
 import { TimeGate } from './time/state'
 import {
+  Boxes,
   Lightbulb,
   BookOpen,
   ArrowRight,
@@ -66,6 +67,7 @@ export const destinations = [
   ...modules.slice(0, 3),
   { path: '/partners', label: 'Partners', Icon: UsersRound },
   { path: '/tasks', label: 'Tasks', Icon: ClipboardList },
+  { path: '/inventory', label: 'Inventory', Icon: Boxes },
   { path: '/ideas', label: 'Ideas & Decisions', Icon: Lightbulb },
   { path: '/training', label: 'Training', Icon: BookOpen },
   { path: '/messages', label: 'Messages', Icon: MessageSquare },
@@ -156,7 +158,12 @@ export function Dashboard({ viewer, people }: { viewer: Viewer; people: Person[]
         <Clock />
       </TimeGate>
       <section className="workspace">
-        <h2>My workspace</h2>
+        <div className="panel-heading">
+          <h2>My workspace</h2>
+          <Link className="secondary" to="/inventory">
+            <Boxes size={17} /> Inventory
+          </Link>
+        </div>
         <div className="module-grid">
           {modules.slice(0, 3).map(({ path, color, label, Icon, description }) => (
             <Link to={path} key={path} className={'panel module ' + color}>

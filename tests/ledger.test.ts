@@ -331,3 +331,34 @@ it('reserves an explicit liability for overdraft principal', () => {
   expect(net(book.rows, 'Borrowing')).toBe(-37500n)
   expect(read()).toMatchObject({ profit: -35000n, op: { closing: 2500n }, failures: [] })
 })
+
+it('7A · isolates the distribution funding gap and credits explicitly funded growth once', () => {
+  const { book, post, read } = journal()
+  post('Receipt', '5000', receipt)
+  post('Expense', '100', cost)
+  post('Asset purchase', '1200', { account, purpose, evidence: 'Proof' })
+  expect(net(book.rows, 'Equipment')).toBe(120000n)
+  expect(read()).toMatchObject({
+    profit: 490000n,
+    op: { closing: 370000n },
+    distributionGap: 120000n,
+    gap: 0n,
+  })
+  const transfer = post('Transfer', '500', {
+    account,
+    purpose,
+    destination: 'Growth',
+    designation: 'Fund preliminary growth',
+  })
+  expect(read()).toMatchObject({ funded: 50000n, spendable: 320000n, distributionGap: 120000n })
+  post('Reverse', '', {}, transfer)
+  post('Borrow', '300', { account, purpose, repayment: 'At maturity' })
+  post('Transfer', '100', { account, purpose, destination: 'Growth' })
+  post('Protect', '100', { account: 'Growth', purpose })
+  expect(read()).toMatchObject({
+    funded: 0n,
+    debt: 30000n,
+    distributionGap: 130000n,
+    spendable: 360000n,
+  })
+})

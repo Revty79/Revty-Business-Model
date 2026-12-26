@@ -120,3 +120,9 @@ Provisional choices are calendar years, whole accepted minutes including departi
 Use an immutable paired journal, single-business serialization and exact USD cents. Separate nonposting expectations, authorizations, unpaid obligations, evidence and private questions from posted effects. Record direct costs on payment and personal costs on independent approval. Show payment shortages and losses separately. Reserve designations stay inside total cash. Require explained current-day corrections and owner-controlled reserve uses. Keep the [sole-owner exception](FINANCIAL_APPROVALS.md) provisional and visible.
 
 Use a dated proof-of-concept reference, default 10/20/70, with the Pass 6C allocator on positive aggregate profit. No operating rate activation, individual earnings, close, payout, owner injection, automatic consumption or behavior intervention follows. Retain adverse and unresolved results. Keep all 22 milestones, with separate authorization after Pass 7.
+
+## 2026-12-26 · Pass 7A physical records
+
+Use one immutable typed event history for resource definitions, current projections and corrections. Serialize writes with the existing business lock. Explicit requests, approvals, receipts, assignments, acceptance, returns and journal entries remain separate actions. A shift or role change cannot return equipment. Reuse Pass 6 task obstacles and 6A qualification standing. These are operational controls. They confer no financial privilege or assumed fault.
+
+Use item-specific exact unit factors. Treat approved future stock holds conservatively. Require a separate reviewer for a count adjustment. Treat overdue debt and principal conservatively in an illustrative distribution comparison. Only explicit unreversed growth designations count toward funded allocations. These are provisional implementation choices for review, without a distribution rule or new experimental intervention.

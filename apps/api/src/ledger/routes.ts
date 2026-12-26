@@ -181,6 +181,10 @@ export async function persist(
       },
     })
     item.sequence = event.sequence
+    if (sourceId && ['Reverse', 'Supplier refund', 'Customer refund'].includes(kind))
+      await (
+        await import('../inventory/store.js')
+      ).fundingChanged(tx, businessId, actorId, id, sourceId, kind)
     // The restricted event itself is the audit for confidential questions and drafts.
     if (!['Question', 'Respond', 'Resolve', 'Draft', 'Trip'].includes(kind))
       await audit(

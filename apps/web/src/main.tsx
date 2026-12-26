@@ -26,6 +26,7 @@ import { Partners } from './partners/Partners'
 import { PartnerProfile } from './partners/Profile'
 import { Avatar, Brand, Simulation, Theme } from './ui'
 
+const Inventory = lazy(() => import('./inventory/Inventory'))
 const Financials = lazy(() => import('./ledger/Financials'))
 const Ideas = lazy(() => import('./ideas/Ideas'))
 const Training = lazy(() => import('./training/Training'))
@@ -129,7 +130,13 @@ function Workspace({
             <Brand />
           </div>
           <div className="top-actions">
-            {pathname === '/financials' ? <small>Recorded activity · USD</small> : <Simulation />}
+            {pathname === '/inventory' ? (
+              <small>Physical records</small>
+            ) : pathname === '/financials' ? (
+              <small>Recorded activity · USD</small>
+            ) : (
+              <Simulation />
+            )}
             <MessageLink />
             <BellLink />
             <Theme />
@@ -193,6 +200,14 @@ function Workspace({
                     Back to Home
                   </Link>
                 </section>
+              }
+            />
+            <Route
+              path="/inventory"
+              element={
+                <Suspense fallback={<p>Opening inventory…</p>}>
+                  <Inventory key={viewer.id + viewer.role} />
+                </Suspense>
               }
             />
             <Route

@@ -281,6 +281,7 @@ export async function memberChanged(tx: Tx, user: Identity, id: string, accessEn
   if (off.count) await changeReviewer(c, m, false)
   if (accessEnded) {
     await depart(c, m)
+    await (await import('../inventory/store.js')).reconcile(c, id)
     await reconcile(c, id)
     await messagingAccessEnded(c, id)
     const s = await tx.workSession.findFirst({ where: { memberId: m.memberId, end: null } })

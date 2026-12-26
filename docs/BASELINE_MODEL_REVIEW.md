@@ -41,3 +41,7 @@ Equal-minute compensation and the adopted allocation constraints are established
 ## Pass 7 classification
 
 Financial transparency and equal treatment remain established requirements (A). Ledger integrity, approvals, evidence, obligations and review are operational infrastructure (B). Cash shortages, support from owner funds, cost variances, losses and preliminary allocations are observations (C). No financial recommendation, productivity incentive, ranking, earnings prompt or other optional intervention (D) is authorized.
+
+## Pass 7A classification
+
+Custody, maintenance, safety restrictions, stock movements, shortages, supplier references, approvals and physical reconciliation support operations. Displaying recorded shortages and funding exceptions is descriptive. The register creates no attendance, compensation, incentives, blame, rankings or automatic purchase. A shortage remains evidence even after resolution. No optional behavioral intervention was activated.

@@ -13,7 +13,7 @@ export function ledgerTests(app: () => FastifyInstance) {
     let owner: User, manager: User, partner: User, day: string
     const account = 'Operating',
       purpose = 'Stock',
-      secret = randomUUID()
+      secret = 'confidential-studio-alias'
     async function session(role: string) {
       const { id } = await db.user.findFirstOrThrow({
         where: { status: 'ACTIVE', membership: { role: role as 'OWNER' } },

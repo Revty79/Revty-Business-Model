@@ -50,6 +50,7 @@ model Business {
   invitations          Invitation[]
   events               AuditEvent[]
   simulations          Simulation[]
+  resourceEvents       ResourceEvent[]
 }
 
 model BusinessSettings {
@@ -86,6 +87,7 @@ model User {
   events              AuditEvent[]
   simulations         Simulation[]
   simulationRevisions SimulationRevision[]
+  resourceEvents      ResourceEvent[]
 }
 
 model Membership {
@@ -1213,28 +1215,29 @@ model Edition {
 }
 
 model FinanceEvent {
-  id           String         @id @default(uuid()) @db.Uuid
-  request      String         @unique @db.Uuid
-  sequence     Int            @unique @default(autoincrement())
-  businessId   String         @db.Uuid
-  business     Business       @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  actorId      String         @db.Uuid
-  actor        User           @relation(fields: [actorId], references: [id], onDelete: Restrict)
-  sourceId     String?        @db.Uuid
-  source       FinanceEvent?  @relation("application", fields: [sourceId], references: [id], onDelete: Restrict)
-  applications FinanceEvent[] @relation("application")
-  proposalId   String?        @db.Uuid
-  proposal     Idea?          @relation(fields: [proposalId], references: [id], onDelete: Restrict)
-  day          String
-  at           DateTime       @default(now()) @db.Timestamptz(3)
-  kind         String
-  description  String
-  category     String
-  cents        BigInt
-  debit        String?
-  credit       String?
-  detail       Json
-  file         FinanceFile?
+  id             String          @id @default(uuid()) @db.Uuid
+  request        String          @unique @db.Uuid
+  sequence       Int             @unique @default(autoincrement())
+  businessId     String          @db.Uuid
+  business       Business        @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  actorId        String          @db.Uuid
+  actor          User            @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  sourceId       String?         @db.Uuid
+  source         FinanceEvent?   @relation("application", fields: [sourceId], references: [id], onDelete: Restrict)
+  applications   FinanceEvent[]  @relation("application")
+  proposalId     String?         @db.Uuid
+  proposal       Idea?           @relation(fields: [proposalId], references: [id], onDelete: Restrict)
+  day            String
+  at             DateTime        @default(now()) @db.Timestamptz(3)
+  kind           String
+  description    String
+  category       String
+  cents          BigInt
+  debit          String?
+  credit         String?
+  detail         Json
+  file           FinanceFile?
+  resourceEvents ResourceEvent[]
 
   @@index([businessId, day])
   @@index([sourceId])
@@ -1246,4 +1249,34 @@ model FinanceFile {
   event   FinanceEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
   format  String
   content Bytes
+}
+
+model ResourceEvent {
+  id          String          @id @db.Uuid
+  sequence    Int             @unique @default(autoincrement())
+  businessId  String          @db.Uuid
+  business    Business        @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  actorId     String          @db.Uuid
+  actor       User            @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  resourceId  String?         @db.Uuid
+  resource    ResourceEvent?  @relation("resource", fields: [resourceId], references: [id], onDelete: Restrict)
+  activity    ResourceEvent[] @relation("resource")
+  sourceId    String?         @db.Uuid
+  source      ResourceEvent?  @relation("origin", fields: [sourceId], references: [id], onDelete: Restrict)
+  steps       ResourceEvent[] @relation("origin")
+  financeId   String?         @db.Uuid
+  finance     FinanceEvent?   @relation(fields: [financeId], references: [id], onDelete: Restrict)
+  kind        String
+  at          DateTime        @db.Timestamptz(3)
+  purpose     String
+  units       BigInt          @default(0)
+  cents       BigInt          @default(0)
+  origin      String?         @db.Uuid
+  destination String?         @db.Uuid
+  data        Json
+
+  @@index([businessId, sequence])
+  @@index([resourceId])
+  @@index([sourceId])
+  @@index([financeId])
 }

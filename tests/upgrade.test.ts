@@ -93,6 +93,8 @@ it('upgrades a populated Pass 2 schema with no change to accounts, original invi
     await migrate('20261224071000_membership_clock')
     await migrate('20261224080000_financial_models')
     await migrate('20261225070000_ledger')
+    await migrate('20261226070000_resources')
+    expect((await c.query('SELECT * FROM "ResourceEvent"')).rowCount).toBe(0)
     expect((await c.query('SELECT * FROM "FinanceEvent"')).rowCount).toBe(0)
     expect((await c.query('SELECT * FROM "Edition"')).rowCount).toBe(0)
     expect((await c.query('SELECT to_jsonb(l) FROM "LearningItem" l')).rows).toEqual(priorLearning.rows)

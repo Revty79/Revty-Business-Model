@@ -85,7 +85,12 @@ export default function Financials({ viewer }: { viewer: Viewer }) {
     [period, periodSet] = useState('Current month')
   const [from, start] = useState(''),
     [to, end] = useState(''),
-    [edit, open] = useState<Edit>(),
+    [edit, open] = useState<Edit | undefined>(() => {
+      const kind = new URLSearchParams(location.search).get('purchase') as Kind
+      return ['Expense', 'Plan', 'Asset purchase'].includes(kind) && allowedRole(kind, viewer.role)
+        ? { kind, requestKey: new URLSearchParams(location.search).get('intent') || undefined }
+        : undefined
+    }),
     [error, fail] = useState(''),
     [saved, receipt] = useState(''),
     [filter, search] = useState('')
@@ -360,6 +365,11 @@ export default function Financials({ viewer }: { viewer: Viewer }) {
             </button>
           ))}
           <div className="fin-actions">
+            {e.debit && (
+              <Link className="fin-link" to={'/inventory?finance=' + e.id}>
+                Resource references
+              </Link>
+            )}
             {buttons.map((k) => (
               <button className="secondary" key={k} onClick={() => open({ kind: k, source: e })}>
                 {operations[k]}

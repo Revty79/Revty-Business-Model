@@ -20,7 +20,7 @@ import {
 import { fieldLabel, inputs, needed } from '../../../../packages/shared/ledger-fields'
 import { api, message } from '../api'
 
-export type Edit = { kind: Kind; source?: Entry }
+export type Edit = { requestKey?: string; kind: Kind; source?: Entry }
 type Fields = Command['fields']
 const reasons = [
   'Approve',
@@ -38,7 +38,7 @@ const reasons = [
   'Withdraw',
 ]
 export function Editor({
-  edit: { kind: k, source },
+  edit: { kind: k, source, requestKey },
   book,
   viewer,
   close,
@@ -51,7 +51,7 @@ export function Editor({
   done: (id: string) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const [request] = useState(() => crypto.randomUUID()),
+  const [request] = useState(() => requestKey ?? crypto.randomUUID()),
     [day, setDay] = useState(book.today),
     [description, setDescription] = useState(''),
     [error, setError] = useState(''),

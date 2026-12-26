@@ -439,6 +439,9 @@ export function Card({
         ) : confirming ? (
           <div className="time-tip">
             <Details s={s} />
+            <Link className="resource-link" to={'/inventory?shift=' + s.id}>
+              Equipment and reservations
+            </Link>
             <b>Remaining scheduled hours</b>
             <p>
               Now {lengthOf(time)} · After claim {lengthOf(time + s.end - Math.max(now, s.start))}
@@ -473,6 +476,9 @@ export function Card({
       <details open={open || undefined}>
         <summary>Shift details{mine.length ? ' & attendance' : ''}</summary>
         <Details s={s} />
+        <Link className="resource-link" to={'/inventory?shift=' + s.id}>
+          Equipment and reservations
+        </Link>
         <p>Created by {s.creator}</p>
         {mine.map((a) => (
           <Attendance key={a.id} a={a} />

@@ -18,3 +18,7 @@ Owners use **Transfer funds** to move cash to or from a growth account and **Gro
 With $50,000 in resources, designate $20,000 and authorize $10,000 of growth use. Free growth is $20,000. Total reserve cash stays $50,000. The protection target is an optional review amount. A gap neither moves funds nor guarantees minimum compensation.
 
 The surplus ceiling excludes protected balances, open reserve commitments and the additional target gap. It is an upper bound. Final eligibility must also review sources, prior retained balances, corrections and policy. No release, distribution or prior-year reclassification is automatic. See the six [simulator assumptions](RESERVE_RETENTION_SIMULATOR.md) and [annual rule](ANNUAL_SURPLUS_DISTRIBUTION.md).
+
+## Preliminary funding coverage
+
+See [distribution funding gap](INVENTORY_FINANCIAL_INTEGRATION.md). Operating shortage and projected distribution coverage answer different questions. Designating an eligible operating-to-growth transfer as already funded is optional and owner-only. It does not change its journal legs.

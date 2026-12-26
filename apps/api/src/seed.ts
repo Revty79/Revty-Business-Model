@@ -1,3 +1,4 @@
+import { seedResources } from './inventory/fixtures.js'
 import { seedLedger } from './ledger/fixtures.js'
 import { seedExperiments } from './experiments.js'
 import { seedIdeas } from './ideas/fixtures.js'
@@ -32,7 +33,7 @@ try {
       await seedTraining(tx, reference)
       await seedIdeas(tx, reference)
       await seedExperiments(tx, reference)
-      await seedLedger(tx, reference)
+      await seedResources(tx, reference, await seedLedger(tx, reference))
     }
     return accounts
   })

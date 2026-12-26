@@ -234,4 +234,5 @@ export async function seedLedger(tx: Tx, reference: Date) {
     source: contract,
   })
   await record('Receive', 'Deposit received', { amount: '500' }, invoice)
+  return record
 }

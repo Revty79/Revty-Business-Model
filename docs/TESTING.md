@@ -1,4 +1,4 @@
-# Testing Revty 0.7.0
+# Testing Revty 0.7.1
 
 ## Run automated checks
 
@@ -140,3 +140,7 @@ Use the native commands above after rebuilding. The runner obtains the test data
 - [Ledger cases](../tests/ledger.test.ts) exercise examples A–G, liquidity, corrections, approval authority, debt, designated funds and recurring occurrences. One new xorshift32 driver starts at 0x07261225. Replay from index zero. Its 10,000 seven-posting sequences check balance, reversal history, duplicate rejection, cash and transfer neutrality. A failed case identifies its zero-based index.
 - [Fastify and PostgreSQL](../tests/ledger-api.ts) check authentication, concurrent retries and excess refunds, protected history, rollback, private files, claim review and disputes. [Schema upgrade](../tests/upgrade.test.ts) replays versioned migrations in a rollback-only schema. Before resetting a populated prior test database, compare deterministic sorted row digests on each existing table before and after test:db:migrate.
 - [Chromium](../tests/workspace.spec.ts) covers all six requested widths, opening a figure, recording receipts, reconciliation, partner submission and a second management session. Inspect the ignored local screenshots. Repeat with the separate [demo](PASS_7_REPORT.md). Never count a randomized driver as an ordinary unit or integration test.
+
+## Inventory verification
+
+Run `npm.cmd run test:engine`, `npm.cmd run typecheck`, `npm.cmd run build` and `npm.cmd test`. The last command resets only the guarded disposable test database between groups. [Inventory tests](../tests/inventory-api.ts) extend the serial API fixture. [Seeded sequences](../tests/resources.test.ts) exercise the production command validator with an in-memory append sink and independent integer expectations. The browser group includes 360, 390, 430, 768, 1024 and 1440 px. Inspect both mobile and desktop captures. Check [pgAdmin](PGADMIN.md) with the demo running. See [results](PASS_7A_REPORT.md).

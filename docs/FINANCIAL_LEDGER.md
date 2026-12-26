@@ -31,3 +31,7 @@ PostgreSQL checks leg completeness, positive amounts, unique occurrences, one cl
 Refunds apply at most the still-eligible amount. A mistaken full posting may be reversed by the owner with a dated reason. First unwind dependent settlements or refunds. The original remains visible. Reversing a reimbursement or settlement restores the relevant obligation. For a mistaken classification open the reversal and record one linked replacement for a receipt, operating expense, asset, growth or emergency use. For other workflows repeat the correct authorization after reversal and record the cross-reference. An identified cash variance must reference a posting, name a reason and use a separate increase or decrease against Adjustments. It cannot manufacture sales or erase costs.
 
 Record late corrections and refunds today under the provisional policy. Preserve business dates of originals. No close or locked-period mutation exists. Before closing is implemented define original-entry cutoff, immutable statements, authorized reopenings, correction timing and permanent accounting treatment. Retain all records and private evidence for at least seven years. There is no purge.
+
+## Resource references
+
+The owner can record a supplier credit for eligible asset or reserve spending using the original accounts. Each [physical allocation](INVENTORY_FINANCIAL_INTEGRATION.md) references the existing posting. Physical actions cannot create a journal entry. Use the original posting's **Resource references** link to review net funding and corrections.

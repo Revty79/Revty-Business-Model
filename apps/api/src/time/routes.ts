@@ -273,6 +273,7 @@ export function timeRoutes(app: FastifyInstance, guard: Guard) {
     write(async (tx) => {
       const c = await context(tx, await guard(tx, req))
       await execute(c, req.body)
+      await (await import('../inventory/store.js')).reconcile(c)
       return { ok: true }
     }),
   )

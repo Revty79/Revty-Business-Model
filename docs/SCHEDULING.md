@@ -45,3 +45,7 @@ Look for **Shift tasks** on schedule cards. A claim makes shift-wide and per-par
 ## Position requirements
 
 Use the eligibility filter in Available Shifts to inspect [specific requirements and supervision](SHIFT_ELIGIBILITY.md). Ordinary work remains open under existing scheduling rules. A requirement change may call for staffing review. It does not silently cancel commitments. See [responsibility restoration](TASK_RESTORATION.md).
+
+## Inventory
+
+See [booking and restoration](RESOURCE_RESERVATIONS.md). Open **Equipment and reservations** from shift details. New and copied occurrences need their own reservations. A partner exchange cannot transfer custody.

@@ -297,3 +297,46 @@ SELECT * FROM inspection."PreviewReferences" ORDER BY day,sequence;
 ```
 
 Verify cash against underlying actual records as well. A mathematical zero cannot establish document authenticity or availability of funds. No inspection view discloses confidential allegations, personal receipt contents, bank references or file paths.
+
+## Pass 7A · resources
+
+The guarded migration command refreshes 14 more read-only views for a total of 108. The private ResourceEvent table remains inaccessible to inspection logins. Inspect **EquipmentInventory**, **EquipmentCustody**, **CheckoutHistory**, **AcquisitionReferences**, **MaintenanceHistory**, **ResourceReservations** and **StockCountAdjustments** alongside the views below. Quantities are exact base units. Check expiry before using the unreserved amount. **ResourceShortages** gives recorded requirements, reported blockages and stock evidence. Use the workspace for date-specific equipment conflicts, assigned reservations and alternative coverage.
+
+Run these checks as the inspection login. The first and third queries should return no rows. The middle query shows one net funding amount per purchase. The fictional press intentionally shows a negative remaining amount and a review flag.
+
+```sql
+WITH legs AS (
+ SELECT id, origin place, -quantity delta FROM inspection."InventoryMovements" WHERE kind='Transfer'
+ UNION ALL
+ SELECT id, destination, quantity FROM inspection."InventoryMovements" WHERE kind='Transfer'
+)
+SELECT id FROM legs GROUP BY id
+HAVING count(DISTINCT place)<>2 OR sum(delta)<>0;
+
+SELECT p.id, original, eligible, allocated, remaining, review,
+       count(a.id) AS allocation_events
+FROM inspection."PurchaseReconciliation" p
+JOIN inspection."PurchaseAllocations" a ON a."financeId"=p.id
+GROUP BY p.id, original, eligible, allocated, remaining, review;
+
+SELECT id FROM inspection."InventoryQuantities"
+WHERE on_hand<reserved+restricted OR available<0;
+```
+
+A linked event must never be a second journal posting. Check for identity collisions, broken references and unbalanced entries. Verify that reversals and count approvals still have original events. Finally inspect available, reserved and restricted amounts per location.
+
+```sql
+SELECT a.id FROM inspection."AcquisitionReferences" a
+LEFT JOIN inspection."Journal" j ON j.id=a."financeId"
+WHERE j.id IS NULL OR EXISTS (SELECT FROM inspection."Journal" p WHERE p.id=a.id);
+SELECT * FROM inspection."LedgerCheck" WHERE legs<>2 OR difference<>0;
+SELECT r.id FROM inspection."ResourceHistory" r
+LEFT JOIN inspection."ResourceHistory" s ON s.id=r."sourceId"
+WHERE r.kind IN ('Reverse movement','Approve count','Unlink')
+AND (s.id IS NULL OR s.sequence>=r.sequence);
+SELECT code, location_label, on_hand, reserved, restricted, unreserved, expired
+FROM inspection."LocationBalances"
+WHERE on_hand<>0 ORDER BY code,location_label;
+```
+
+A database query can check linkage and uniqueness, but cannot establish whether two independently described purchases refer to the same external invoice. Compare supplier evidence before posting.
